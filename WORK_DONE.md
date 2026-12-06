@@ -67,6 +67,10 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Fix: no reload on first visit
+- `client/src/main.jsx` reloaded the page whenever a service worker took control, including on a visitor's very first visit (a flash of "Updating to the latest version" and an extra counted page view). It now reloads only when a worker was already controlling the page (a real update).
+- Google Analytics is live: `VITE_GA_MEASUREMENT_ID` and `VITE_WHATSAPP_NUMBER` are set in Vercel (Production). In the GA stream settings, "Page changes based on browser history events" should be OFF, because the app sends its own page views.
+
 ### Batch 9: admin trip desk
 - The "Needs help" tab can now fix what it flags. **Assign driver** (or **Reassign**) opens a list of approved drivers in the trip's city, those with a matching vehicle first and online ones first, plus an optional vehicle. It notifies the rider, the new driver and any replaced driver, and marks the trip `assignedBy: 'admin'`. **Cancel trip** tells both sides (an admin cancel now notifies the driver too).
 - New **Trips** tab: search any trip by rider or driver name or phone, address or trip id, filter by status, and use the same actions. The admin panel loads the stuck-trip count on open (red badge on the tab) and opens on "Needs help" when something is stuck.

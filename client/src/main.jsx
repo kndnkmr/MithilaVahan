@@ -32,6 +32,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 // fragile part that left devices stuck on an old cached build). Here we just
 // (1) check for updates on load / periodically / on return to the app, and
 // (2) reload once when the new worker takes control.
+// Was a service worker already controlling this page when it opened? If not, this is a
+// first visit: the worker installing and claiming the page is NOT an update, so we must not
+// reload (a reload would flash the "Updating" toast and count the visit as extra page views).
+const hadController = typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller;
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
@@ -58,7 +62,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     // latest app — no manual cache clearing needed.
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (refreshing || !hadController) return;
       refreshing = true;
       try {
         toast.loading('Updating to the latest version…', { duration: 1500 });
