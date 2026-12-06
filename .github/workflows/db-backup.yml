@@ -1,0 +1,53 @@
+# Daily encrypted backup of the MongoDB Atlas database.
+# Needs two repository secrets: MONGODB_URI and BACKUP_PASSPHRASE.
+# This repo is public, so the file is encrypted (AES-256) BEFORE upload and the
+# passphrase must stay secret. Download from the run's "Artifacts" section.
+name: Database backup
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 IST every day
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci --omit=dev
+      - name: Check secrets are set
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$MONGODB_URI" || { echo "Secret MONGODB_URI is missing"; exit 1; }
+          test -n "$BACKUP_PASSPHRASE" || { echo "Secret BACKUP_PASSPHRASE is missing"; exit 1; }
+      - name: Export database
+        working-directory: server
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: node scripts/backup.js "$RUNNER_TEMP/backup.ndjson.gz"
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in "$RUNNER_TEMP/backup.ndjson.gz" -out "$RUNNER_TEMP/backup.ndjson.gz.enc" \
+            -pass env:BACKUP_PASSPHRASE
+          rm -f "$RUNNER_TEMP/backup.ndjson.gz"
+          ls -l "$RUNNER_TEMP/backup.ndjson.gz.enc"
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: mithilavahan-db-${{ github.run_id }}
+          path: ${{ runner.temp }}/backup.ndjson.gz.enc
+          retention-days: 30
+          if-no-files-found: error

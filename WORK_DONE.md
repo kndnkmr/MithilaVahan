@@ -43,6 +43,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 
 ---
 
+### Database backups (GitHub Action)
+- `.github/workflows/db-backup.yml` runs daily at 02:00 IST (and on demand from the Actions tab). It exports every collection with `server/scripts/backup.js`, encrypts the file with AES-256, and stores it as a run artifact for 30 days. The repo is public, so the file is encrypted before upload.
+- Repo secrets required: `MONGODB_URI` (same value as on Render) and `BACKUP_PASSPHRASE` (keep a copy in a password manager; without it a backup cannot be opened).
+- Download an artifact, then decrypt: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in backup.ndjson.gz.enc -out backup.ndjson.gz` (it asks for the passphrase).
+- Restore: `cd server && MONGODB_URI=<target> node scripts/restore.js backup.ndjson.gz`. It skips collections that already have data; `--replace` clears them first. Restore into a scratch database first to practise.
+
 ### Batch 3 — ops tooling and shared UI (built to be extended, not rebuilt)
 - **Admin "Needs help" tab**: rules live in one list, `server/utils/needsHelp.js` (`RULES` + `THRESHOLDS`). Current rules: SOS, no driver accepted, accepted but not started, trip running 12h+, payment claimed but unconfirmed. Add a rule by adding one object; the API (`GET /api/admin/needs-help`), tab and red count badge pick it up. "Handled" is stored per trip and rule (`Trip.helpAck`, `PUT /api/admin/trips/:id/help-ack`). Unit tests: `server/tests/needsHelp.test.js` (`npm test`).
 - **Announcement banner**: `Announcement` model (EN/HI message, optional link, info/success/warning, audience all/guest/rider/driver, optional start/end, active). Public `GET /api/announcements`; admin CRUD under `/api/admin/announcements`; admin "Announcements" tab. Visitors can dismiss each one. Links accept only `/path` or `https://`.
