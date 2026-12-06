@@ -67,6 +67,10 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Admin alerts for new queries
+- `server/utils/queryAlerts.js`: when someone sends a service enquiry (wedding, corporate, tour, other) or a support complaint, the admin gets (1) an email to `ADMIN_NOTIFY_EMAIL` / `ADMIN_EMAIL` with the details plus Call and WhatsApp buttons, (2) a phone push on every admin device that enabled notifications, and (3) a live toast in an open admin panel. The admin tabs "Enquiries" and "Complaints" show a red count of new / open items (`stats.newEnquiries`, `stats.openComplaints`). A failing alert never blocks the visitor's submission. Tests: `server/tests/queryAlerts.test.js`.
+- To get phone pushes, log in as admin on your phone and tap Allow on the notification prompt.
+
 ### Fix: no reload on first visit
 - `client/src/main.jsx` reloaded the page whenever a service worker took control, including on a visitor's very first visit (a flash of "Updating to the latest version" and an extra counted page view). It now reloads only when a worker was already controlling the page (a real update).
 - Google Analytics is live: `VITE_GA_MEASUREMENT_ID` and `VITE_WHATSAPP_NUMBER` are set in Vercel (Production). In the GA stream settings, "Page changes based on browser history events" should be OFF, because the app sends its own page views.

@@ -63,8 +63,16 @@ export default function AdminDashboard() {
       const onSos = ({ riderName, city }) => {
         toast.error(`🚨 SOS: ${riderName} in ${city}. Contact them immediately.`, { duration: 15000 });
       };
+      // A visitor just sent an enquiry or a complaint: show it and refresh the lists and counts.
+      const onQuery = ({ kind, title, body }) => {
+        toast(`${kind === 'complaint' ? '📩' : '🔔'} ${title}: ${body}`, { duration: 10000 });
+        loadStats();
+        loadEnquiries();
+        loadComplaints();
+      };
       socket.on('trip:sos', onSos);
-      return () => socket.off('trip:sos', onSos);
+      socket.on('admin:query', onQuery);
+      return () => { socket.off('trip:sos', onSos); socket.off('admin:query', onQuery); };
     }
   }, []);
 
@@ -112,6 +120,7 @@ export default function AdminDashboard() {
       await complaintAPI.update(c._id, { adminResponse: values.response, status: 'resolved' });
       toast.success('Response sent');
       loadComplaints();
+      loadStats();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
     }
@@ -122,6 +131,7 @@ export default function AdminDashboard() {
       await complaintAPI.update(id, { status });
       toast.success(`Marked ${status}`);
       loadComplaints();
+      loadStats();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
     }
@@ -132,6 +142,7 @@ export default function AdminDashboard() {
       await adminAPI.updateEnquiry(id, { status });
       toast.success(`Marked ${status}`);
       loadEnquiries();
+      loadStats();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
     }
@@ -234,9 +245,10 @@ export default function AdminDashboard() {
               tab === key ? 'bg-ink-900 text-white shadow-soft' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400 hover:text-brand-700'
             }`}>
             {label}
-            {key === 'help' && helpCount > 0 && (
-              <span className="ml-1.5 bg-red-500 text-white text-xs rounded-full px-1.5">{helpCount}</span>
-            )}
+            {(() => {
+              const n = key === 'help' ? helpCount : key === 'enquiries' ? stats?.newEnquiries : key === 'complaints' ? stats?.openComplaints : 0;
+              return n > 0 ? <span className="ml-1.5 bg-red-500 text-white text-xs rounded-full px-1.5">{n}</span> : null;
+            })()}
           </button>
         ))}
       </div>

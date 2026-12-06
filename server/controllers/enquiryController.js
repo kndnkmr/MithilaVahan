@@ -32,6 +32,8 @@ async function createEnquiry(req, res) {
       user: req.user?._id || null,
     });
 
+    // Tell the admin right away (email + phone push + live panel). Fire and forget.
+    require('../utils/queryAlerts').notifyAdminEnquiry(enquiry);
     res.status(201).json({
       message: 'Enquiry received! Our team will contact you shortly.',
       enquiry,

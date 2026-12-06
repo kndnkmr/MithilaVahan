@@ -10,15 +10,19 @@ const { findNeedsHelp, RULES } = require('../utils/needsHelp');
 
 // GET /api/admin/stats
 async function stats(req, res) {
-  const [riders, drivers, pendingDrivers, vehicles, pendingVehicles, trips] = await Promise.all([
+  const Enquiry = require('../models/Enquiry');
+  const Complaint = require('../models/Complaint');
+  const [riders, drivers, pendingDrivers, vehicles, pendingVehicles, trips, newEnquiries, openComplaints] = await Promise.all([
     User.countDocuments({ role: 'rider', isDeleted: { $ne: true } }),
     User.countDocuments({ role: 'driver', isDeleted: { $ne: true } }),
     User.countDocuments({ role: 'driver', driverStatus: 'pending', isDeleted: { $ne: true } }),
     Vehicle.countDocuments({}),
     Vehicle.countDocuments({ approvalStatus: 'pending' }),
     Trip.countDocuments({}),
+    Enquiry.countDocuments({ status: 'new' }),
+    Complaint.countDocuments({ status: 'open' }),
   ]);
-  res.json({ riders, drivers, pendingDrivers, vehicles, pendingVehicles, trips });
+  res.json({ riders, drivers, pendingDrivers, vehicles, pendingVehicles, trips, newEnquiries, openComplaints });
 }
 
 // GET /api/admin/drivers?status=pending

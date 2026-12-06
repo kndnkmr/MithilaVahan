@@ -30,6 +30,7 @@ async function fileComplaint(req, res) {
       trip,
     });
 
+    require('../utils/queryAlerts').notifyAdminComplaint(complaint, req.user);
     res.status(201).json({ message: 'Complaint submitted. We’ll get back to you.', complaint });
   } catch (err) {
     res.status(500).json({ message: 'Failed to submit complaint', error: err.message });
