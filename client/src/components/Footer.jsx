@@ -38,8 +38,11 @@ const COLS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-300 pb-24 md:pb-8 pt-10 mt-auto">
-      <div className="max-w-6xl mx-auto px-4">
+    <footer className="mt-auto bg-ink-900 text-brand-100/70">
+      <div className="border-strip" aria-hidden="true" />
+      <div className="relative overflow-hidden pb-24 md:pb-8 pt-12">
+      <div className="absolute inset-0 pattern-gold opacity-[0.04]" aria-hidden="true" />
+      <div className="relative max-w-6xl mx-auto px-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
@@ -49,10 +52,10 @@ export default function Footer() {
                 Mithila<span className="text-brand-500">Vahan</span>
               </span>
             </div>
-            <p className="text-sm text-gray-400 mt-2 leading-relaxed">
+            <p className="text-sm text-brand-100/60 mt-3 leading-relaxed">
               Local rides & vehicle rentals for Mithilanchal. Darbhanga · Muzaffarpur.
             </p>
-            <a href="mailto:support@mithilavahan.in" className="text-sm text-gray-400 hover:text-white mt-2 inline-block">
+            <a href="mailto:support@mithilavahan.in" className="text-sm text-brand-100/60 hover:text-white mt-2 inline-block">
               support@mithilavahan.in
             </a>
           </div>
@@ -63,7 +66,7 @@ export default function Footer() {
               <ul className="space-y-2 text-sm">
                 {col.links.map(([label, to]) => (
                   <li key={to}>
-                    <Link to={to} className="text-gray-400 hover:text-white">{label}</Link>
+                    <Link to={to} className="text-brand-100/60 hover:text-white">{label}</Link>
                   </li>
                 ))}
               </ul>
@@ -71,10 +74,11 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-6 text-xs text-gray-500 flex flex-col sm:flex-row justify-between gap-2">
+        <div className="border-t border-white/10 mt-10 pt-6 text-xs text-brand-100/45 flex flex-col sm:flex-row justify-between gap-2">
           <div>© {new Date().getFullYear()} MithilaVahan. All rights reserved.</div>
-          <div>Made for Mithilanchal 🧡</div>
+          <div>Made in Mithilanchal, for Mithilanchal</div>
         </div>
+      </div>
       </div>
     </footer>
   );

@@ -1,87 +1,79 @@
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import InstallButton from './InstallButton';
 import AccountMenu from './AccountMenu';
 import Logo from './Logo';
 import { useT, useLang, setLang } from '../services/i18n';
+
+const linkCls = ({ isActive }) =>
+  `px-3 py-2 rounded-lg text-sm font-medium transition ${isActive ? 'text-brand-700 bg-brand-50' : 'text-ink-900/70 hover:text-brand-700 hover:bg-brand-50/70'}`;
 
 export default function Navbar() {
   const { user } = useAuth();
   const t = useT();
   const lang = useLang();
+  const isRiderOrGuest = !user || user.role === 'rider';
 
   return (
-    <header className="bg-white border-b sticky top-0 z-40">
-      <nav className="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+    <header className="bg-paper-50/85 backdrop-blur-md border-b border-ink-900/[0.07] sticky top-0 z-40">
+      <nav className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-3">
         <Link to="/" className="shrink-0" aria-label="MithilaVahan home">
-          <Logo size={30} />
+          <Logo size={32} />
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-4 text-sm min-w-0">
-          {/* Language toggle */}
+        {/* Main links: tablet and desktop. Mobile uses the bottom bar. */}
+        <div className="hidden md:flex items-center gap-0.5 min-w-0">
+          <NavLink to="/services" className={linkCls}>{t('services')}</NavLink>
+          <NavLink to="/routes" className={linkCls}>{t('routes')}</NavLink>
+          <NavLink to="/vehicles" className={linkCls}>{t('vehicles')}</NavLink>
+          <NavLink to="/destinations" className={`${linkCls} hidden lg:inline-block`}>{t('explore')}</NavLink>
+          <NavLink to="/blog" className={`${linkCls} hidden lg:inline-block`}>{t('blog')}</NavLink>
+          {(!user || user.role === 'driver') && (
+            <NavLink to={user ? '/driver' : '/drive'} className={linkCls}>
+              {user ? 'Dashboard' : (lang === 'hi' ? 'ड्राइव करें' : 'Drive with us')}
+            </NavLink>
+          )}
+          {user?.role === 'rider' && <NavLink to="/trips" className={linkCls}>{t('myTrips')}</NavLink>}
+          {user?.role === 'driver' && <NavLink to="/trips" className={linkCls}>{t('myTrips')}</NavLink>}
+          {user?.role === 'admin' && <NavLink to="/admin" className={linkCls}>Admin</NavLink>}
+        </div>
+
+        <div className="flex items-center gap-2 text-sm min-w-0">
+          {/* Language switch: one small button on phones, segmented pill from sm up */}
           <button
             onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-            className="text-gray-600 hover:text-brand-600 border rounded-full px-2 py-0.5 text-xs shrink-0"
-            title="Switch language"
+            className="sm:hidden shrink-0 rounded-full bg-ink-900/[0.06] px-2.5 py-1.5 text-xs font-semibold text-ink-900/70"
+            aria-label="Switch language"
           >
-            {lang === 'en' ? 'हिंदी' : 'EN'}
+            {lang === 'en' ? 'हिं' : 'EN'}
           </button>
+          <div className="hidden sm:flex rounded-full bg-ink-900/[0.06] p-0.5 text-xs font-semibold shrink-0" role="group" aria-label="Language">
+            {[['en', 'EN'], ['hi', 'हिं']].map(([code, label]) => (
+              <button
+                key={code}
+                onClick={() => setLang(code)}
+                aria-pressed={lang === code}
+                className={`px-2.5 py-1 rounded-full transition ${lang === code ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-900/55 hover:text-ink-900'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
-          {/* Secondary links — desktop/tablet only (mobile uses the bottom nav) */}
-          <Link to="/services" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('services')}</Link>
-          <Link to="/routes" className="text-gray-600 hover:text-brand-600 hidden lg:inline">{t('routes')}</Link>
-          <Link to="/vehicles" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('vehicles')}</Link>
-          <Link to="/destinations" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('explore')}</Link>
-          <Link to="/blog" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('blog')}</Link>
-          <Link to="/install" className="text-gray-600 hover:text-brand-600 hidden md:inline">📲 {t('getApp')}</Link>
-          <span className="hidden md:inline"><InstallButton /></span>
-
-          {/* Primary Book CTA — desktop/tablet only. On mobile the bottom nav
-              already has a "Book" tab, and keeping this here crowds the bar so
-              Login/Register get pushed off-screen. */}
-          {(!user || user.role === 'rider') && (
-            <Link
-              to="/book"
-              className="hidden md:inline-block bg-brand-500 text-white px-3.5 py-1.5 rounded-lg font-medium shadow-sm hover:bg-brand-600 active:scale-[0.98] shrink-0 whitespace-nowrap transition"
-            >
-              {t('book')}
-            </Link>
+          {/* Book: desktop/tablet only. On mobile the bottom bar has Book, and a third button here would push Login/Register off screen. */}
+          {isRiderOrGuest && (
+            <Link to="/book" className="hidden md:inline-flex btn-primary !py-2 !px-4 text-sm whitespace-nowrap">{t('book')}</Link>
           )}
 
           {!user && (
             <>
-              <Link
-                to="/login"
-                className="border border-brand-500 text-brand-600 px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium hover:bg-brand-50 shrink-0 whitespace-nowrap transition"
-              >
+              <Link to="/login" className="px-2 sm:px-3 py-2 rounded-lg font-semibold text-ink-900/80 hover:text-brand-700 shrink-0 whitespace-nowrap transition">
                 {t('login')}
               </Link>
-              <Link
-                to="/register"
-                className="bg-brand-500 text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium shadow-sm hover:bg-brand-600 active:scale-[0.98] shrink-0 whitespace-nowrap transition"
-              >
+              <Link to="/register" className="md:hidden btn-primary !py-2 !px-3 text-sm shrink-0 whitespace-nowrap">
                 {t('register')}
               </Link>
             </>
           )}
-
-          {user?.role === 'rider' && (
-            <>
-              <Link to="/trips" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('myTrips')}</Link>
-              <Link to="/refer" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('refer')}</Link>
-            </>
-          )}
-          {user?.role === 'driver' && (
-            <>
-              <Link to="/driver" className="text-gray-600 hover:text-brand-600 hidden md:inline">Dashboard</Link>
-              <Link to="/trips" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('myTrips')}</Link>
-              <Link to="/refer" className="text-gray-600 hover:text-brand-600 hidden md:inline">{t('refer')}</Link>
-            </>
-          )}
-          {user?.role === 'admin' && (
-            <Link to="/admin" className="text-gray-600 hover:text-brand-600 shrink-0">Admin</Link>
-          )}
-
           {user && <AccountMenu />}
         </div>
       </nav>
