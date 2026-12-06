@@ -1,7 +1,8 @@
 // Admin "Trips" tab: find any trip by rider/driver name or phone, address or trip id, and act on it.
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { adminAPI } from '../../services/api';
+import { adminAPI, cityAPI } from '../../services/api';
+import FilterBar from './FilterBar';
 import { ConfirmModal } from '../Modal';
 import TripAdminActions from './TripAdminActions';
 import LoadingBlock from '../LoadingBlock';
@@ -26,17 +27,39 @@ function Person({ role, u }) {
 export default function TripsTab() {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const [mode, setMode] = useState('');
+  const [vehicleType, setVehicleType] = useState('');
+  const [city, setCity] = useState('');
+  const [range, setRange] = useState('');
+  const [limit, setLimit] = useState(50);
+  const [counts, setCounts] = useState(null);
+  const [cities, setCities] = useState([]);
+  useEffect(() => { cityAPI.list().then((r) => setCities(r.data.cities)).catch(() => {}); }, []);
   const [trips, setTrips] = useState(null);
   const [sel, setSel] = useState({});
   const [confirm, setConfirm] = useState(false);
 
-  const load = () => adminAPI.searchTrips({ search: q.trim() || undefined, status: status || undefined })
-    .then((r) => { setTrips(r.data.trips); setSel({}); }).catch(() => setTrips([]));
-  // Search as the admin types (short delay), and when the status filter changes.
+  const load = () => adminAPI.searchTrips({
+    search: q.trim() || undefined, status: status || undefined, mode: mode || undefined, vehicleType: vehicleType || undefined,
+    city: city || undefined, range: range || undefined, limit,
+  }).then((r) => { setTrips(r.data.trips); setCounts(r.data.counts); setSel({}); }).catch(() => setTrips([]));
+  // Search as the admin types (short delay), and whenever a filter changes.
   useEffect(() => {
     const t = setTimeout(load, 350);
     return () => clearTimeout(t);
-  }, [q, status]); // eslint-disable-line
+  }, [q, status, mode, vehicleType, city, range, limit]); // eslint-disable-line
+  // A new filter starts again from the first page.
+  const pick = (setter) => (e) => { setter(e.target.value); setLimit(50); };
+  const anyFilter = !!(q || status || mode || vehicleType || city || range);
+  const clearAll = () => { setQ(''); setStatus(''); setMode(''); setVehicleType(''); setCity(''); setRange(''); setLimit(50); };
+  const chips = [
+    { key: '', label: 'All', count: counts?.all ?? 0 },
+    { key: 'requested', label: 'Needs driver', count: counts?.requested ?? 0 },
+    { key: 'accepted', label: 'Accepted', count: counts?.accepted ?? 0 },
+    { key: 'started', label: 'Started', count: counts?.started ?? 0 },
+    { key: 'completed', label: 'Completed', count: counts?.completed ?? 0 },
+    { key: 'cancelled', label: 'Cancelled', count: counts?.cancelled ?? 0 },
+  ];
 
   const ids = Object.keys(sel).filter((k) => sel[k]);
   const deletable = (trips || []).filter((t) => !['accepted', 'started'].includes(t.status));
@@ -54,14 +77,27 @@ export default function TripsTab() {
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row gap-2 mb-3">
-        <input className="input" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Search name, phone, address or trip id" />
-        <select className="input sm:max-w-[10rem]" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          {Object.keys(STATUS).map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}
+      <FilterBar q={q} onQ={(v) => { setQ(v); setLimit(50); }} placeholder="Search name, phone, address or trip id"
+        chips={chips} chip={status} onChip={(k) => { setStatus(k); setLimit(50); }} />
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+        <select className="input" value={mode} onChange={pick(setMode)} aria-label="Trip type">
+          <option value="">All trip types</option><option value="trip">In-city</option><option value="outstation">Outstation</option>
+          <option value="airport">Airport</option><option value="hire">Hire by day</option>
+        </select>
+        <select className="input capitalize" value={vehicleType} onChange={pick(setVehicleType)} aria-label="Vehicle">
+          <option value="">All vehicles</option>{['car', 'auto', 'tempo', 'bus', 'truck', 'bike'].map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+        <select className="input" value={city} onChange={pick(setCity)} aria-label="City">
+          <option value="">All cities</option>{cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
+        </select>
+        <select className="input" value={range} onChange={pick(setRange)} aria-label="Date">
+          <option value="">Any date</option><option value="today">Today</option><option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option><option value="90d">Last 90 days</option>
         </select>
       </div>
+      {anyFilter && (
+        <button type="button" onClick={clearAll} className="text-sm text-brand-700 font-semibold hover:underline mb-3">Clear all filters</button>
+      )}
       {trips && deletable.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 mb-3 text-sm">
           <label className="inline-flex items-center gap-2 cursor-pointer font-medium">
@@ -110,6 +146,13 @@ export default function TripsTab() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {trips && counts && trips.length < (status ? counts[status] : counts.all) && (
+        <div className="text-center mt-4">
+          <button onClick={() => setLimit((l) => l + 50)} className="btn-outline !py-2 !px-5 text-sm">
+            Show more ({trips.length} of {status ? counts[status] : counts.all})
+          </button>
         </div>
       )}
       <ConfirmModal

@@ -281,8 +281,8 @@ async function restoreUser(req, res) {
 
 // GET /api/admin/trips?search=&status=  — find a trip by rider/driver name or phone, address, or trip id.
 async function searchTrips(req, res) {
-  const filter = {};
-  if (req.query.status) filter.status = String(req.query.status);
+  const { baseFilter, statusFilter, pageLimit, STATUSES } = require('../utils/tripFilters');
+  const filter = baseFilter(req.query);
   const q = String(req.query.search || '').trim().slice(0, 60);
   if (q) {
     const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -296,12 +296,19 @@ async function searchTrips(req, res) {
     if (/^[0-9a-f]{24}$/i.test(q)) or.push({ _id: q });
     filter.$or = or;
   }
-  const trips = await Trip.find(filter)
-    .populate('rider', 'name phone whatsappNumber')
-    .populate('driver', 'name phone whatsappNumber')
-    .populate('vehicle', 'type model registrationNumber')
-    .sort({ createdAt: -1 }).limit(50).lean();
-  res.json({ trips });
+  // Counts per status use every filter except the status itself, so the chips always add up.
+  const [trips, grouped] = await Promise.all([
+    Trip.find({ ...filter, ...statusFilter(req.query) })
+      .populate('rider', 'name phone whatsappNumber')
+      .populate('driver', 'name phone whatsappNumber')
+      .populate('vehicle', 'type model registrationNumber')
+      .sort({ createdAt: -1 }).limit(pageLimit(req.query)).lean(),
+    Trip.aggregate([{ $match: filter }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
+  ]);
+  const counts = Object.fromEntries(STATUSES.map((st) => [st, 0]));
+  grouped.forEach((g) => { counts[g._id] = g.n; });
+  counts.all = Object.values(counts).reduce((x, y) => x + y, 0);
+  res.json({ trips, counts });
 }
 
 // ---- Cleanup and "add" tools ----

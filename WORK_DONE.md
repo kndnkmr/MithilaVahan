@@ -67,6 +67,9 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Admin Trips filters
+- Trips tab: status chips with live counts (All, Needs driver, Accepted, Started, Completed, Cancelled), plus filters for trip type, vehicle, city and date (Today, 7, 30, 90 days), "Clear all filters", and "Show more" (50 at a time, up to 200). Filtering and counts happen on the server (`server/utils/tripFilters.js`), so they stay correct beyond the first 50 trips; only whitelisted values are used. "Today" means since midnight India time. Tests: `server/tests/tripFilters.test.js`.
+
 ### Admin filters
 - Every admin list now has a search box and status chips with counts (`components/admin/FilterBar.jsx`): Drivers (All, Pending, Approved, Rejected, Deactivated; search name, phone, city), Riders (All, Active, Deactivated), Vehicles (All, Pending, Approved, Rejected; search model, registration, owner, city), Complaints (All, Open, In progress, Resolved), Enquiries (All, New, Contacted, Closed; search name, phone, type, details). "Showing N of M" appears when a filter hides rows. Trips already had search and a status filter.
 - Vehicles flags a registration number that appears more than once (not counting rejected ones) with a "Duplicate registration" badge, to catch double submissions.
