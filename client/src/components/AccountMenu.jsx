@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLang } from '../services/i18n';
 
 // Links shown in the dropdown, by role.
 const LINKS_BY_ROLE = {
@@ -26,6 +27,7 @@ const LINKS_BY_ROLE = {
 export default function AccountMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -87,6 +89,13 @@ export default function AccountMenu() {
             </Link>
           ))}
 
+          <Link
+            to="/account/password"
+            onClick={() => setOpen(false)}
+            className="block px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+          >
+            {lang === 'hi' ? 'पासवर्ड बदलें' : 'Change password'}
+          </Link>
           {/* Logout */}
           <button
             onClick={handleLogout}

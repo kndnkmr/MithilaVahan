@@ -41,6 +41,7 @@ export const authAPI = {
   me: () => api.get('/auth/me'),
   forgotPassword: (data) => api.post('/auth/forgot-password', data),
   resetPassword: (token, password) => api.put(`/auth/reset-password/${token}`, { password }),
+  changePassword: (data) => api.put('/auth/change-password', data),
   setEmergencyContact: (data) => api.put('/auth/emergency-contact', data),
 };
 

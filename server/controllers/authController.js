@@ -226,4 +226,31 @@ async function resetPassword(req, res) {
   }
 }
 
-module.exports = { register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword };
+// Logged-in password change. Requires the current password.
+async function changePassword(req, res) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'Current and new password are required' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters' });
+    }
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (!(await user.matchPassword(currentPassword))) {
+      return res.status(400).json({ message: 'Current password is incorrect' });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ message: 'New password must be different from the current one' });
+    }
+    user.password = newPassword; // hashed by pre-save hook
+    await user.save();
+    res.json({ message: 'Password changed' });
+  } catch (err) {
+    console.error('Change password error:', err.message);
+    res.status(500).json({ message: 'Could not change the password. Please try again.' });
+  }
+}
+
+module.exports = { register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword, changePassword };

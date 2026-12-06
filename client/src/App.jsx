@@ -13,6 +13,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import ChangePassword from './pages/ChangePassword';
 import RiderBook from './pages/RiderBook';
 import MyTrips from './pages/MyTrips';
 import DriverDashboard from './pages/DriverDashboard';
@@ -88,6 +89,14 @@ export default function App() {
             element={
               <Protected>
                 <Refer />
+              </Protected>
+            }
+          />
+          <Route
+            path="/account/password"
+            element={
+              <Protected>
+                <ChangePassword />
               </Protected>
             }
           />
