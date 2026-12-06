@@ -67,6 +67,11 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Batch 9: admin trip desk
+- The "Needs help" tab can now fix what it flags. **Assign driver** (or **Reassign**) opens a list of approved drivers in the trip's city, those with a matching vehicle first and online ones first, plus an optional vehicle. It notifies the rider, the new driver and any replaced driver, and marks the trip `assignedBy: 'admin'`. **Cancel trip** tells both sides (an admin cancel now notifies the driver too).
+- New **Trips** tab: search any trip by rider or driver name or phone, address or trip id, filter by status, and use the same actions. The admin panel loads the stuck-trip count on open (red badge on the tab) and opens on "Needs help" when something is stuck.
+- Endpoints: `GET /api/admin/trips`, `GET /api/admin/trips/:id/candidates`, `PUT /api/admin/trips/:id/assign`. Tests with stubbed models: `server/tests/adminTrips.test.js`.
+
 ### Batch 8: account deletion with 90-day retention
 - Users can delete their own account at `/account` (`DELETE /api/auth/me`, needs the password, refused while a trip is in progress). It is a soft delete: signed out everywhere, cannot log in (message says to email support within 90 days), driver goes offline, vehicles hidden, push devices removed, public driver profile gone.
 - `server/utils/accountDeletion.js`: a daily job anonymizes accounts 90 days after deletion (name, phone, email, UPI, documents, emergency contact, referral code, vehicle photos and registration number). Trips are kept without the person's name, as the Privacy Policy says. Registering again with the same phone or email anonymizes the old account at once.

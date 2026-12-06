@@ -52,7 +52,7 @@ export default function TripsTab() {
             <div key={t._id} className="card p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="font-semibold capitalize">{t.vehicleType} · {t.mode} <span className="text-ink-900/40 font-normal normal-case">· {t.city}</span></div>
-                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${STATUS[t.status]}`}>{t.status}{t.assignedBy === 'admin' ? ' · assigned by admin' : ''}</span>
+                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS[t.status]}`}><span className="capitalize">{t.status}</span>{t.assignedBy === 'admin' ? ' · assigned by admin' : ''}</span>
               </div>
               <div className="text-sm mt-1">
                 {t.pickup?.address}{t.drop?.address ? ` → ${t.drop.address}` : t.destination ? ` → ${t.destination}` : ''}

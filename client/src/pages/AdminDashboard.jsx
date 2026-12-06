@@ -51,6 +51,11 @@ export default function AdminDashboard() {
     loadComplaints();
     loadEnquiries();
     loadSettings();
+    // Count of stuck trips for the tab badge; if something is stuck, open on it instead of the drivers list.
+    adminAPI.needsHelp().then((r) => {
+      setHelpCount(r.data.count);
+      if (r.data.count > 0) setTab((t) => (t === 'drivers' ? 'help' : t));
+    }).catch(() => {});
 
     // Live SOS alerts — a raised SOS is the one thing an admin must not miss.
     const socket = getSocket();
