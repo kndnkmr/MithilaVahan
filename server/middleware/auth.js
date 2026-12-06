@@ -3,6 +3,10 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// True when the password was changed after this token was issued.
+function tokenIsStale(decoded, user) {
+  return !!(user.passwordChangedAt && decoded.iat * 1000 < new Date(user.passwordChangedAt).getTime());
+}
 // Verifies the Bearer token and attaches req.user.
 async function protect(req, res, next) {
   try {
@@ -16,7 +20,9 @@ async function protect(req, res, next) {
     const user = await User.findById(decoded.id);
     if (!user) return res.status(401).json({ message: 'User no longer exists' });
     if (user.isSuspended) return res.status(403).json({ message: 'Account is deactivated' });
-
+    if (tokenIsStale(decoded, user)) {
+      return res.status(401).json({ message: 'Your password was changed. Please log in again.' });
+    }
     req.user = user;
     next();
   } catch (err) {
@@ -34,7 +40,7 @@ async function optionalAuth(req, res, next) {
       const token = header.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const user = await User.findById(decoded.id);
-      if (user && !user.isSuspended) req.user = user;
+      if (user && !user.isSuspended && !tokenIsStale(decoded, user)) req.user = user;
     }
   } catch (_) {
     // ignore — treat as anonymous
@@ -52,4 +58,4 @@ function authorize(...roles) {
   };
 }
 
-module.exports = { protect, optionalAuth, authorize };
+module.exports = { protect, optionalAuth, authorize, tokenIsStale };

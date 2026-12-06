@@ -125,6 +125,9 @@ export const adminAPI = {
   // Accepts { commissionPercent } and/or { fareGuide }
   updateSettings: (data) =>
     api.put('/admin/settings', typeof data === 'number' ? { commissionPercent: data } : data),
+  getBackups: () => api.get('/admin/backups'),
+  runBackup: () => api.post('/admin/backups/run'),
+  backupDownload: (id) => api.get('/admin/backups/download', { params: { id } }),
   needsHelp: () => api.get('/admin/needs-help'),
   ackNeedsHelp: (tripId, rule, note) => api.put(`/admin/trips/${tripId}/help-ack`, { rule, note }),
   announcements: () => api.get('/admin/announcements'),

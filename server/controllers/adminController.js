@@ -244,7 +244,24 @@ async function ackNeedsHelp(req, res) {
   res.json({ message: 'Marked as handled' });
 }
 
+// ---- Backups (see utils/backup.js) ----
+// GET /api/admin/backups, POST /api/admin/backups/run, GET /api/admin/backups/download?id=
+const backup = require('../utils/backup');
+async function getBackups(req, res) {
+  try { res.json(await backup.backupStatus()); }
+  catch (err) { console.error('Backups status error:', err.message); res.status(500).json({ message: 'Error reading backup status' }); }
+}
+async function runBackupNow(req, res) {
+  const r = await backup.runBackup({ trigger: `admin:${req.user._id}` });
+  if (r.ok) return res.json({ message: `Backup saved (${Math.round(r.bytes / 1024)} KB).`, run: r });
+  res.status(400).json({ message: r.error || 'Backup failed', run: r });
+}
+function backupDownload(req, res) {
+  try { res.json({ url: backup.downloadUrl(String(req.query.id || '')) }); }
+  catch (err) { res.status(400).json({ message: err.message }); }
+}
+
 module.exports = {
-  needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
+  getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
   addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };

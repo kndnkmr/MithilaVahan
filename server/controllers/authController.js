@@ -246,7 +246,8 @@ async function changePassword(req, res) {
     }
     user.password = newPassword; // hashed by pre-save hook
     await user.save();
-    res.json({ message: 'Password changed' });
+    // Fresh token: the change signs out every other device, but not this one.
+    res.json({ message: 'Password changed', token: signToken(user), user: publicUser(user) });
   } catch (err) {
     console.error('Change password error:', err.message);
     res.status(500).json({ message: 'Could not change the password. Please try again.' });

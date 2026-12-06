@@ -1,0 +1,38 @@
+# Uptime check — is mithilavahan.in up?
+# Every ~10 minutes GitHub checks the website and the server (incl. the database).
+# If a check still fails after 3 tries (~1 min apart), the run FAILS and GitHub
+# emails the repo owner ("Run failed: Uptime check"). No accounts or keys needed.
+# It also keeps the free Render server awake, so visitors rarely hit a cold start.
+# Server-side alerts (database down, error spikes): server/utils/healthWatch.js.
+# To pause: GitHub > Actions > Uptime check > ... > Disable workflow.
+name: Uptime check
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Server + database (mithilavahan-api)
+        run: |
+          for i in 1 2 3; do
+            body=$(curl -s -m 60 https://mithilavahan-api.onrender.com/api/health || true)
+            echo "Try $i: $body"
+            echo "$body" | grep -q '"database":"Connected"' && break
+            [ "$i" = 3 ] && { echo "::error::Server or database is down. Check Render (mithilavahan-api) logs and MongoDB Atlas."; exit 1; }
+            sleep 60
+          done
+      - name: Website (mithilavahan.in)
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -sL -o /dev/null -w '%{http_code}' -m 20 https://mithilavahan.in/ || echo 000)
+            echo "Try $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 60
+          done
+          echo "::error::Website mithilavahan.in is not responding (last HTTP $code)"
+          exit 1

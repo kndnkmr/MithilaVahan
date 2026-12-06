@@ -5,12 +5,14 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authAPI } from '../services/api';
 import { useLang } from '../services/i18n';
+import { useAuth } from '../context/AuthContext';
 import PasswordToggleIcon from '../components/PasswordToggleIcon';
 import SEO from '../components/SEO';
 
 export default function ChangePassword() {
   const navigate = useNavigate();
   const lang = useLang();
+  const { login } = useAuth();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -24,7 +26,8 @@ export default function ChangePassword() {
     if (next !== confirm) return toast.error(L('Passwords do not match', 'पासवर्ड मेल नहीं खाते'));
     setLoading(true);
     try {
-      await authAPI.changePassword({ currentPassword: current, newPassword: next });
+      const res = await authAPI.changePassword({ currentPassword: current, newPassword: next });
+      login(res.data.token, res.data.user); // old token is now invalid; keep this device signed in
       toast.success(L('Password changed', 'पासवर्ड बदल गया'));
       navigate(-1);
     } catch (err) {

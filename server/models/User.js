@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema(
     email: { type: String, unique: true, sparse: true, lowercase: true, trim: true, default: undefined },
 
     password: { type: String, required: true, minlength: 6, select: false },
+    passwordChangedAt: { type: Date, default: null },
 
     role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
 
@@ -82,6 +83,10 @@ userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+  // A changed (not first-set) password signs out every other device: tokens
+  // issued before this moment are refused by middleware/auth.js. The 1 s offset
+  // keeps the token issued right after the change valid (JWT iat is in whole seconds).
+  if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
 });
 
 // Compare a plaintext password against the stored hash

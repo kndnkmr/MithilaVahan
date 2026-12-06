@@ -39,3 +39,12 @@ test('announcement links: only in-site paths or https', () => {
   assert.strictEqual(cleanLink('http://insecure.com'), null);
   assert.strictEqual(cleanLink(''), '');
 });
+
+test('tokens issued before a password change are stale', () => {
+  const { tokenIsStale } = require('../middleware/auth');
+  const changed = new Date('2025-01-01T10:00:00Z');
+  const iat = (iso) => Math.floor(new Date(iso).getTime() / 1000);
+  assert.strictEqual(tokenIsStale({ iat: iat('2025-01-01T09:00:00Z') }, { passwordChangedAt: changed }), true);
+  assert.strictEqual(tokenIsStale({ iat: iat('2025-01-01T10:30:00Z') }, { passwordChangedAt: changed }), false);
+  assert.strictEqual(tokenIsStale({ iat: 1 }, { passwordChangedAt: null }), false);
+});

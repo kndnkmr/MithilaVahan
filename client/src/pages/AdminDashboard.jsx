@@ -5,6 +5,7 @@ import { getSocket } from '../services/socket';
 import ImageViewer from '../components/ImageViewer';
 import { PromptModal, ConfirmModal } from '../components/Modal';
 import NeedsHelpTab from '../components/admin/NeedsHelpTab';
+import BackupsCard from '../components/admin/BackupsCard';
 import AnnouncementsTab from '../components/admin/AnnouncementsTab';
 
 export default function AdminDashboard() {
@@ -215,6 +216,7 @@ export default function AdminDashboard() {
       )}
 
       {/* Tabs — scrollable on small screens */}
+      <BackupsCard />
       <div className="flex gap-2 mb-4 text-sm overflow-x-auto pb-1">
         {[['help', 'Needs help'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['settings', 'Settings']].map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}

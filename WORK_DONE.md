@@ -43,11 +43,15 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 
 ---
 
-### Database backups (GitHub Action)
-- `.github/workflows/db-backup.yml` runs daily at 02:00 IST (and on demand from the Actions tab). It exports every collection with `server/scripts/backup.js`, encrypts the file with AES-256, and stores it as a run artifact for 30 days. The repo is public, so the file is encrypted before upload.
-- Repo secrets required: `MONGODB_URI` (same value as on Render) and `BACKUP_PASSPHRASE` (keep a copy in a password manager; without it a backup cannot be opened).
-- Download an artifact, then decrypt: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in backup.ndjson.gz.enc -out backup.ndjson.gz` (it asks for the passphrase).
-- Restore: `cd server && MONGODB_URI=<target> node scripts/restore.js backup.ndjson.gz`. It skips collections that already have data; `--replace` clears them first. Restore into a scratch database first to practise.
+### Batch 4 — hardening and reliability (ported from Promedicoz)
+- **Server hardening** (`server/server.js`): `trust proxy` (before this, rate limits counted every visitor as one IP behind Render's proxy), `helmet` security headers, a global rate limit, `express-mongo-sanitize` (blocks `$` operator injection), `express-async-errors` (a failing async handler returns 500 instead of hanging), process-level `unhandledRejection` guards, and production errors that do not leak internals.
+- **Database retry**: the server stays up and retries the connection every 30 s, so `/api/health` reports `Disconnected` and the server recovers by itself. Before, it exited on the first failure.
+- **Password change signs out other devices**: `User.passwordChangedAt`; tokens issued earlier are refused (`tokenIsStale` in `middleware/auth.js`). Change-password returns a fresh token for the current device.
+- **Alerts**: `utils/healthWatch.js` emails `ADMIN_EMAIL` on 10+ server errors in 10 min or database down 3+ min (max once an hour). `.github/workflows/uptime.yml` checks site, server and database every ~10 min and emails on failure. It also keeps the free Render server awake.
+- **Nightly encrypted backup** (same design as Promedicoz): `utils/backup.js` writes every collection as EJSON, gzips, encrypts with AES-256-GCM using `BACKUP_KEY`, and stores it as a private Cloudinary raw file (`mithilavahan/backups/`, newest 14 kept) at ~02:30 IST. Admin page shows a "Database backups" card with Back up now and encrypted downloads.
+  - Turn on: `openssl rand -hex 32`, save it in a password manager as "MithilaVahan BACKUP_KEY", add `BACKUP_KEY` on Render (service `mithilavahan-api`), then Admin > Back up now.
+  - Restore: `BACKUP_KEY=... node scripts/restore-backup.js FILE.mvbak --json out.json` to look inside, or `--to "<MONGODB_URI>"` to restore into a new database (refuses a database that already has data unless `--overwrite`).
+- Tests: `cd server && npm test` (23 checks, no database needed).
 
 ### Batch 3 — ops tooling and shared UI (built to be extended, not rebuilt)
 - **Admin "Needs help" tab**: rules live in one list, `server/utils/needsHelp.js` (`RULES` + `THRESHOLDS`). Current rules: SOS, no driver accepted, accepted but not started, trip running 12h+, payment claimed but unconfirmed. Add a rule by adding one object; the API (`GET /api/admin/needs-help`), tab and red count badge pick it up. "Handled" is stored per trip and rule (`Trip.helpAck`, `PUT /api/admin/trips/:id/help-ack`). Unit tests: `server/tests/needsHelp.test.js` (`npm test`).
