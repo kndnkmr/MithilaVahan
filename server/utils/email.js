@@ -117,4 +117,4 @@ async function sendPasswordResetEmail(user, resetUrl) {
   return sendEmail({ to: user.email, subject: 'Reset your MithilaVahan password', html });
 }
 
-module.exports = { sendEmail, notifyAdminNewVehicle, notifyOwnerVehicleStatus, sendPasswordResetEmail, SITE };
+module.exports = { shell, row, sendEmail, notifyAdminNewVehicle, notifyOwnerVehicleStatus, sendPasswordResetEmail, SITE };

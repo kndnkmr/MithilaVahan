@@ -116,6 +116,19 @@ async function start() {
   // One-time-ish setup helpers (idempotent)
   try { await seedCities(); } catch (e) { console.error('[startup] seedCities:', e.message); }
   try { await bootstrapAdmin(); } catch (e) { console.error('[startup] bootstrapAdmin:', e.message); }
+  // Automatic nudges (push), admin alerts for stuck trips, and sign-up emails.
+  // A running flag stops a slow run from overlapping the next tick.
+  const every = (name, ms, fn) => {
+    let running = false;
+    setInterval(async () => {
+      if (running) return;
+      running = true;
+      try { await fn(); } catch (e) { console.error(`[${name}]`, e.message); } finally { running = false; }
+    }, ms);
+  };
+  every('trip-reminders', 5 * 60 * 1000, () => require('./utils/tripReminders').runTripReminders());
+  every('help-alerts', 5 * 60 * 1000, () => require('./utils/helpAlerts').runHelpAlerts());
+  every('signup-digest', 10 * 60 * 1000, () => require('./utils/signupAlerts').runRiderSignupDigest());
   // Nightly encrypted backup (~02:30 IST; checked every 10 min so a restart catches up).
   // Needs BACKUP_KEY + Cloudinary; does nothing until BACKUP_KEY is set. utils/backup.js.
   const { maybeRunNightly } = require('./utils/backup');

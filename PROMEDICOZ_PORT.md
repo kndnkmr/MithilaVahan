@@ -18,16 +18,16 @@ Same architecture in both: Vercel (React + Vite + Tailwind) > Render (Express) >
 | Token invalid after password change | `passwordChangedAt` | Batch 4 |
 | healthWatch + uptime workflow | `utils/healthWatch.js`, `uptime.yml` | Batch 4 |
 | Nightly encrypted backup + admin card + restore tool | `utils/backup.js` | Batch 4 (needs `BACKUP_KEY` on Render) |
+| Reminders, payment/review nudges | `journeyReminders`, `paymentFollowUp`, `reviewRequest` | Batch 5 |
+| Admin sign-up emails, stuck-trip emails | `signupAlerts.js` | Batch 5 |
 
 ## Not ported yet (most valuable first)
-1. **Automatic reminders and nudges** (`journeyReminders`, `paymentFollowUp`, `appointmentReminder`, `reviewRequest`). For trips: remind rider and driver before a scheduled pickup, nudge a driver who has not started, ask for a rating after completion, nudge unconfirmed payments.
-2. **Admin sign-up emails** (`signupAlerts.js`): email on each new driver, and a daily list of new riders.
-3. **SEO prerender** (`client/scripts/prerender.mjs`, `seoText`, `StructuredData`): static HTML per page so Google sees blog and route pages without running JavaScript. MithilaVahan is a client-rendered SPA today.
-4. **Client tests** and a build gate (`npm test` before build). MithilaVahan has server tests only.
-5. **Account deletion with 90-day retention** (`accountCleanup.js`), a privacy promise.
-6. **Admin tools**: Help-patient equivalent (book on behalf of a rider), user search/drill-down, Investigate, Tidy old.
-7. **Email verification**, `HeaderLangSwitch`, `AnnouncementBanner` is done.
-8. Not applicable: video calls, prescriptions, medical tools, family members.
+1. **SEO prerender** (`client/scripts/prerender.mjs`, `seoText`, `StructuredData`): static HTML per page so Google sees blog and route pages without running JavaScript. MithilaVahan is a client-rendered SPA today.
+2. **Client tests** and a build gate (`npm test` before build). MithilaVahan has server tests only.
+3. **Account deletion with 90-day retention** (`accountCleanup.js`), a privacy promise.
+4. **Admin tools**: Help-patient equivalent (book on behalf of a rider), user search/drill-down, Investigate, Tidy old.
+5. **Email verification**, `HeaderLangSwitch`.
+6. Not applicable: video calls, prescriptions, medical tools, family members.
 
 ## Lessons from Promedicoz to apply to new features
 - Every state needs a next step, a way back, and someone nudged automatically if it stalls.

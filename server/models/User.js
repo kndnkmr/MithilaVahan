@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema(
 
     password: { type: String, required: true, minlength: 6, select: false },
     passwordChangedAt: { type: Date, default: null },
+    signupNotifiedAt: { type: Date }, // admin has been told about this signup (utils/signupAlerts.js)
 
     role: { type: String, enum: ['rider', 'driver', 'admin'], default: 'rider' },
 

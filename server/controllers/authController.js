@@ -83,6 +83,7 @@ async function register(req, res) {
       driverStatus: safeRole === 'driver' ? 'pending' : undefined,
     });
 
+    if (safeRole === 'driver') require('../utils/signupAlerts').notifyAdminNewDriver(user);
     // Credit the referrer.
     if (referredBy) {
       await User.updateOne({ referralCode: referredBy }, { $inc: { referralCount: 1 } });

@@ -53,6 +53,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
   - Restore: `BACKUP_KEY=... node scripts/restore-backup.js FILE.mvbak --json out.json` to look inside, or `--to "<MONGODB_URI>"` to restore into a new database (refuses a database that already has data unless `--overwrite`).
 - Tests: `cd server && npm test` (23 checks, no database needed).
 
+### Batch 5 — automatic nudges and admin alerts
+- `server/utils/tripReminders.js`: one list of reminders, run every 5 min, each sent once per trip (an atomic `trip.reminded.<key>` flag; `timestamps: false` so it does not change `updatedAt`). Free web push, English then Hindi, driver messages never name the rider. Current: pickup in ~1 h (rider and driver, only for trips booked ahead), driver "has the trip started?" 15 min past pickup, rider "still finding a driver" after 10 min, driver "confirm payment" after 3 h, rider "rate your ride" 2 h after completion.
+- `server/utils/helpAlerts.js`: emails `ADMIN_NOTIFY_EMAIL` (or `ADMIN_EMAIL`) once per trip and rule when a trip starts needing help, using the same rules as the admin "Needs help" tab. A failed email releases the claim so the next run retries.
+- `server/utils/signupAlerts.js`: email on every new driver sign-up; one list of new riders per day after 7 PM IST (with who has not booked). Accounts are marked only after the email is accepted.
+- Add a reminder by adding one object to `REMINDERS`. Tests: `server/tests/reminders.test.js`.
+
 ### Batch 3 — ops tooling and shared UI (built to be extended, not rebuilt)
 - **Admin "Needs help" tab**: rules live in one list, `server/utils/needsHelp.js` (`RULES` + `THRESHOLDS`). Current rules: SOS, no driver accepted, accepted but not started, trip running 12h+, payment claimed but unconfirmed. Add a rule by adding one object; the API (`GET /api/admin/needs-help`), tab and red count badge pick it up. "Handled" is stored per trip and rule (`Trip.helpAck`, `PUT /api/admin/trips/:id/help-ack`). Unit tests: `server/tests/needsHelp.test.js` (`npm test`).
 - **Announcement banner**: `Announcement` model (EN/HI message, optional link, info/success/warning, audience all/guest/rider/driver, optional start/end, active). Public `GET /api/announcements`; admin CRUD under `/api/admin/announcements`; admin "Announcements" tab. Visitors can dismiss each one. Links accept only `/path` or `https://`.
