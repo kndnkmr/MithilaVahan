@@ -67,6 +67,10 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Admin navigation regrouped
+- The admin sections are in four labelled groups that are all visible at once (no sideways scroll): Operations (Needs help, Trips, Book for caller), People (Drivers, Riders, Vehicles), Inbox (Enquiries, Complaints), Manage (Announcements, Tidy up, Deleted accounts, Settings). Red counts show on Needs help, Enquiries and Complaints. Component: `client/src/components/admin/AdminNav.jsx`. To add a section, add one entry to `GROUPS` and render its content in `AdminDashboard.jsx`.
+- The Database backups card moved into Settings.
+
 ### Batch 10: admin cleanup and add tools
 - **Tidy tab** (`server/utils/tidyOld.js`, same idea as Promedicoz "Tidy old"): rules are plain tested functions, the admin sees a preview and ticks what to clean, nothing changes until confirmed. Rules: ride requests nobody accepted 3+ days past their time are cancelled; accepted trips never started (3+ days) and started trips never completed (2+ days) are closed with a reason; open enquiries older than 30 days are closed; closed enquiries older than 90 days are deleted. The backlog is closed silently. Every 10 minutes an automatic job expires only requests that lapsed 3 to 14 days ago and tells the rider once ("Your ride request expired").
 - **Test data** (`server/utils/testData.js`): lists accounts named "test" (whole word) or using the 97000000xx phones, never an admin, with a checkbox per account. Removing wipes the account at once, deletes trips booked by test riders, their vehicles and complaints, and deletes test enquiries.

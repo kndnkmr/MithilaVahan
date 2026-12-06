@@ -6,6 +6,7 @@ import ImageViewer from '../components/ImageViewer';
 import { PromptModal, ConfirmModal } from '../components/Modal';
 import NeedsHelpTab from '../components/admin/NeedsHelpTab';
 import BackupsCard from '../components/admin/BackupsCard';
+import AdminNav from '../components/admin/AdminNav';
 import TidyTab from '../components/admin/TidyTab';
 import BookForCallerTab from '../components/admin/BookForCallerTab';
 import AddVehicleModal from '../components/admin/AddVehicleModal';
@@ -240,22 +241,11 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Tabs — scrollable on small screens */}
-      <BackupsCard />
-      <div className="flex gap-2 mb-4 text-sm overflow-x-auto pb-1">
-        {[['help', 'Needs help'], ['trips', 'Trips'], ['book', 'Book for caller'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['tidy', 'Tidy'], ['deleted', 'Deleted'], ['settings', 'Settings']].map(([key, label]) => (
-          <button key={key} onClick={() => setTab(key)}
-            className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 font-semibold transition ${
-              tab === key ? 'bg-ink-900 text-white shadow-soft' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400 hover:text-brand-700'
-            }`}>
-            {label}
-            {(() => {
-              const n = key === 'help' ? helpCount : key === 'enquiries' ? stats?.newEnquiries : key === 'complaints' ? stats?.openComplaints : 0;
-              return n > 0 ? <span className="ml-1.5 bg-red-500 text-white text-xs rounded-full px-1.5">{n}</span> : null;
-            })()}
-          </button>
-        ))}
-      </div>
+      <AdminNav
+        tab={tab}
+        onSelect={setTab}
+        counts={{ help: helpCount, enquiries: stats?.newEnquiries, complaints: stats?.openComplaints }}
+      />
 
       {tab === 'help' && <NeedsHelpTab onCount={setHelpCount} />}
       {tab === 'trips' && <TripsTab />}
@@ -594,6 +584,7 @@ export default function AdminDashboard() {
 
       {tab === 'settings' && (
         <div className="space-y-6">
+          <BackupsCard />
           {/* Commission */}
           <div className="card p-4 max-w-md space-y-3">
             <h3 className="font-medium">Platform commission</h3>
