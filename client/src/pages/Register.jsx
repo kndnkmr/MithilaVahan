@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useT } from '../services/i18n';
 import { trackEvent } from '../components/Analytics';
 import { safeNext } from '../services/nav';
+import AuthLayout from '../components/AuthLayout';
 import PasswordToggleIcon from '../components/PasswordToggleIcon';
 
 const HOME_BY_ROLE = { rider: '/book', driver: '/driver', admin: '/admin' };
@@ -14,7 +15,7 @@ export default function Register() {
   const [searchParams] = useSearchParams();
   const refFromUrl = searchParams.get('ref') || '';
   const [form, setForm] = useState({
-    name: '', phone: '', email: '', password: '', role: 'rider', city: '',
+    name: '', phone: '', email: '', password: '', role: searchParams.get('role') === 'driver' ? 'driver' : 'rider', city: '',
     referralCode: refFromUrl,
   });
   const [cities, setCities] = useState([]);
@@ -49,8 +50,7 @@ export default function Register() {
   };
 
   return (
-    <div className="max-w-sm mx-auto px-4 py-12">
-      <h1 className="text-2xl font-bold mb-6">{t('createAccount')}</h1>
+    <AuthLayout title={t('createAccount')}>
 
       <form onSubmit={submit} className="space-y-4">
         {/* Role toggle */}
@@ -122,8 +122,8 @@ export default function Register() {
 
       <p className="text-sm text-gray-500 mt-4 text-center">
         {t('haveAccount')}{' '}
-        <Link to="/login" className="text-brand-600 font-medium">{t('login')}</Link>
+        <Link to={safeNext(searchParams.get('next')) ? `/login?next=${encodeURIComponent(safeNext(searchParams.get('next')))}` : '/login'} className="text-brand-600 font-medium">{t('login')}</Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }

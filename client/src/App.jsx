@@ -13,6 +13,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import ForDrivers from './pages/ForDrivers';
+import HowItWorks from './pages/HowItWorks';
 import ChangePassword from './pages/ChangePassword';
 import RiderBook from './pages/RiderBook';
 import MyTrips from './pages/MyTrips';
@@ -69,6 +71,8 @@ export default function App() {
           <Route path="/install" element={<InstallApp />} />
           <Route path="/vehicles" element={<BrowseVehicles />} />
           <Route path="/vehicles/:id" element={<VehicleDetail />} />
+          <Route path="/drive" element={<ForDrivers />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/services" element={<Services />} />
           <Route path="/enquire" element={<Enquire />} />
           <Route path="/routes" element={<RoutesHub />} />

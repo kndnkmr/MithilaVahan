@@ -5,6 +5,7 @@ const COLS = [
   {
     title: 'Book',
     links: [
+      ['How it works', '/how-it-works'],
       ['Our services', '/services'],
       ['Popular routes', '/routes'],
       ['Book a ride', '/book'],
@@ -20,7 +21,7 @@ const COLS = [
     links: [
       ['About us', '/about'],
       ['Contact us', '/contact'],
-      ['Become a driver', '/register'],
+      ['Become a driver', '/drive'],
       ['Refer & earn', '/refer'],
       ['Support & Grievance', '/support'],
     ],

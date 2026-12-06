@@ -336,7 +336,7 @@ export default function Home() {
           outstation trips. Keep 100% of your fare.
         </p>
         {!user && (
-          <Link to="/register" className="bg-brand-500 text-white px-8 py-3 rounded-lg inline-block shadow hover:bg-brand-600 transition">
+          <Link to="/drive" className="bg-brand-500 text-white px-8 py-3 rounded-lg inline-block shadow hover:bg-brand-600 transition">
             {t('registerDriver')}
           </Link>
         )}

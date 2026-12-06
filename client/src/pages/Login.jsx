@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useT } from '../services/i18n';
 import PasswordToggleIcon from '../components/PasswordToggleIcon';
 import { safeNext } from '../services/nav';
+import AuthLayout from '../components/AuthLayout';
 
 // Where each role lands after login.
 const HOME_BY_ROLE = { rider: '/book', driver: '/driver', admin: '/admin' };
@@ -39,9 +40,7 @@ export default function Login() {
   };
 
   return (
-    <div className="max-w-sm mx-auto px-4 py-12">
-      <h1 className="text-2xl font-bold mb-1">{t('welcomeBack')}</h1>
-      <p className="text-gray-500 text-sm mb-6">{t('login')}.</p>
+    <AuthLayout title={t('welcomeBack')} subtitle={`${t('login')}.`}>
 
       <form onSubmit={submit} className="space-y-4">
         <div>
@@ -93,6 +92,6 @@ export default function Login() {
           {t('createAccount')}
         </Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }
