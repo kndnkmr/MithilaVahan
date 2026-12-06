@@ -391,7 +391,48 @@ async function addVehicleForDriver(req, res) {
   res.status(201).json({ message: `Vehicle added for ${driver.name} and approved`, vehicle });
 }
 
+// ---- Delete rows (see utils/adminDelete.js for the rules) ----
+const isId = (x) => /^[0-9a-f]{24}$/i.test(String(x));
+// POST /api/admin/trips/delete { ids } — delete several trips at once (max 200). Trips with a driver on
+// the road (accepted/started) are skipped and reported.
+async function deleteTrips(req, res) {
+  const { partitionTrips } = require('../utils/adminDelete');
+  const Complaint = require('../models/Complaint');
+  const ids = (Array.isArray(req.body.ids) ? req.body.ids : []).filter(isId).slice(0, 200);
+  if (!ids.length) return res.status(400).json({ message: 'Choose at least one trip' });
+  const trips = await Trip.find({ _id: { $in: ids } }).select('status').lean();
+  const { ok, blocked } = partitionTrips(trips);
+  if (ok.length) {
+    await Trip.deleteMany({ _id: { $in: ok } });
+    await Complaint.updateMany({ trip: { $in: ok } }, { $set: { trip: null } });
+  }
+  const msg = `Deleted ${ok.length} trip${ok.length === 1 ? '' : 's'}` + (blocked.length ? `. ${blocked.length} in progress with a driver were skipped: cancel them first.` : '');
+  res.json({ message: msg, deleted: ok.length, skipped: blocked.length });
+}
+// DELETE /api/admin/enquiries/:id and /api/admin/complaints/:id
+async function deleteEnquiry(req, res) {
+  const r = await require('../models/Enquiry').deleteOne({ _id: req.params.id });
+  if (!r.deletedCount) return res.status(404).json({ message: 'Enquiry not found' });
+  res.json({ message: 'Enquiry deleted' });
+}
+async function deleteComplaint(req, res) {
+  const r = await require('../models/Complaint').deleteOne({ _id: req.params.id });
+  if (!r.deletedCount) return res.status(404).json({ message: 'Complaint not found' });
+  res.json({ message: 'Complaint deleted' });
+}
+// DELETE /api/admin/users/:id — same as the user deleting their own account: signed out, hidden, details
+// removed after 90 days, restorable until then (Deleted accounts tab). Refused while a trip is in progress.
+async function deleteUser(req, res) {
+  const del = require('../utils/accountDeletion');
+  const user = await User.findById(req.params.id);
+  if (!user || user.isDeleted) return res.status(404).json({ message: 'Account not found' });
+  if (user.role === 'admin') return res.status(400).json({ message: 'Admin accounts cannot be deleted here' });
+  if (await del.activeTripCount(user) > 0) return res.status(400).json({ message: 'This person has a trip in progress. Cancel or finish it first.' });
+  await del.softDelete(user);
+  res.json({ message: `${user.name}'s account was deleted. It can be restored from "Deleted accounts" for ${del.RETENTION_DAYS} days.` });
+}
+
 module.exports = {
-  tidyPreview, tidyApply, testDataList, testDataClean, bookForCaller, addVehicleForDriver, searchTrips, listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
+  deleteTrips, deleteEnquiry, deleteComplaint, deleteUser, tidyPreview, tidyApply, testDataList, testDataClean, bookForCaller, addVehicleForDriver, searchTrips, listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
   addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };

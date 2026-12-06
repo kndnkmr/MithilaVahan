@@ -32,6 +32,7 @@ export default function AdminDashboard() {
   const [viewer, setViewer] = useState(null); // { url, title } for the in-app image viewer
   const [respondTo, setRespondTo] = useState(null); // complaint being responded to
   const [suspendTarget, setSuspendTarget] = useState(null); // driver being (de)activated
+  const [delTarget, setDelTarget] = useState(null); // { kind: 'enquiry' | 'complaint' | 'user', id, label }
   const [vehTarget, setVehTarget] = useState(null); // driver the admin is adding a vehicle for
   const [pwTarget, setPwTarget] = useState(null); // user whose password the admin is resetting
   const [pwResult, setPwResult] = useState(null); // { name, phone, password } shown once after reset
@@ -118,6 +119,18 @@ export default function AdminDashboard() {
     }
   };
 
+  const doDelete = async () => {
+    const t = delTarget;
+    setDelTarget(null);
+    try {
+      const call = { enquiry: adminAPI.deleteEnquiry, complaint: adminAPI.deleteComplaint, user: adminAPI.deleteUser }[t.kind];
+      const r = await call(t.id);
+      toast.success(r.data.message);
+      loadStats(); loadEnquiries(); loadComplaints(); loadDrivers(); loadRiders(); loadVehicles();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not delete');
+    }
+  };
   const doRespond = async (values) => {
     const c = respondTo;
     setRespondTo(null);
@@ -400,6 +413,12 @@ export default function AdminDashboard() {
                       + Add vehicle
                     </button>
                     <button
+                      onClick={() => setDelTarget({ kind: 'user', id: d._id, label: d.name || d.phone })}
+                      className="border border-red-200 text-red-600 text-xs px-3 py-1.5 rounded-lg hover:bg-red-50"
+                    >
+                      Delete account
+                    </button>
+                    <button
                       onClick={() => setPwTarget(d)}
                       className="border border-gray-300 text-gray-700 text-xs px-3 py-1.5 rounded-lg hover:bg-gray-50"
                     >
@@ -460,6 +479,12 @@ export default function AdminDashboard() {
                 }`}
               >
                 {r.isSuspended ? 'Reactivate' : 'Deactivate'}
+              </button>
+              <button
+                onClick={() => setDelTarget({ kind: 'user', id: r._id, label: r.name || r.phone })}
+                className="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+              >
+                Delete
               </button>
               </div>
             </div>
@@ -529,6 +554,8 @@ export default function AdminDashboard() {
                   <button onClick={() => setComplaintStatus(c._id, 'resolved')}
                     className="border text-xs px-3 py-1 rounded">Mark resolved</button>
                 )}
+                <button onClick={() => setDelTarget({ kind: 'complaint', id: c._id, label: `the complaint "${c.subject}"` })}
+                  className="border border-red-200 text-red-600 text-xs px-3 py-1 rounded hover:bg-red-50">Delete</button>
               </div>
             </div>
           ))}
@@ -573,6 +600,8 @@ export default function AdminDashboard() {
                   <button onClick={() => setEnquiryStatus(en._id, 'closed')}
                     className="border text-xs px-3 py-1 rounded">Close</button>
                 )}
+                <button onClick={() => setDelTarget({ kind: 'enquiry', id: en._id, label: `${en.name}'s enquiry` })}
+                  className="border border-red-200 text-red-600 text-xs px-3 py-1 rounded hover:bg-red-50">Delete</button>
               </div>
               <div className="text-xs text-gray-400 mt-2">
                 {new Date(en.createdAt).toLocaleString('en-IN')}
@@ -717,6 +746,17 @@ export default function AdminDashboard() {
         variant={suspendTarget?.isSuspended ? 'primary' : 'danger'}
         onCancel={() => setSuspendTarget(null)}
         onConfirm={doSuspension}
+      />
+      <ConfirmModal
+        open={!!delTarget}
+        title={delTarget?.kind === 'user' ? `Delete ${delTarget.label}'s account?` : `Delete ${delTarget?.label || 'this'}?`}
+        message={delTarget?.kind === 'user'
+          ? 'They are signed out and hidden now. Their details are removed after 90 days, and you can restore them from "Deleted accounts" until then. Trip history stays.'
+          : 'This removes it for good and cannot be undone.'}
+        confirmText="Yes, delete"
+        variant="danger"
+        onConfirm={doDelete}
+        onCancel={() => setDelTarget(null)}
       />
       <AddVehicleModal driver={vehTarget} onClose={() => setVehTarget(null)} onDone={() => { setVehTarget(null); loadVehicles(); loadStats(); }} />
     </div>

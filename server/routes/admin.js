@@ -2,7 +2,7 @@ const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
 const {
   stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
-  tidyPreview, tidyApply, testDataList, testDataClean, bookForCaller, addVehicleForDriver, searchTrips, listDeletedUsers, restoreUser, needsHelp, ackNeedsHelp, getBackups, runBackupNow, backupDownload, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
+  deleteTrips, deleteEnquiry, deleteComplaint, deleteUser, tidyPreview, tidyApply, testDataList, testDataClean, bookForCaller, addVehicleForDriver, searchTrips, listDeletedUsers, restoreUser, needsHelp, ackNeedsHelp, getBackups, runBackupNow, backupDownload, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -18,6 +18,10 @@ router.put('/drivers/:id/status', setDriverStatus);
 router.get('/riders', listRiders);
 router.get('/needs-help', needsHelp);
 router.get('/trips', searchTrips);
+router.post('/trips/delete', deleteTrips);
+router.delete('/enquiries/:id', deleteEnquiry);
+router.delete('/complaints/:id', deleteComplaint);
+router.delete('/users/:id', deleteUser);
 router.get('/tidy', tidyPreview);
 router.post('/tidy', tidyApply);
 router.get('/test-data', testDataList);

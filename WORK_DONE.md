@@ -67,6 +67,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Admin delete tools
+- **Trips tab**: a checkbox on every trip that is not in progress, "Select all shown", "Delete N selected", and a Delete button on each row (confirm first). Trips with a driver on the road (accepted or started) cannot be deleted: cancel first. A deleted trip is unlinked from any complaint about it. `POST /api/admin/trips/delete`.
+- **Enquiries and Complaints**: a Delete button per row (`DELETE /api/admin/enquiries/:id`, `/complaints/:id`).
+- **Riders and Drivers**: Delete / Delete account. It is the same soft delete as a user deleting their own account (hidden at once, details removed after 90 days, restorable from "Deleted accounts"), and is refused while the person has a trip in progress (`DELETE /api/admin/users/:id`).
+- Rules live in `server/utils/adminDelete.js`; tests in `server/tests/adminDelete.test.js`.
+
 ### Admin navigation regrouped
 - The admin sections are in four labelled groups that are all visible at once (no sideways scroll): Operations (Needs help, Trips, Book for caller), People (Drivers, Riders, Vehicles), Inbox (Enquiries, Complaints), Manage (Announcements, Tidy up, Deleted accounts, Settings). Red counts show on Needs help, Enquiries and Complaints. Component: `client/src/components/admin/AdminNav.jsx`. To add a section, add one entry to `GROUPS` and render its content in `AdminDashboard.jsx`.
 - The Database backups card moved into Settings.
