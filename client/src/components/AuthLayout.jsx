@@ -27,7 +27,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         <div className="absolute -bottom-20 -left-10 w-72 h-72 bg-brand-500/15 rounded-full blur-3xl" aria-hidden="true" />
         <div className="relative z-10">
           <Link to="/" className="inline-flex items-center gap-2 text-xl font-bold">
-            <span className="bg-white rounded-xl px-3 py-1.5"><Logo size={26} /></span>
+            <span className="bg-white rounded-xl px-3 py-1.5"><Logo size={28} textClass="text-[20px]" /></span>
           </Link>
           <p className="text-brand-100 mt-3 text-sm">
             {lang === 'hi' ? 'मिथिला की अपनी गाड़ी सेवा।' : 'Rides and rentals across Mithila.'}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LogoMark } from './Logo';
+import Logo from './Logo';
 
 const COLS = [
   {
@@ -46,12 +46,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <LogoMark size={28} />
-              <span className="text-xl font-bold text-white">
-                Mithila<span className="text-brand-500">Vahan</span>
-              </span>
-            </div>
+            <Logo size={36} tone="light" textClass="text-[24px]" />
             <p className="text-sm text-brand-100/60 mt-3 leading-relaxed">
               Local rides & vehicle rentals for Mithilanchal. Darbhanga · Muzaffarpur.
             </p>

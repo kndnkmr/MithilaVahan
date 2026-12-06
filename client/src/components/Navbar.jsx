@@ -15,9 +15,9 @@ export default function Navbar() {
 
   return (
     <header className="bg-paper-50/85 backdrop-blur-md border-b border-ink-900/[0.07] sticky top-0 z-40">
-      <nav className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-3">
+      <nav className="max-w-6xl mx-auto px-2.5 min-[375px]:px-3 sm:px-4 h-16 flex items-center justify-between gap-2 min-[375px]:gap-3">
         <Link to="/" className="shrink-0" aria-label="MithilaVahan home">
-          <Logo size={32} />
+          <Logo size={30} textClass="text-[16px] min-[375px]:text-[19px] sm:text-[22px]" />
         </Link>
 
         {/* Main links: tablet and desktop. Mobile uses the bottom bar. */}
@@ -37,7 +37,7 @@ export default function Navbar() {
           {user?.role === 'admin' && <NavLink to="/admin" className={linkCls}>Admin</NavLink>}
         </div>
 
-        <div className="flex items-center gap-2 text-sm min-w-0">
+        <div className="flex items-center gap-1 min-[375px]:gap-2 text-sm min-w-0">
           {/* Language switch: one small button on phones, segmented pill from sm up */}
           <button
             onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
@@ -66,10 +66,10 @@ export default function Navbar() {
 
           {!user && (
             <>
-              <Link to="/login" className="px-2 sm:px-3 py-2 rounded-lg font-semibold text-ink-900/80 hover:text-brand-700 shrink-0 whitespace-nowrap transition">
+              <Link to="/login" className="px-1.5 min-[375px]:px-2 sm:px-3 py-2 rounded-lg font-semibold text-ink-900/80 hover:text-brand-700 shrink-0 whitespace-nowrap transition">
                 {t('login')}
               </Link>
-              <Link to="/register" className="md:hidden btn-primary !py-2 !px-3 text-sm shrink-0 whitespace-nowrap">
+              <Link to="/register" className="md:hidden btn-primary !py-2 !px-2.5 min-[375px]:!px-3 text-sm shrink-0 whitespace-nowrap">
                 {t('register')}
               </Link>
             </>

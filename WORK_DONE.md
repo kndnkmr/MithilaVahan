@@ -67,6 +67,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### New logo
+- **Mark**: a wheel ("Vahan") whose spokes are lotus petals ("Mithila"), on the marigold rounded square. Component `client/src/components/Logo.jsx` (`<Logo tone="dark|light" />`, `<LogoMark />`). **Wordmark** in the display font, dark "Mithila" with marigold "Vahan" (white and light marigold on dark backgrounds). The header wordmark scales for phones and fits down to 320 px wide.
+- Same artwork everywhere: favicon and app icons (`public/icon.svg`, `icon-192.png`, `icon-512.png`, maskable icon, Apple touch icon), the share image (`public/og-image.png`, source `client/scripts/og-image.html`), the footer, the login panel and the driver poster. The old `og-image.svg` was removed.
+- Service worker cache bumped to v4 so returning visitors get the new icons.
+- To regenerate the icons or share image: the SVG source is `public/icon.svg` and the HTML sources are in `client/scripts/` and `marketing/poster/`; render them with a headless browser at the sizes above.
+
 ### Quality sweep: speed and tap targets
 - A crawl of all 57 public pages on a phone-sized screen found no errors, sideways scrolling, broken images or dead internal links, and nothing slower than 6 seconds.
 - **Faster first load**: pages are now split by route (`client/src/services/lazyPage.js`). Home, Login, Register and the booking form stay in the main file; the admin panel, driver dashboard, maps, blog, fares and the other pages download only when opened. The first download dropped from 245 KB to 140 KB compressed. If a page file is missing after a new deploy, the app reloads once to pick up the new version.
