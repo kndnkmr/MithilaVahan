@@ -5,6 +5,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import Icon from '../ui/Icon';
 
 export default function EmergencyContact({ user }) {
   const { updateUser } = useAuth();
@@ -34,13 +35,13 @@ export default function EmergencyContact({ user }) {
   };
 
   return (
-    <div className="mb-5 bg-white border rounded-lg p-3">
+    <div className="mb-5 card p-3.5">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between text-sm"
       >
-        <span className="font-medium">
-          🛟 Emergency contact{' '}
+        <span className="font-semibold inline-flex items-center gap-2 flex-wrap">
+          <span className="grid place-items-center w-8 h-8 rounded-lg bg-red-50 text-red-500"><Icon name="alert" className="w-4 h-4" /></span> Emergency contact{' '}
           {hasContact ? (
             <span className="text-gray-400 font-normal">
               — {user.emergencyContactName || user.emergencyContactPhone}

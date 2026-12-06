@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSeo } from '../services/seo';
 import { TYPE_IMAGE } from '../data/vehicleImages';
 import LoadingBlock from '../components/LoadingBlock';
+import VehicleArt from '../ui/VehicleArt';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 
@@ -60,17 +61,21 @@ export default function VehicleDetail() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <Link to="/vehicles" className="text-brand-600 text-sm">← Browse vehicles</Link>
+      <Link to="/vehicles" className="text-brand-700 text-sm font-semibold hover:underline">← Browse vehicles</Link>
 
       {/* Gallery */}
       <div className="mt-3">
-        <div className="relative rounded-2xl overflow-hidden bg-brand-100 aspect-video">
-          <img src={photos[active]} alt={vehicle.model} className="w-full h-full object-cover"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          {isSample && (
-            <span className="absolute bottom-2 left-2 text-xs bg-black/50 text-white px-2 py-0.5 rounded">
-              Sample photo — owner hasn’t added photos yet
-            </span>
+        <div className="relative rounded-3xl overflow-hidden bg-brand-100 aspect-video shadow-soft">
+          {isSample ? (
+            <div className="absolute inset-0 grid place-items-center bg-gradient-to-b from-brand-100 to-paper-100 px-16 text-brand-500">
+              <VehicleArt type={vehicle.type} />
+              <span className="absolute bottom-3 left-3 text-xs bg-ink-900/70 text-white px-2.5 py-1 rounded-full">
+                Owner hasn’t added photos yet
+              </span>
+            </div>
+          ) : (
+            <img src={photos[active]} alt={vehicle.model} className="w-full h-full object-cover"
+              onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           )}
         </div>
         {photos.length > 1 && (
@@ -88,8 +93,7 @@ export default function VehicleDetail() {
       {/* Details */}
       <div className="mt-5">
         <div className="flex items-center gap-2">
-          <span className="text-2xl">{TYPE_EMOJI[vehicle.type] || '🚗'}</span>
-          <h1 className="text-2xl font-bold capitalize">{vehicle.type} · {vehicle.model}</h1>
+          <h1 className="font-display text-3xl font-extrabold capitalize">{vehicle.type} · {vehicle.model}</h1>
         </div>
         <div className="text-gray-500 mt-1">{vehicle.city} · {vehicle.capacity} {capUnit}</div>
 
@@ -110,15 +114,15 @@ export default function VehicleDetail() {
           <div className="text-sm text-gray-500 mb-2">Rates (indicative — driver confirms final fare)</div>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div>
-              <div className="font-bold text-brand-600">{vehicle.perKmRate ? `₹${vehicle.perKmRate}` : '—'}</div>
+              <div className="font-display text-2xl font-extrabold text-brand-600">{vehicle.perKmRate ? `₹${vehicle.perKmRate}` : '—'}</div>
               <div className="text-xs text-gray-500">per km</div>
             </div>
             <div>
-              <div className="font-bold text-brand-600">{vehicle.perDayRate ? `₹${vehicle.perDayRate}` : '—'}</div>
+              <div className="font-display text-2xl font-extrabold text-brand-600">{vehicle.perDayRate ? `₹${vehicle.perDayRate}` : '—'}</div>
               <div className="text-xs text-gray-500">per day</div>
             </div>
             <div>
-              <div className="font-bold text-brand-600">{vehicle.baseFare ? `₹${vehicle.baseFare}` : '—'}</div>
+              <div className="font-display text-2xl font-extrabold text-brand-600">{vehicle.baseFare ? `₹${vehicle.baseFare}` : '—'}</div>
               <div className="text-xs text-gray-500">base fare</div>
             </div>
           </div>
@@ -131,7 +135,7 @@ export default function VehicleDetail() {
             .filter(Boolean).join(' · ') || 'bookings'}
         </div>
 
-        <button onClick={book} className="btn-primary w-full mt-6">Book this vehicle</button>
+        <button onClick={book} className="btn-primary w-full mt-6 !py-3.5 text-base">Book this vehicle</button>
       </div>
     </div>
   );

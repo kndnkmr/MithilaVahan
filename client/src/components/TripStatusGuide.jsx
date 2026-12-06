@@ -57,10 +57,10 @@ export default function TripStatusGuide({ status, role }) {
   const g = GUIDE[status]?.[role];
   if (!g) return null;
   return (
-    <div className="bg-brand-50 border border-brand-100 rounded-lg p-3 mb-2 text-sm">
-      <div className="font-semibold text-brand-800">{g.title}</div>
-      <div className="text-gray-600">{g.body}</div>
-      <div className="text-gray-500 text-xs mt-0.5">{g.hi}</div>
+    <div className="bg-paper-100 border border-brand-100 rounded-xl p-3 mb-3 text-sm">
+      <div className="font-display font-bold text-brand-800 text-base leading-tight">{g.title}</div>
+      <div className="text-ink-900/65 mt-0.5">{g.body}</div>
+      <div className="text-ink-900/45 text-xs mt-1">{g.hi}</div>
     </div>
   );
 }

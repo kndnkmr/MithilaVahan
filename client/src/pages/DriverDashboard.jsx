@@ -8,6 +8,7 @@ import { watchCoordinates } from '../services/location';
 import TripCard from '../components/TripCard';
 import OnboardingChecklist from '../components/OnboardingChecklist';
 import { PromptModal } from '../components/Modal';
+import VehicleArt from '../ui/VehicleArt';
 import useAutoDraft from '../services/useAutoDraft';
 import { loadDraft, clearDraft, HOUR } from '../services/drafts';
 
@@ -181,34 +182,36 @@ export default function DriverDashboard() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="flex items-start justify-between mb-6 gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{L('driverDashboard')}</h1>
-          {approved && (
-            <p className="text-sm text-gray-500 mt-0.5">
-              {online ? L('onlineHint') : L('offlineHint')}
-            </p>
-          )}
+    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 text-white p-5 sm:p-6 mb-6 shadow-lift">
+        <div className="absolute inset-0 pattern-gold opacity-[0.07]" aria-hidden="true" />
+        <div className="absolute -top-16 -right-10 w-48 h-48 rounded-full bg-brand-500/25 blur-3xl" aria-hidden="true" />
+        <div className="relative flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="eyebrow !text-brand-300">{user.name}</span>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight mt-0.5">{L('driverDashboard')}</h1>
+            {approved && (
+              <p className="text-sm text-brand-100/75 mt-1">
+                {online ? L('onlineHint') : L('offlineHint')}
+              </p>
+            )}
+          </div>
+          <button
+            onClick={toggleOnline}
+            disabled={!approved || togglingOnline}
+            title={!approved ? 'Available once your account is approved' : online ? 'Tap to go offline' : 'Tap to go online'}
+            className={`shrink-0 pl-2 pr-4 py-2 rounded-full text-sm font-bold transition inline-flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed ${
+              online ? 'bg-leaf-500 text-white shadow-[0_0_0_4px_rgba(47,158,99,.25)]' : 'bg-white/15 text-white hover:bg-white/25'
+            }`}
+          >
+            <span className={`relative grid place-items-center w-6 h-6 rounded-full ${online ? 'bg-white' : 'bg-white/30'}`} aria-hidden="true">
+              <span className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-leaf-500' : 'bg-white/70'}`} />
+              {online && <span className="absolute inset-0 rounded-full bg-white/60 animate-ping" />}
+            </span>
+            {togglingOnline ? L('saving') : online ? L('online') : L('goOnline')}
+          </button>
         </div>
-        <button
-          onClick={toggleOnline}
-          disabled={!approved || togglingOnline}
-          title={!approved ? 'Available once your account is approved' : online ? 'Tap to go offline' : 'Tap to go online'}
-          className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition inline-flex items-center gap-2 ${
-            online
-              ? 'bg-green-600 text-white hover:bg-green-700'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
-        >
-          <span
-            className={`w-2 h-2 rounded-full ${online ? 'bg-white' : 'bg-gray-500'}`}
-            aria-hidden="true"
-          />
-          {togglingOnline ? L('saving') : online ? L('online') : L('goOnline')}
-        </button>
       </div>
-
       {/* Guided onboarding — shows until the driver is fully set up + approved.
           Wait for the vehicle list to load first, otherwise the checklist
           briefly shows "Add a vehicle" as incomplete on the empty initial
@@ -229,8 +232,8 @@ export default function DriverDashboard() {
           <button
             key={key}
             onClick={() => goToTab(key)}
-            className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 transition ${
-              tab === key ? 'bg-brand-500 text-white' : 'bg-white border text-gray-600 hover:border-brand-400'
+            className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 font-semibold transition ${
+              tab === key ? 'bg-ink-900 text-white shadow-soft' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400 hover:text-brand-700'
             }`}
           >
             {label}
@@ -244,18 +247,23 @@ export default function DriverDashboard() {
           {!approved ? (
             <p className="text-gray-500 text-sm">{L('approvalPending')}</p>
           ) : !online ? (
-            <div className="text-center py-8">
-              <p className="text-gray-500 text-sm mb-3">{L('offlinePrompt')}</p>
+            <div className="card text-center px-6 py-10">
+              <div className="mx-auto w-36 text-ink-900/25 mb-3"><VehicleArt type="car" /></div>
+              <p className="text-ink-900/65 text-sm mb-4 max-w-xs mx-auto">{L('offlinePrompt')}</p>
               <button
                 onClick={toggleOnline}
                 disabled={togglingOnline}
-                className="bg-green-600 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-green-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 bg-leaf-600 text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-leaf-700 disabled:opacity-50 shadow-soft transition"
               >
                 {togglingOnline ? L('saving') : L('goOnline')}
               </button>
             </div>
           ) : available.length === 0 ? (
-            <p className="text-gray-500 text-sm">{L('noOpenRequests')}</p>
+            <div className="card text-center px-6 py-10">
+              <div className="mx-auto w-36 text-brand-500 mb-3"><VehicleArt type="car" /></div>
+              <p className="font-display text-lg font-bold">{L('noOpenRequests')}</p>
+              <p className="text-ink-900/55 text-sm mt-1">New requests appear here instantly. / नई रिक्वेस्ट यहाँ तुरंत दिखेंगी।</p>
+            </div>
           ) : (
             available.map((t) => (
               <TripCard key={t._id} trip={t} role="driver" onAction={handleTripAction} />

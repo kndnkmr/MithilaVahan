@@ -10,6 +10,8 @@ import TripCard from '../components/TripCard';
 import LiveTripMap from '../components/LiveTripMap';
 import EmergencyContact from '../components/EmergencyContact';
 import { ConfirmModal, PromptModal } from '../components/Modal';
+import Icon from '../ui/Icon';
+import VehicleArt from '../ui/VehicleArt';
 
 // Build a wa.me link (free, no API).
 function waLink(phone, text) {
@@ -161,7 +163,7 @@ export default function MyTrips() {
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-6">{t('myTripsTitle')}</h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold mb-6">{t('myTripsTitle')}</h1>
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="card p-4 animate-pulse">
@@ -184,12 +186,13 @@ export default function MyTrips() {
       {user.role === 'rider' && <EmergencyContact user={user} />}
 
       {trips.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="text-5xl mb-3">🚕</div>
-          <p className="text-gray-500 mb-4">{t('noTripsYet')}</p>
+        <div className="card text-center px-6 py-12">
+          <div className="mx-auto w-40 text-brand-500 mb-4"><VehicleArt type="car" /></div>
+          <p className="font-display text-xl font-bold mb-1">{t('noTripsYet')}</p>
+          <p className="text-ink-900/55 text-sm mb-5">Your rides will show up here, with live status.</p>
           {user.role === 'rider' && (
-            <button onClick={() => navigate('/book')} className="btn-primary inline-block">
-              {t('bookYourFirstRide')} →
+            <button onClick={() => navigate('/book')} className="btn-primary inline-flex">
+              {t('bookYourFirstRide')} <Icon name="arrow" className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -207,15 +210,15 @@ export default function MyTrips() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => shareTrip(tr)}
-                      className="flex-1 border border-brand-500 text-brand-600 text-sm py-2 rounded-lg font-medium hover:bg-brand-50 transition"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 border border-brand-500 text-brand-700 text-sm py-2.5 rounded-xl font-semibold hover:bg-brand-50 transition"
                     >
-                      🔗 {t('shareTrip')}
+                      <Icon name="share" className="w-4 h-4" /> {t('shareTrip')}
                     </button>
                     <button
                       onClick={() => setSosTrip(tr)}
-                      className="flex-1 bg-red-600 text-white text-sm py-2 rounded-lg font-medium hover:bg-red-700 transition"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-red-600 text-white text-sm py-2.5 rounded-xl font-semibold hover:bg-red-700 active:scale-[0.98] transition"
                     >
-                      🚨 {t('sos')}
+                      <Icon name="alert" className="w-4 h-4" /> {t('sos')}
                     </button>
                   </div>
                 )}

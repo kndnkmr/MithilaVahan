@@ -48,12 +48,13 @@ export default function Support() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
-      <h1 className="text-2xl font-bold mb-1">Support & Grievance</h1>
-      <p className="text-gray-600 mb-4">
+      <span className="eyebrow">Help</span>
+      <h1 className="font-display text-3xl sm:text-4xl font-extrabold mb-2 mt-1">Support & Grievance</h1>
+      <p className="text-ink-900/70 mb-4">
         Have a problem with a trip, a driver, or the app? File a complaint and our team will
         respond. For emergencies during a trip, use the SOS button instead.
       </p>
-      <p className="text-sm text-gray-500 mb-6">
+      <p className="text-sm text-ink-900/55 mb-6">
         You can also email us at{' '}
         <a href="mailto:support@mithilavahan.in" className="text-brand-600 font-medium">
           support@mithilavahan.in
@@ -61,14 +62,14 @@ export default function Support() {
         .
       </p>
 
-      <form onSubmit={submit} className="card p-5 space-y-3 mb-8">
+      <form onSubmit={submit} className="card p-5 sm:p-6 space-y-4 mb-8 shadow-lift">
         <div>
-          <label className="block text-sm font-medium mb-1">Subject</label>
+          <label className="block text-sm font-semibold mb-1.5">Subject</label>
           <input value={subject} onChange={(e) => setSubject(e.target.value)}
             placeholder="e.g. Driver did not arrive" className="input" />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Details</label>
+          <label className="block text-sm font-semibold mb-1.5">Details</label>
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4}
             placeholder="Describe what happened…" className="input" />
         </div>
@@ -77,7 +78,7 @@ export default function Support() {
         </button>
       </form>
 
-      <h2 className="font-semibold mb-3">Your complaints</h2>
+      <h2 className="font-display text-2xl font-bold mb-3">Your complaints</h2>
       {complaints.length === 0 ? (
         <p className="text-gray-500 text-sm">You haven’t filed any complaints.</p>
       ) : (
@@ -92,7 +93,7 @@ export default function Support() {
               </div>
               <p className="text-sm text-gray-600 mt-1">{c.message}</p>
               {c.adminResponse && (
-                <div className="mt-2 bg-brand-50 border border-brand-100 rounded-md p-2 text-sm">
+                <div className="mt-3 bg-brand-50 border border-brand-100 rounded-xl p-3 text-sm">
                   <span className="font-medium text-brand-700">Response: </span>
                   {c.adminResponse}
                 </div>

@@ -24,21 +24,25 @@ export default function Refer() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-10">
-      <h1 className="text-2xl font-bold mb-2">Refer & Earn</h1>
-      <p className="text-gray-600 mb-6">
+      <span className="eyebrow">Invite</span>
+      <h1 className="font-display text-3xl sm:text-4xl font-extrabold mb-2 mt-1">Refer & Earn</h1>
+      <p className="text-ink-900/70 mb-6">
         Invite friends and family in Mithilanchal. When they join with your code, it counts
         towards your referrals.
       </p>
 
-      <div className="bg-white border rounded-xl p-5 text-center mb-4">
-        <div className="text-sm text-gray-500">Your referral code</div>
-        <div className="text-3xl font-bold tracking-widest text-brand-600 my-2">{code}</div>
-        <button onClick={() => copy(code, 'Code')} className="text-sm text-brand-600 font-medium">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 text-white p-6 text-center mb-4 shadow-lift">
+        <div className="absolute inset-0 pattern-gold opacity-[0.12]" aria-hidden="true" />
+        <div className="relative">
+        <div className="text-sm text-white/80">Your referral code</div>
+        <div className="font-display text-4xl font-extrabold tracking-[0.2em] my-2">{code}</div>
+        <button onClick={() => copy(code, 'Code')} className="btn-light !py-1.5 !px-4 text-sm">
           Copy code
         </button>
+        </div>
       </div>
 
-      <div className="bg-white border rounded-xl p-5 mb-4">
+      <div className="card p-5 mb-4">
         <div className="text-sm text-gray-500 mb-1">Your invite link</div>
         <div className="text-xs text-gray-600 break-all mb-3">{link}</div>
         <div className="flex flex-wrap gap-2">
@@ -46,18 +50,18 @@ export default function Refer() {
             href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
             target="_blank"
             rel="noreferrer"
-            className="bg-green-500 text-white px-4 py-2 rounded-md text-sm"
+            className="inline-flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:brightness-95 transition"
           >
             Share on WhatsApp
           </a>
-          <button onClick={() => copy(link, 'Link')} className="border px-4 py-2 rounded-md text-sm">
+          <button onClick={() => copy(link, 'Link')} className="btn-outline !py-2 !px-4 text-sm">
             Copy link
           </button>
         </div>
       </div>
 
-      <div className="bg-brand-50 border border-brand-100 rounded-xl p-5 text-center">
-        <div className="text-3xl font-bold text-brand-700">{count}</div>
+      <div className="bg-leaf-50 border border-leaf-500/25 rounded-2xl p-5 text-center">
+        <div className="font-display text-4xl font-extrabold text-leaf-700">{count}</div>
         <div className="text-sm text-gray-600">friends joined with your code</div>
       </div>
     </div>

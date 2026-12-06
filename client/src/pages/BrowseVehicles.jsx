@@ -6,9 +6,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { vehicleAPI, cityAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
-import { vehicleImage } from '../data/vehicleImages';
 import VerifiedBadge from '../components/VerifiedBadge';
 import PageHero from '../ui/PageHero';
+import VehicleArt from '../ui/VehicleArt';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 const VEHICLE_TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
@@ -95,17 +95,20 @@ export default function BrowseVehicles() {
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {vehicles.map((v) => (
-              <div key={v._id} className="card overflow-hidden flex flex-col">
+              <div key={v._id} className="card card-hover overflow-hidden flex flex-col">
                 {/* Photo — owner's photo, else a type placeholder */}
                 <div className="relative h-44 bg-brand-100 cursor-pointer" onClick={() => navigate(`/vehicles/${v._id}`)}>
-                  <img src={vehicleImage(v)} alt={v.model} loading="lazy" className="w-full h-full object-cover"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                  <span className="absolute top-2 left-2 text-2xl bg-white/85 rounded-lg w-10 h-10 flex items-center justify-center">
-                    {TYPE_EMOJI[v.type] || '🚗'}
-                  </span>
+                  {v.photos && v.photos.length > 0 ? (
+                    <img src={v.photos[0]} alt={v.model} loading="lazy" className="w-full h-full object-cover"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  ) : (
+                    <div className="absolute inset-0 grid place-items-center bg-gradient-to-b from-brand-100 to-paper-100 px-10 text-brand-500">
+                      <VehicleArt type={v.type} />
+                    </div>
+                  )}
                   {(!v.photos || v.photos.length === 0) && (
                     <span className="absolute bottom-2 left-2 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded">
-                      Sample photo
+                      Photo coming soon
                     </span>
                   )}
                   {v.owner?.isOnline && (

@@ -188,8 +188,11 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold mb-6">Admin panel</h1>
+    <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+      <div className="mb-6">
+        <span className="eyebrow">MithilaVahan</span>
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold leading-tight">Admin panel</h1>
+      </div>
 
       {/* Stats — clickable: jump to the relevant tab (and filter) */}
       {stats && (
@@ -206,10 +209,10 @@ export default function AdminDashboard() {
               key={label}
               type="button"
               onClick={onClick || undefined}
-              className={`card p-3 text-center transition ${onClick ? 'hover:border-brand-400 hover:shadow cursor-pointer' : 'cursor-default'}`}
+              className={`card p-3.5 text-left transition ${onClick ? 'card-hover cursor-pointer' : 'cursor-default'} ${label.startsWith('Pending') && val > 0 ? 'border-amber-300 bg-amber-50/60' : ''}`}
             >
-              <div className="text-xl font-bold text-brand-600">{val}</div>
-              <div className="text-xs text-gray-500">{label}</div>
+              <div className="font-display text-3xl font-extrabold text-ink-900 leading-none">{val}</div>
+              <div className="text-xs font-medium text-ink-900/55 mt-1">{label}</div>
             </button>
           ))}
         </div>
@@ -220,8 +223,8 @@ export default function AdminDashboard() {
       <div className="flex gap-2 mb-4 text-sm overflow-x-auto pb-1">
         {[['help', 'Needs help'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['settings', 'Settings']].map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
-            className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 transition ${
-              tab === key ? 'bg-brand-500 text-white' : 'bg-white border text-gray-600 hover:border-brand-400'
+            className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 font-semibold transition ${
+              tab === key ? 'bg-ink-900 text-white shadow-soft' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400 hover:text-brand-700'
             }`}>
             {label}
             {key === 'help' && helpCount > 0 && (
@@ -239,7 +242,7 @@ export default function AdminDashboard() {
           <div className="flex gap-2 mb-2 text-sm">
             {[['all', 'All'], ['pending', 'Pending'], ['approved', 'Approved']].map(([k, label]) => (
               <button key={k} onClick={() => setDriverFilter(k)}
-                className={`px-3 py-1 rounded-full ${driverFilter === k ? 'bg-brand-500 text-white' : 'bg-white border text-gray-600'}`}>
+                className={`px-3.5 py-1.5 rounded-full font-medium transition ${driverFilter === k ? 'bg-brand-500 text-white' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400'}`}>
                 {label}
               </button>
             ))}
