@@ -501,8 +501,8 @@ async function driverReviews(req, res) {
 async function driverProfile(req, res) {
   try {
     const driver = await User.findById(req.params.id)
-      .select('name ratingAvg ratingCount role city createdAt driverStatus isSuspended');
-    if (!driver || driver.role !== 'driver' || driver.isSuspended) {
+      .select('name ratingAvg ratingCount role city createdAt driverStatus isSuspended isDeleted');
+    if (!driver || driver.role !== 'driver' || driver.isSuspended || driver.isDeleted) {
       return res.status(404).json({ message: 'Driver not found' });
     }
 

@@ -6,6 +6,7 @@ Disallow: /admin
 Disallow: /driver
 Disallow: /trips
 Disallow: /refer
+Disallow: /account
 Disallow: /t/
 
 Sitemap: https://www.mithilavahan.in/sitemap.xml

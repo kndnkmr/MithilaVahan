@@ -2,7 +2,7 @@ const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
 const {
   stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
-  needsHelp, ackNeedsHelp, getBackups, runBackupNow, backupDownload, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
+  listDeletedUsers, restoreUser, needsHelp, ackNeedsHelp, getBackups, runBackupNow, backupDownload, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -17,6 +17,8 @@ router.put('/drivers/:id/status', setDriverStatus);
 
 router.get('/riders', listRiders);
 router.get('/needs-help', needsHelp);
+router.get('/deleted-users', listDeletedUsers);
+router.put('/users/:id/restore', restoreUser);
 router.get('/backups', getBackups);
 router.post('/backups/run', runBackupNow);
 router.get('/backups/download', backupDownload);

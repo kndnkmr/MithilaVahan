@@ -129,6 +129,9 @@ async function start() {
   every('trip-reminders', 5 * 60 * 1000, () => require('./utils/tripReminders').runTripReminders());
   every('help-alerts', 5 * 60 * 1000, () => require('./utils/helpAlerts').runHelpAlerts());
   every('signup-digest', 10 * 60 * 1000, () => require('./utils/signupAlerts').runRiderSignupDigest());
+  // Anonymize accounts deleted more than 90 days ago (privacy policy promise), once a day.
+  every('account-cleanup', 24 * 60 * 60 * 1000, () => require('./utils/accountDeletion').purgeExpiredDeletedAccounts());
+  require('./utils/accountDeletion').purgeExpiredDeletedAccounts().catch((e) => console.error('[account-cleanup]', e.message));
   // Nightly encrypted backup (~02:30 IST; checked every 10 min so a restart catches up).
   // Needs BACKUP_KEY + Cloudinary; does nothing until BACKUP_KEY is set. utils/backup.js.
   const { maybeRunNightly } = require('./utils/backup');

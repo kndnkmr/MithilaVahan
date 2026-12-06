@@ -11,9 +11,9 @@ const { findNeedsHelp, RULES } = require('../utils/needsHelp');
 // GET /api/admin/stats
 async function stats(req, res) {
   const [riders, drivers, pendingDrivers, vehicles, pendingVehicles, trips] = await Promise.all([
-    User.countDocuments({ role: 'rider' }),
-    User.countDocuments({ role: 'driver' }),
-    User.countDocuments({ role: 'driver', driverStatus: 'pending' }),
+    User.countDocuments({ role: 'rider', isDeleted: { $ne: true } }),
+    User.countDocuments({ role: 'driver', isDeleted: { $ne: true } }),
+    User.countDocuments({ role: 'driver', driverStatus: 'pending', isDeleted: { $ne: true } }),
     Vehicle.countDocuments({}),
     Vehicle.countDocuments({ approvalStatus: 'pending' }),
     Trip.countDocuments({}),
@@ -23,7 +23,7 @@ async function stats(req, res) {
 
 // GET /api/admin/drivers?status=pending
 async function listDrivers(req, res) {
-  const filter = { role: 'driver' };
+  const filter = { role: 'driver', isDeleted: { $ne: true } };
   if (req.query.status) filter.driverStatus = req.query.status;
   // Exclude sensitive fields (never expose password / reset tokens).
   const drivers = await User.find(filter)
@@ -53,7 +53,7 @@ async function listDrivers(req, res) {
 
 // GET /api/admin/riders  (list riders/customers for management)
 async function listRiders(req, res) {
-  const riders = await User.find({ role: 'rider' })
+  const riders = await User.find({ role: 'rider', isDeleted: { $ne: true } })
     .select('name phone city isSuspended createdAt ratingAvg ratingCount')
     .sort({ createdAt: -1 })
     .lean();
@@ -261,7 +261,21 @@ function backupDownload(req, res) {
   catch (err) { res.status(400).json({ message: err.message }); }
 }
 
+// GET /api/admin/deleted-users — accounts deleted by their owners, still inside the 90-day window.
+async function listDeletedUsers(req, res) {
+  const users = await User.find({ isDeleted: true, anonymizedAt: { $exists: false } })
+    .select('name phone role deletedAt').sort({ deletedAt: -1 }).limit(100).lean();
+  const { RETENTION_DAYS } = require('../utils/accountDeletion');
+  res.json({ users, retentionDays: RETENTION_DAYS });
+}
+// PUT /api/admin/users/:id/restore — undo a deletion (only before the data is anonymized).
+async function restoreUser(req, res) {
+  const ok = await require('../utils/accountDeletion').restore(req.params.id);
+  if (!ok) return res.status(400).json({ message: 'This account cannot be restored (not deleted, or already anonymized)' });
+  res.json({ message: 'Account restored' });
+}
+
 module.exports = {
-  getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
+  listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
   addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };

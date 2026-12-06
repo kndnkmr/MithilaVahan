@@ -53,6 +53,10 @@ const userSchema = new mongoose.Schema(
     upiNumber: { type: String, default: '' }, // UPI-linked mobile number (drivers know this easily)
     qrImage: { type: String, default: '' }, // URL of the driver's UPI QR image (optional)
 
+    // Self-service deletion (utils/accountDeletion.js): soft-deleted at once, anonymized after 90 days.
+    isDeleted: { type: Boolean, default: false, index: true },
+    deletedAt: { type: Date },
+    anonymizedAt: { type: Date },
     // Admin can deactivate without deleting (keeps trip history)
     isSuspended: { type: Boolean, default: false },
 

@@ -41,6 +41,7 @@ export const authAPI = {
   me: () => api.get('/auth/me'),
   forgotPassword: (data) => api.post('/auth/forgot-password', data),
   resetPassword: (token, password) => api.put(`/auth/reset-password/${token}`, { password }),
+  deleteAccount: (password) => api.delete('/auth/me', { data: { password } }),
   changePassword: (data) => api.put('/auth/change-password', data),
   setEmergencyContact: (data) => api.put('/auth/emergency-contact', data),
 };
@@ -128,6 +129,8 @@ export const adminAPI = {
   getBackups: () => api.get('/admin/backups'),
   runBackup: () => api.post('/admin/backups/run'),
   backupDownload: (id) => api.get('/admin/backups/download', { params: { id } }),
+  deletedUsers: () => api.get('/admin/deleted-users'),
+  restoreUser: (id) => api.put(`/admin/users/${id}/restore`),
   needsHelp: () => api.get('/admin/needs-help'),
   ackNeedsHelp: (tripId, rule, note) => api.put(`/admin/trips/${tripId}/help-ack`, { rule, note }),
   announcements: () => api.get('/admin/announcements'),

@@ -18,6 +18,7 @@ import LoadingBlock from './components/LoadingBlock';
 import ForDrivers from './pages/ForDrivers';
 import HowItWorks from './pages/HowItWorks';
 import ChangePassword from './pages/ChangePassword';
+import Account from './pages/Account';
 import RiderBook from './pages/RiderBook';
 import MyTrips from './pages/MyTrips';
 import DriverDashboard from './pages/DriverDashboard';
@@ -96,6 +97,14 @@ export default function App() {
             element={
               <Protected>
                 <Refer />
+              </Protected>
+            }
+          />
+          <Route
+            path="/account"
+            element={
+              <Protected>
+                <Account />
               </Protected>
             }
           />

@@ -90,11 +90,11 @@ export default function AccountMenu() {
           ))}
 
           <Link
-            to="/account/password"
+            to="/account"
             onClick={() => setOpen(false)}
             className="block px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
           >
-            {lang === 'hi' ? 'पासवर्ड बदलें' : 'Change password'}
+            {lang === 'hi' ? 'अकाउंट सेटिंग' : 'Account settings'}
           </Link>
           {/* Logout */}
           <button

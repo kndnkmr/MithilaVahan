@@ -53,7 +53,17 @@ async function register(req, res) {
     const safeRole = role === 'driver' ? 'driver' : 'rider';
 
     const formattedPhone = formatPhone(phone);
-    const exists = await User.findOne({ phone: formattedPhone });
+    let exists = await User.findOne({ phone: formattedPhone });
+    // Someone who deleted their account can sign up again with the same number: the old
+    // account is anonymized now so the number is free (its data would otherwise wait 90 days).
+    if (exists && exists.isDeleted) {
+      await require('../utils/accountDeletion').anonymize(exists._id);
+      exists = null;
+    }
+    if (email) {
+      const sameEmail = await User.findOne({ email: String(email).toLowerCase().trim() });
+      if (sameEmail && sameEmail.isDeleted) await require('../utils/accountDeletion').anonymize(sameEmail._id);
+    }
     if (exists) {
       return res.status(400).json({ message: 'An account with this phone already exists' });
     }
@@ -116,6 +126,10 @@ async function login(req, res) {
 
     const ok = await user.matchPassword(password);
     if (!ok) return res.status(401).json({ message: 'Invalid phone or password' });
+    // Checked after the password, so this message is only seen by the account's owner.
+    if (user.isDeleted) {
+      return res.status(403).json({ message: 'This account was deleted. If that was a mistake, email support@mithilavahan.in within 90 days of deleting it and we can restore it.' });
+    }
 
     res.json({
       message: 'Login successful!',
@@ -171,7 +185,7 @@ async function forgotPassword(req, res) {
       user = await User.findOne({ email: String(email).toLowerCase().trim() });
     }
 
-    if (user && !user.isSuspended && user.email) {
+    if (user && !user.isSuspended && !user.isDeleted && user.email) {
       // 32 random bytes; only the SHA-256 hash is stored, so a DB leak can't be
       // used to take over accounts.
       const resetToken = crypto.randomBytes(32).toString('hex');
@@ -209,7 +223,7 @@ async function resetPassword(req, res) {
     if (!user) {
       return res.status(400).json({ message: 'This reset link is invalid or has expired. Please request a new one.' });
     }
-    if (user.isSuspended) return res.status(403).json({ message: 'Account is deactivated' });
+    if (user.isSuspended || user.isDeleted) return res.status(403).json({ message: 'Account is deactivated' });
 
     user.password = password; // hashed by the model's pre-save hook
     user.resetPasswordToken = undefined; // single use
@@ -255,4 +269,19 @@ async function changePassword(req, res) {
   }
 }
 
-module.exports = { register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword, changePassword };
+// DELETE /api/auth/me  { password }  — the user deletes their own account (90-day retention).
+async function deleteAccount(req, res) {
+  const { password } = req.body || {};
+  if (!password) return res.status(400).json({ message: 'Enter your password to delete your account' });
+  if (req.user.role === 'admin') return res.status(400).json({ message: 'Admin accounts cannot be deleted here' });
+  const user = await User.findById(req.user._id).select('+password');
+  if (!(await user.matchPassword(password))) return res.status(400).json({ message: 'Password is incorrect' });
+  const del = require('../utils/accountDeletion');
+  if (await del.activeTripCount(user) > 0) {
+    return res.status(400).json({ message: 'You have a trip in progress. Finish or cancel it first, then delete your account.' });
+  }
+  await del.softDelete(user);
+  res.json({ message: `Your account has been deleted. Your details are removed after ${del.RETENTION_DAYS} days.` });
+}
+
+module.exports = { deleteAccount, register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword, changePassword };

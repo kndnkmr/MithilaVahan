@@ -19,6 +19,7 @@ async function protect(req, res, next) {
 
     const user = await User.findById(decoded.id);
     if (!user) return res.status(401).json({ message: 'User no longer exists' });
+    if (user.isDeleted) return res.status(401).json({ message: 'This account has been deleted.' });
     if (user.isSuspended) return res.status(403).json({ message: 'Account is deactivated' });
     if (tokenIsStale(decoded, user)) {
       return res.status(401).json({ message: 'Your password was changed. Please log in again.' });
@@ -40,7 +41,7 @@ async function optionalAuth(req, res, next) {
       const token = header.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const user = await User.findById(decoded.id);
-      if (user && !user.isSuspended && !tokenIsStale(decoded, user)) req.user = user;
+      if (user && !user.isSuspended && !user.isDeleted && !tokenIsStale(decoded, user)) req.user = user;
     }
   } catch (_) {
     // ignore — treat as anonymous

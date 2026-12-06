@@ -67,6 +67,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Batch 8: account deletion with 90-day retention
+- Users can delete their own account at `/account` (`DELETE /api/auth/me`, needs the password, refused while a trip is in progress). It is a soft delete: signed out everywhere, cannot log in (message says to email support within 90 days), driver goes offline, vehicles hidden, push devices removed, public driver profile gone.
+- `server/utils/accountDeletion.js`: a daily job anonymizes accounts 90 days after deletion (name, phone, email, UPI, documents, emergency contact, referral code, vehicle photos and registration number). Trips are kept without the person's name, as the Privacy Policy says. Registering again with the same phone or email anonymizes the old account at once.
+- Admin: "Deleted" tab lists accounts still inside the window with a Restore button (`GET /api/admin/deleted-users`, `PUT /api/admin/users/:id/restore`). Deleted users are excluded from admin counts and lists.
+- Privacy Policy text updated. Tests: `server/tests/accountDeletion.test.js`.
+
 ### Batch 7: UI redesign (design system first)
 - **Look**: Mithila-inspired palette (marigold `brand`, sindoor maroon `ink`, cream `paper`, leaf green), Baloo 2 display font (Latin + Devanagari) with Inter body, a Madhubani-style lattice pattern (`.pattern-gold`, `.pattern-maroon`) and a triangle border strip (`.border-strip`). Tokens live in `client/tailwind.config.js`; shared classes (`btn-primary`, `btn-light`, `btn-outline`, `card`, `card-hover`, `chip`, `eyebrow`, `input`) in `src/index.css`.
 - **Reusable pieces** (`client/src/ui/`): `Icon` (one line-icon set, replaces emoji), `VehicleArt` (illustrated car, suv, auto, tempo, bus, truck, bike), `Section` / `SectionHead`, `PageHero` (inner-page header), `DestinationArt`. New pages should use these and not rebuild styles.

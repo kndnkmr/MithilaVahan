@@ -52,8 +52,10 @@ export default function Privacy() {
 
       <H2>Data retention & your choices</H2>
       <P>
-        You can update your details in your account. If you want your account deactivated, contact
-        us. Trip records may be retained for operational and safety purposes.
+        You can update your details in your account. You can delete your account yourself from
+        Account settings. You are signed out at once. If you ask us within 90 days we can restore
+        it. After 90 days we remove your name, phone number, email, payment details, documents and
+        vehicle photos. Trip records may be kept for operational and safety purposes, without your name.
       </P>
 
       <H2>Contact</H2>

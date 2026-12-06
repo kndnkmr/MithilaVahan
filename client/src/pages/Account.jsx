@@ -1,0 +1,88 @@
+// Account settings: password link and self-service account deletion (90-day retention).
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { authAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { useLang } from '../services/i18n';
+import { ConfirmModal } from '../components/Modal';
+import SEO from '../components/SEO';
+import Icon from '../ui/Icon';
+
+export default function Account() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const lang = useLang();
+  const L = (en, hi) => (lang === 'hi' ? hi : en);
+  const [password, setPassword] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const canDelete = user.role !== 'admin';
+
+  const doDelete = async () => {
+    setBusy(true);
+    try {
+      const res = await authAPI.deleteAccount(password);
+      toast.success(res.data.message, { duration: 7000 });
+      logout({ keepDrafts: false });
+      navigate('/');
+    } catch (err) {
+      setConfirming(false);
+      toast.error(err.response?.data?.message || L('Could not delete the account', 'अकाउंट डिलीट नहीं हो सका'), { duration: 7000 });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="max-w-xl mx-auto px-4 py-10">
+      <SEO path="/account" title="Account" description="Manage your MithilaVahan account." />
+      <span className="eyebrow">{L('Account', 'अकाउंट')}</span>
+      <h1 className="font-display text-3xl sm:text-4xl font-extrabold mt-1 mb-6">{user.name}</h1>
+
+      <div className="card p-5 mb-5 flex items-center justify-between gap-3">
+        <div>
+          <div className="font-display text-lg font-bold">{L('Password', 'पासवर्ड')}</div>
+          <div className="text-sm text-ink-900/55">{L('Change it any time. This signs out your other devices.', 'कभी भी बदलें। इससे आपके दूसरे डिवाइस साइन-आउट हो जाते हैं।')}</div>
+        </div>
+        <Link to="/account/password" className="btn-outline !py-2 !px-4 text-sm shrink-0">{L('Change', 'बदलें')}</Link>
+      </div>
+
+      {canDelete && (
+        <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5">
+          <div className="flex items-center gap-2.5">
+            <span className="grid place-items-center w-9 h-9 rounded-xl bg-red-100 text-red-600"><Icon name="alert" className="w-5 h-5" /></span>
+            <h2 className="font-display text-xl font-bold text-red-700">{L('Delete my account', 'मेरा अकाउंट डिलीट करें')}</h2>
+          </div>
+          <ul className="mt-3 text-sm text-ink-900/70 space-y-1.5 list-disc pl-5">
+            <li>{L('You are signed out everywhere and can no longer log in.', 'आप हर जगह साइन-आउट हो जाएँगे और लॉगिन नहीं कर पाएँगे।')}</li>
+            <li>{L('Your name, phone, email, payment details and documents are removed after 90 days. Until then we can restore the account if you ask.', '90 दिन बाद आपका नाम, फ़ोन, ईमेल, भुगतान विवरण और दस्तावेज़ हटा दिए जाते हैं। तब तक आप कहें तो अकाउंट वापस हो सकता है।')}</li>
+            <li>{L('Trip records are kept for safety and operations, without your name.', 'सुरक्षा और संचालन के लिए ट्रिप रिकॉर्ड आपके नाम के बिना रखे जाते हैं।')}</li>
+            {user.role === 'driver' && <li>{L('Your vehicles are hidden from riders right away.', 'आपकी गाड़ियाँ यात्रियों से तुरंत छिप जाती हैं।')}</li>}
+          </ul>
+          <label className="block text-sm font-semibold mt-4 mb-1.5">{L('Enter your password to confirm', 'पुष्टि के लिए पासवर्ड डालें')}</label>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="current-password" />
+          <button
+            disabled={!password}
+            onClick={() => setConfirming(true)}
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-red-600 text-white font-semibold px-5 py-2.5 hover:bg-red-700 active:scale-[0.98] transition disabled:opacity-50"
+          >
+            {L('Delete my account', 'मेरा अकाउंट डिलीट करें')}
+          </button>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={confirming}
+        title={L('Delete your account?', 'अकाउंट डिलीट करें?')}
+        message={L('You will be signed out now and your details are removed after 90 days.', 'आप अभी साइन-आउट हो जाएँगे और आपकी जानकारी 90 दिन बाद हटा दी जाएगी।')}
+        confirmText={busy ? '…' : L('Yes, delete', 'हाँ, डिलीट करें')}
+        cancelText={L('Keep my account', 'अकाउंट रखें')}
+        variant="danger"
+        onConfirm={doDelete}
+        onCancel={() => setConfirming(false)}
+      />
+    </div>
+  );
+}
