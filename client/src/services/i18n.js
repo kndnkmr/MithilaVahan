@@ -292,3 +292,10 @@ export function useT() {
 export function useLang() {
   return useSyncExternalStore(subscribe, getLang, () => 'en');
 }
+// Bilingual content helper for data written as { en, hi } objects:
+//   const B = useBi();  B({ en: 'Hello', hi: 'नमस्ते' })  ->  current language, falling back to English.
+// Plain strings pass through unchanged, so data can be translated gradually.
+export function useBi() {
+  const lang = useLang();
+  return (v) => (v && typeof v === 'object' ? v[lang] || v.en || '' : v ?? '');
+}

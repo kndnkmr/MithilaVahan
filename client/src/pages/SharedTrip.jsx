@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { tripAPI } from '../services/api';
 import LiveTripMap from '../components/LiveTripMap';
+import LoadingBlock from '../components/LoadingBlock';
 
 const STATUS_LABEL = {
   accepted: 'Driver on the way',
@@ -40,7 +41,7 @@ export default function SharedTrip() {
     return <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">{error}</div>;
   }
   if (!trip) {
-    return <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">Loading trip…</div>;
+    return <LoadingBlock label="Loading trip…" />;
   }
 
   const active = ['accepted', 'started'].includes(trip.status);

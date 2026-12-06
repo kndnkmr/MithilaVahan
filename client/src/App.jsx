@@ -13,6 +13,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import AnnouncementBanner from './components/AnnouncementBanner';
+import LoadingBlock from './components/LoadingBlock';
 import ForDrivers from './pages/ForDrivers';
 import HowItWorks from './pages/HowItWorks';
 import ChangePassword from './pages/ChangePassword';
@@ -45,7 +47,7 @@ import DriverProfile from './pages/DriverProfile';
 // Guards a route by auth + optional role list.
 function Protected({ children, roles }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="p-10 text-center text-gray-500">Loading…</div>;
+  if (loading) return <LoadingBlock />;
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
   return children;
@@ -58,6 +60,7 @@ export default function App() {
       <Analytics />
       <SessionExpired />
       <Navbar />
+      <AnnouncementBanner />
       <EnablePush />
       <main className="flex-1 pb-16 md:pb-0">
         <Routes>

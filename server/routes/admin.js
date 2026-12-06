@@ -2,7 +2,7 @@ const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
 const {
   stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
-  addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
+  needsHelp, ackNeedsHelp, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -16,6 +16,8 @@ router.get('/drivers', listDrivers);
 router.put('/drivers/:id/status', setDriverStatus);
 
 router.get('/riders', listRiders);
+router.get('/needs-help', needsHelp);
+router.put('/trips/:id/help-ack', ackNeedsHelp);
 
 router.get('/vehicles', listVehicles);
 router.put('/vehicles/:id/status', setVehicleStatus);
@@ -37,4 +39,9 @@ const { listEnquiries, updateEnquiry } = require('../controllers/enquiryControll
 router.get('/enquiries', listEnquiries);
 router.put('/enquiries/:id', updateEnquiry);
 
+const ann = require('../controllers/announcementController');
+router.get('/announcements', ann.listAll);
+router.post('/announcements', ann.create);
+router.put('/announcements/:id', ann.update);
+router.delete('/announcements/:id', ann.remove);
 module.exports = router;

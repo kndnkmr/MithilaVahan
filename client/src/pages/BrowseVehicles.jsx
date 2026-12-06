@@ -7,6 +7,7 @@ import { vehicleAPI, cityAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
 import { vehicleImage } from '../data/vehicleImages';
+import VerifiedBadge from '../components/VerifiedBadge';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 const VEHICLE_TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
@@ -132,6 +133,7 @@ export default function BrowseVehicles() {
                   <button onClick={() => navigate(`/vehicles/${v._id}`)} className="text-left font-semibold capitalize hover:text-brand-600">
                     {v.type} · {v.model}
                   </button>
+                  <VerifiedBadge kind="vehicle" className="self-start my-1" />
                   <div className="text-sm text-gray-500">
                     {v.city} · {v.capacity} {v.type === 'truck' || v.type === 'tempo' ? 'capacity' : 'seats'}
                   </div>

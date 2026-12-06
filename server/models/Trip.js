@@ -108,6 +108,11 @@ const tripSchema = new mongoose.Schema(
     // SOS: raised by the rider during an active trip.
     sosRaisedAt: { type: Date },
     sosLocation: { type: [Number], default: undefined }, // [lng, lat] where SOS was pressed
+    // Admin acknowledgements of 'needs help' flags (see utils/needsHelp.js).
+    helpAck: {
+      type: [{ rule: String, at: { type: Date, default: Date.now }, note: { type: String, default: '' }, _id: false }],
+      default: undefined,
+    },
   },
   { timestamps: true }
 );

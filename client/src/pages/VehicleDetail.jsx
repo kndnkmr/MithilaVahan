@@ -6,6 +6,7 @@ import { vehicleAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSeo } from '../services/seo';
 import { TYPE_IMAGE } from '../data/vehicleImages';
+import LoadingBlock from '../components/LoadingBlock';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 
@@ -41,7 +42,7 @@ export default function VehicleDetail() {
     );
   }
   if (!vehicle) {
-    return <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">Loading…</div>;
+    return <LoadingBlock />;
   }
 
   // Gallery: owner photos if any, else a single type placeholder.

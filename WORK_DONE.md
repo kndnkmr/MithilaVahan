@@ -43,6 +43,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 
 ---
 
+### Batch 3 — ops tooling and shared UI (built to be extended, not rebuilt)
+- **Admin "Needs help" tab**: rules live in one list, `server/utils/needsHelp.js` (`RULES` + `THRESHOLDS`). Current rules: SOS, no driver accepted, accepted but not started, trip running 12h+, payment claimed but unconfirmed. Add a rule by adding one object; the API (`GET /api/admin/needs-help`), tab and red count badge pick it up. "Handled" is stored per trip and rule (`Trip.helpAck`, `PUT /api/admin/trips/:id/help-ack`). Unit tests: `server/tests/needsHelp.test.js` (`npm test`).
+- **Announcement banner**: `Announcement` model (EN/HI message, optional link, info/success/warning, audience all/guest/rider/driver, optional start/end, active). Public `GET /api/announcements`; admin CRUD under `/api/admin/announcements`; admin "Announcements" tab. Visitors can dismiss each one. Links accept only `/path` or `https://`.
+- **Shared components**: `LoadingBlock` / `Spinner` / `Skeleton`, `VerifiedBadge` (kinds: driver, vehicle; add a kind in one map), `useBi()` helper in `services/i18n.js` for `{ en, hi }` data.
+- Fares, Fleet and Routes are now bilingual. Fares and Fleet content is data (`{ en, hi }` entries), so changing copy or adding a vehicle is one entry. Place names stay in English.
+
 ### Batch 2 — onboarding
 - Change password for logged-in users: `PUT /api/auth/change-password`, page `/account/password`, link in the account menu.
 - `AuthLayout` split-panel (brand panel on desktop) for Login and Register. Register accepts `?role=driver`; Login/Register links keep `?next=`.

@@ -7,6 +7,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { driverAPI } from '../services/api';
 import { vehicleImage } from '../data/vehicleImages';
 import SEO from '../components/SEO';
+import VerifiedBadge from '../components/VerifiedBadge';
+import LoadingBlock from '../components/LoadingBlock';
 
 function Stars({ value }) {
   const full = Math.round(value || 0);
@@ -29,7 +31,7 @@ export default function DriverProfile() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className="max-w-2xl mx-auto px-4 py-16 text-center text-gray-500">Loading…</div>;
+  if (loading) return <LoadingBlock />;
   if (notFound || !data) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">
@@ -58,7 +60,7 @@ export default function DriverProfile() {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               {driver.name}
               {driver.verified && (
-                <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">✓ Verified</span>
+                <VerifiedBadge tone="onDark" />
               )}
             </h1>
             <div className="text-brand-50 text-sm mt-1">

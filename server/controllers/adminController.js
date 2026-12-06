@@ -6,6 +6,7 @@ const Trip = require('../models/Trip');
 const City = require('../models/City');
 const Settings = require('../models/Settings');
 const { getDriverSetup } = require('../utils/driverSetup');
+const { findNeedsHelp, RULES } = require('../utils/needsHelp');
 
 // GET /api/admin/stats
 async function stats(req, res) {
@@ -208,7 +209,42 @@ async function updateSettings(req, res) {
   });
 }
 
+// GET /api/admin/needs-help — stuck trips, most urgent first (rules: utils/needsHelp.js).
+async function needsHelp(req, res) {
+  try {
+    const now = Date.now();
+    // Only recent / active trips can be stuck; keep the scan small.
+    const since = new Date(now - 14 * 24 * 60 * 60 * 1000);
+    const trips = await Trip.find({
+      $or: [
+        { status: { $in: ['requested', 'accepted', 'started'] } },
+        { status: 'completed', paymentStatus: 'claimed', updatedAt: { $gte: since } },
+      ],
+    })
+      .populate('rider', 'name phone')
+      .populate('driver', 'name phone whatsappNumber')
+      .populate('vehicle', 'title registrationNumber')
+      .lean();
+    const items = findNeedsHelp(trips, now).map((i) => ({ ...i, trip: i.trip }));
+    res.json({ items, count: items.length });
+  } catch (err) {
+    console.error('needsHelp error:', err.message);
+    res.status(500).json({ message: 'Could not load trips needing help' });
+  }
+}
+
+// PUT /api/admin/trips/:id/help-ack  { rule, note } — mark a flag as handled.
+async function ackNeedsHelp(req, res) {
+  const { rule, note } = req.body;
+  if (!RULES.some((r) => r.key === rule)) return res.status(400).json({ message: 'Unknown rule' });
+  const trip = await Trip.findById(req.params.id);
+  if (!trip) return res.status(404).json({ message: 'Trip not found' });
+  trip.helpAck = [...(trip.helpAck || []).filter((a) => a.rule !== rule), { rule, note: String(note || '').slice(0, 300) }];
+  await trip.save();
+  res.json({ message: 'Marked as handled' });
+}
+
 module.exports = {
-  stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
+  needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
   addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };

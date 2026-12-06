@@ -4,9 +4,12 @@ import { adminAPI, complaintAPI } from '../services/api';
 import { getSocket } from '../services/socket';
 import ImageViewer from '../components/ImageViewer';
 import { PromptModal, ConfirmModal } from '../components/Modal';
+import NeedsHelpTab from '../components/admin/NeedsHelpTab';
+import AnnouncementsTab from '../components/admin/AnnouncementsTab';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState('drivers');
+  const [helpCount, setHelpCount] = useState(0);
   const [stats, setStats] = useState(null);
   const [drivers, setDrivers] = useState([]);
   const [riders, setRiders] = useState([]);
@@ -213,16 +216,21 @@ export default function AdminDashboard() {
 
       {/* Tabs — scrollable on small screens */}
       <div className="flex gap-2 mb-4 text-sm overflow-x-auto pb-1">
-        {[['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['settings', 'Settings']].map(([key, label]) => (
+        {[['help', 'Needs help'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['settings', 'Settings']].map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
             className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 transition ${
               tab === key ? 'bg-brand-500 text-white' : 'bg-white border text-gray-600 hover:border-brand-400'
             }`}>
             {label}
+            {key === 'help' && helpCount > 0 && (
+              <span className="ml-1.5 bg-red-500 text-white text-xs rounded-full px-1.5">{helpCount}</span>
+            )}
           </button>
         ))}
       </div>
 
+      {tab === 'help' && <NeedsHelpTab onCount={setHelpCount} />}
+      {tab === 'announcements' && <AnnouncementsTab />}
       {tab === 'drivers' && (
         <div className="space-y-2">
           {/* Filter chips */}
