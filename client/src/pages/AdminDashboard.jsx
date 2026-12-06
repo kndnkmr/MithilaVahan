@@ -22,6 +22,8 @@ export default function AdminDashboard() {
   const [viewer, setViewer] = useState(null); // { url, title } for the in-app image viewer
   const [respondTo, setRespondTo] = useState(null); // complaint being responded to
   const [suspendTarget, setSuspendTarget] = useState(null); // driver being (de)activated
+  const [pwTarget, setPwTarget] = useState(null); // user whose password the admin is resetting
+  const [pwResult, setPwResult] = useState(null); // { name, phone, password } shown once after reset
 
   const loadStats = () => adminAPI.stats().then((r) => setStats(r.data)).catch(() => {});
   const loadDrivers = () => adminAPI.drivers().then((r) => setDrivers(r.data.drivers)).catch(() => {});
@@ -132,6 +134,18 @@ export default function AdminDashboard() {
       loadStats();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
+    }
+  };
+
+  const doResetPassword = async () => {
+    const target = pwTarget;
+    setPwTarget(null);
+    if (!target) return;
+    try {
+      const res = await adminAPI.resetPassword(target._id);
+      setPwResult({ name: res.data.name || target.name, phone: res.data.phone || target.phone, password: res.data.password });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not reset password');
     }
   };
 
@@ -349,6 +363,12 @@ export default function AdminDashboard() {
                       <button onClick={() => setDriverStatus(d._id, 'rejected')}
                         className="border border-red-200 text-red-600 text-xs px-3 py-1.5 rounded-lg">Reject</button>
                     )}
+                    <button
+                      onClick={() => setPwTarget(d)}
+                      className="border border-gray-300 text-gray-700 text-xs px-3 py-1.5 rounded-lg hover:bg-gray-50"
+                    >
+                      🔑 Reset password
+                    </button>
                     {/* Deactivate blocks the driver from logging in / receiving trips
                         without deleting them (keeps trip history). */}
                     <button
@@ -388,6 +408,13 @@ export default function AdminDashboard() {
                   {r.ratingCount > 0 ? ` · ★ ${r.ratingAvg?.toFixed(1)} (${r.ratingCount})` : ''}
                 </div>
               </div>
+              <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
+              <button
+                onClick={() => setPwTarget(r)}
+                className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+              >
+                🔑 Reset password
+              </button>
               <button
                 onClick={() => setSuspendTarget(r)}
                 className={`text-xs px-3 py-1.5 rounded-lg shrink-0 ${
@@ -398,6 +425,7 @@ export default function AdminDashboard() {
               >
                 {r.isSuspended ? 'Reactivate' : 'Deactivate'}
               </button>
+              </div>
             </div>
           ))}
           {riders.length === 0 && <p className="text-gray-500 text-sm">No riders yet.</p>}
@@ -610,6 +638,31 @@ export default function AdminDashboard() {
         submitText="Send & resolve"
         onCancel={() => setRespondTo(null)}
         onSubmit={doRespond}
+      />
+
+      {/* Reset a user's password (for people with no email on file) */}
+      <ConfirmModal
+        open={!!pwTarget}
+        title="Reset password?"
+        message={`This sets a new random password for ${pwTarget?.name || 'this user'} (${pwTarget?.phone || ''}). Their old password stops working. You'll see the new one once, to pass on to them.`}
+        confirmText="Reset password"
+        variant="danger"
+        onCancel={() => setPwTarget(null)}
+        onConfirm={doResetPassword}
+      />
+      <ConfirmModal
+        open={!!pwResult}
+        title="New password"
+        message={pwResult ? `${pwResult.name} (${pwResult.phone}) — new password: ${pwResult.password}   Copy it now; it won't be shown again.` : ''}
+        confirmText="Send on WhatsApp"
+        cancelText="Done"
+        onCancel={() => setPwResult(null)}
+        onConfirm={() => {
+          const digits = String(pwResult.phone || '').replace(/\D/g, '').slice(-10);
+          const text = `Hi ${pwResult.name}, your MithilaVahan password has been reset. New password: ${pwResult.password}  Please log in at https://mithilavahan.in/login`;
+          window.open(`https://wa.me/91${digits}?text=${encodeURIComponent(text)}`, '_blank');
+          setPwResult(null);
+        }}
       />
 
       {/* Deactivate / reactivate a user (driver or rider) */}

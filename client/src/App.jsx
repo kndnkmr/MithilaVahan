@@ -8,6 +8,8 @@ import EnablePush from './components/EnablePush';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import RiderBook from './pages/RiderBook';
 import MyTrips from './pages/MyTrips';
 import DriverDashboard from './pages/DriverDashboard';
@@ -54,6 +56,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           {/* Public, no-login shared trip tracking */}
           <Route path="/t/:token" element={<SharedTrip />} />
           <Route path="/install" element={<InstallApp />} />

@@ -104,4 +104,17 @@ async function notifyOwnerVehicleStatus(vehicle, owner, status) {
   });
 }
 
-module.exports = { sendEmail, notifyAdminNewVehicle, notifyOwnerVehicleStatus };
+// Password-reset link email. The link is single-use and expires in 30 minutes
+// (enforced by the token stored on the user — see authController.forgotPassword).
+async function sendPasswordResetEmail(user, resetUrl) {
+  if (!user?.email) return { success: false, reason: 'no-email' };
+  const html = shell('Reset your password', `
+    <p style="color:#4b5563;">Hi ${user.name || 'there'},</p>
+    <p style="color:#4b5563;">We received a request to reset your MithilaVahan password. Tap the button below to choose a new one.</p>
+    <a href="${resetUrl}" style="display:inline-block; background:#c9611b; color:#fff; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:bold; margin-top:12px;">Reset my password</a>
+    <p style="color:#9ca3af; font-size:12px; margin-top:24px;">This link expires in 30 minutes. If you didn’t ask for this, you can ignore this email — your password won’t change.</p>
+  `);
+  return sendEmail({ to: user.email, subject: 'Reset your MithilaVahan password', html });
+}
+
+module.exports = { sendEmail, notifyAdminNewVehicle, notifyOwnerVehicleStatus, sendPasswordResetEmail, SITE };

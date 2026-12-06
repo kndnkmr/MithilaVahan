@@ -76,6 +76,11 @@ export default function Login() {
               <PasswordToggleIcon visible={showPassword} />
             </button>
           </div>
+          <div className="text-right mt-1.5">
+            <Link to="/forgot-password" className="text-xs text-brand-600 hover:underline">
+              {t('forgotPassword')}
+            </Link>
+          </div>
         </div>
         <button disabled={loading} className="btn-primary w-full">
           {loading ? t('loggingIn') : t('login')}

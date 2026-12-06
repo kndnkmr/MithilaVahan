@@ -18,6 +18,8 @@ export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
   me: () => api.get('/auth/me'),
+  forgotPassword: (data) => api.post('/auth/forgot-password', data),
+  resetPassword: (token, password) => api.put(`/auth/reset-password/${token}`, { password }),
   setEmergencyContact: (data) => api.put('/auth/emergency-contact', data),
 };
 
@@ -94,6 +96,7 @@ export const adminAPI = {
   riders: () => api.get('/admin/riders'),
   setDriverStatus: (id, status) => api.put(`/admin/drivers/${id}/status`, { status }),
   setSuspension: (id, isSuspended) => api.put(`/admin/users/${id}/suspension`, { isSuspended }),
+  resetPassword: (id, password) => api.put(`/admin/users/${id}/password`, password ? { password } : {}),
   vehicles: (status) => api.get('/admin/vehicles', { params: { status } }),
   setVehicleStatus: (id, status) => api.put(`/admin/vehicles/${id}/status`, { status }),
   getSettings: () => api.get('/admin/settings'),

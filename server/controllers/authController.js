@@ -1,6 +1,7 @@
 // Auth: register, login, get current user. Phone-first.
 
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const User = require('../models/User');
 const { formatPhone, isValidIndianPhone } = require('../utils/formatPhone');
 
@@ -143,4 +144,86 @@ async function setEmergencyContact(req, res) {
   });
 }
 
-module.exports = { register, login, getMe, setEmergencyContact, publicUser };
+// POST /api/auth/forgot-password  { phone }  (or { email })
+// Emails a one-time reset link if the account has an email on file.
+// The response is IDENTICAL whether or not the account exists / has an email,
+// so this can't be used to discover which phone numbers are registered. The
+// message tells email-less users how to get help instead of leaving them stuck.
+const GENERIC_FORGOT_MESSAGE =
+  'If this account has an email on file, we’ve sent a password reset link to it. ' +
+  'No email on your account? Contact us on WhatsApp or at support@mithilavahan.in and we’ll reset it for you.';
+
+async function forgotPassword(req, res) {
+  try {
+    const { phone, email } = req.body;
+    if (!phone && !email) {
+      return res.status(400).json({ message: 'Enter your mobile number' });
+    }
+
+    let user = null;
+    if (phone) {
+      if (!isValidIndianPhone(phone)) {
+        return res.status(400).json({ message: 'Enter a valid 10-digit Indian mobile number' });
+      }
+      user = await User.findOne({ phone: formatPhone(phone) });
+    } else {
+      user = await User.findOne({ email: String(email).toLowerCase().trim() });
+    }
+
+    if (user && !user.isSuspended && user.email) {
+      // 32 random bytes; only the SHA-256 hash is stored, so a DB leak can't be
+      // used to take over accounts.
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      user.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+      user.resetPasswordExpire = Date.now() + 30 * 60 * 1000; // 30 minutes
+      await user.save({ validateBeforeSave: false });
+
+      const { sendPasswordResetEmail, SITE } = require('../utils/email');
+      await sendPasswordResetEmail(user, `${SITE}/reset-password/${resetToken}`);
+    } else if (user) {
+      console.log(`[password-reset] ${user.phone} asked for a reset but has no email (or is suspended) — admin can reset manually.`);
+    }
+
+    return res.json({ message: GENERIC_FORGOT_MESSAGE });
+  } catch (err) {
+    console.error('Forgot password error:', err.message);
+    res.status(500).json({ message: 'Could not process the request. Please try again.' });
+  }
+}
+
+// PUT /api/auth/reset-password/:token  { password }
+// Sets a new password from a valid, unexpired, single-use link, then logs the
+// user in (same as Promedicoz).
+async function resetPassword(req, res) {
+  try {
+    const { password } = req.body;
+    if (!password || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+    const hashed = crypto.createHash('sha256').update(String(req.params.token)).digest('hex');
+    const user = await User.findOne({
+      resetPasswordToken: hashed,
+      resetPasswordExpire: { $gt: Date.now() },
+    });
+    if (!user) {
+      return res.status(400).json({ message: 'This reset link is invalid or has expired. Please request a new one.' });
+    }
+    if (user.isSuspended) return res.status(403).json({ message: 'Account is deactivated' });
+
+    user.password = password; // hashed by the model's pre-save hook
+    user.resetPasswordToken = undefined; // single use
+    user.resetPasswordExpire = undefined;
+    await user.save();
+
+    res.json({
+      message: 'Password updated. You’re now logged in.',
+      token: signToken(user),
+      user: publicUser(user),
+    });
+  } catch (err) {
+    console.error('Reset password error:', err.message);
+    res.status(500).json({ message: 'Could not reset the password. Please try again.' });
+  }
+}
+
+module.exports = { register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword };

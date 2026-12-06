@@ -211,6 +211,7 @@ const DICT = {
   haveAccount: { en: 'Already have an account?', hi: 'पहले से खाता है?' },
   createAccount: { en: 'Create account', hi: 'खाता बनाएँ' },
   welcomeBack: { en: 'Welcome back', hi: 'वापसी पर स्वागत है' },
+  forgotPassword: { en: 'Forgot password?', hi: 'पासवर्ड भूल गए?' },
 
   // --- Driver: Profile & Documents tab ---
   yourDetails: { en: 'Your details', hi: 'आपकी जानकारी' },

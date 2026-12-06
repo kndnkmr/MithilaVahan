@@ -130,6 +130,34 @@ async function updateCity(req, res) {
   res.json({ message: 'City updated', city });
 }
 
+// PUT /api/admin/users/:id/password  { password? }
+// For users who forgot their password and have no email on file (common —
+// MithilaVahan is phone-first). Sets a new password and returns it ONCE so the
+// admin can pass it to the user (e.g. on WhatsApp). If no password is given, a
+// random 8-character one is generated (no look-alike characters).
+async function resetUserPassword(req, res) {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (user.role === 'admin') return res.status(400).json({ message: 'Cannot reset an admin password here' });
+
+    let pw = req.body.password && String(req.body.password);
+    if (pw && pw.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    if (!pw) {
+      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const bytes = require('crypto').randomBytes(8);
+      pw = Array.from(bytes, (b) => chars[b % chars.length]).join('');
+    }
+    user.password = pw; // hashed by the model's pre-save hook
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+    await user.save();
+    res.json({ message: 'Password reset', phone: user.phone, name: user.name, password: pw });
+  } catch (err) {
+    res.status(500).json({ message: 'Could not reset password', error: err.message });
+  }
+}
+
 // PUT /api/admin/users/:id/suspension  { isSuspended: bool }
 async function setSuspension(req, res) {
   const user = await User.findById(req.params.id);
@@ -182,5 +210,5 @@ async function updateSettings(req, res) {
 
 module.exports = {
   stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
-  addCity, updateCity, setSuspension, getSettings, updateSettings,
+  addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };

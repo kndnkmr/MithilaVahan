@@ -2,7 +2,7 @@ const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
 const {
   stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
-  addCity, updateCity, setSuspension, getSettings, updateSettings,
+  addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -24,6 +24,7 @@ router.post('/cities', addCity);
 router.put('/cities/:id', updateCity);
 
 router.put('/users/:id/suspension', setSuspension);
+router.put('/users/:id/password', resetUserPassword);
 
 router.get('/settings', getSettings);
 router.put('/settings', updateSettings);
