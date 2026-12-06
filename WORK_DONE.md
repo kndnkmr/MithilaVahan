@@ -43,6 +43,12 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 
 ---
 
+### Batch 2 — onboarding
+- Change password for logged-in users: `PUT /api/auth/change-password`, page `/account/password`, link in the account menu.
+- `AuthLayout` split-panel (brand panel on desktop) for Login and Register. Register accepts `?role=driver`; Login/Register links keep `?next=`.
+- `/drive` recruitment page and `/how-it-works` (EN/HI), linked from footer and Home driver CTA, added to sitemap.
+- Driver Profile tab: profile-strength meter (6 items) and autosaved draft (7 days, cleared on save).
+
 ## Changelog
 
 ### Batch 1 — recovery, reliability, analytics (commit 42222f8)

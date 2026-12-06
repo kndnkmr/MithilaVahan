@@ -8,6 +8,8 @@ import { watchCoordinates } from '../services/location';
 import TripCard from '../components/TripCard';
 import OnboardingChecklist from '../components/OnboardingChecklist';
 import { PromptModal } from '../components/Modal';
+import useAutoDraft from '../services/useAutoDraft';
+import { loadDraft, clearDraft, HOUR } from '../services/drafts';
 
 const VEHICLE_TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
 
@@ -320,14 +322,35 @@ export default function DriverDashboard() {
 // --- Profile & Documents sub-tab: city, WhatsApp, and verification documents ---
 function ProfileTab({ user, updateUser, cities }) {
   const L = useT();
-  const [city, setCity] = useState(user.city || '');
-  const [whatsappNumber, setWhatsappNumber] = useState(user.whatsappNumber || '');
-  const [email, setEmail] = useState(user.email || '');
+  // Restore unsaved edits (e.g. the driver left to take a photo of a document).
+  const [saved] = useState(() => loadDraft('driverProfile', user.id, 7 * 24 * HOUR)?.data || {});
+  const [restored] = useState(() => Object.keys(saved).length > 0);
+  const [city, setCity] = useState(saved.city ?? (user.city || ''));
+  const [whatsappNumber, setWhatsappNumber] = useState(saved.whatsappNumber ?? (user.whatsappNumber || ''));
+  const [email, setEmail] = useState(saved.email ?? (user.email || ''));
   const [docs, setDocs] = useState({
-    drivingLicense: user.documents?.drivingLicense || '',
-    rcBook: user.documents?.rcBook || '',
-    insurance: user.documents?.insurance || '',
+    drivingLicense: saved.docs?.drivingLicense ?? (user.documents?.drivingLicense || ''),
+    rcBook: saved.docs?.rcBook ?? (user.documents?.rcBook || ''),
+    insurance: saved.docs?.insurance ?? (user.documents?.insurance || ''),
   });
+  const draft = { city, whatsappNumber, email, docs };
+  const unchanged =
+    city === (user.city || '') && whatsappNumber === (user.whatsappNumber || '') &&
+    email === (user.email || '') &&
+    docs.drivingLicense === (user.documents?.drivingLicense || '') &&
+    docs.rcBook === (user.documents?.rcBook || '') &&
+    docs.insurance === (user.documents?.insurance || '');
+  useAutoDraft('driverProfile', draft, { userId: user.id, isEmpty: () => unchanged });
+  // Profile strength: what a rider/admin needs to see before approval.
+  const strengthItems = [
+    [L('city'), !!city],
+    [L('whatsappNumber'), /^\d{10}$/.test(String(whatsappNumber).replace(/\s/g, ''))],
+    [L('emailOptional'), !!email],
+    [L('drivingLicence'), !!docs.drivingLicense],
+    [L('rcBook'), !!docs.rcBook],
+    [L('insurance'), !!docs.insurance],
+  ];
+  const strength = Math.round((strengthItems.filter(([, ok]) => ok).length / strengthItems.length) * 100);
   const [uploading, setUploading] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -365,6 +388,7 @@ function ProfileTab({ user, updateUser, cities }) {
         email,
         documents: res.data.documents,
       });
+      clearDraft('driverProfile', user.id);
       toast.success('Profile & documents saved');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save');
@@ -381,6 +405,23 @@ function ProfileTab({ user, updateUser, cities }) {
 
   return (
     <form onSubmit={save} className="card p-4 space-y-4 max-w-md">
+      <div>
+        <div className="flex justify-between text-sm mb-1">
+          <span className="font-medium">Profile strength / प्रोफ़ाइल पूर्णता</span>
+          <span className={strength === 100 ? 'text-green-600 font-semibold' : 'text-gray-500'}>{strength}%</span>
+        </div>
+        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className={`h-full rounded-full transition-all ${strength === 100 ? 'bg-green-500' : 'bg-brand-500'}`} style={{ width: `${strength}%` }} />
+        </div>
+        {strength < 100 && (
+          <p className="text-xs text-gray-400 mt-1">
+            Missing / बाकी: {strengthItems.filter(([, ok]) => !ok).map(([n]) => n).join(', ')}
+          </p>
+        )}
+        {restored && !unchanged && (
+          <p className="text-xs text-amber-600 mt-1">Your unsaved changes were restored. Tap Save to keep them. / आपके बिना सहेजे बदलाव वापस आ गए हैं। सहेजने के लिए Save दबाएँ।</p>
+        )}
+      </div>
       <div>
         <h3 className="font-medium">{L('yourDetails')}</h3>
         <p className="text-sm text-gray-500 mb-3">{L('yourDetailsSub')}</p>
