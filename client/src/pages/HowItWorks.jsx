@@ -1,6 +1,7 @@
 // How it works — rider and driver journeys side by side.
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import PageHero from '../ui/PageHero';
 import { useLang } from '../services/i18n';
 
 export default function HowItWorks() {
@@ -20,14 +21,14 @@ export default function HowItWorks() {
   ];
   const Col = ({ title, items, cta, to }) => (
     <div className="card p-6">
-      <h2 className="text-lg font-bold mb-4">{title}</h2>
+      <h2 className="font-display text-2xl font-bold mb-5">{title}</h2>
       <ol className="space-y-4">
         {items.map(([t, d], i) => (
           <li key={t} className="flex gap-3 items-start">
-            <span className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 font-bold text-sm flex items-center justify-center shrink-0">{i + 1}</span>
+            <span className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0">{i + 1}</span>
             <div>
               <div className="font-semibold text-sm">{t}</div>
-              <p className="text-sm text-gray-500">{d}</p>
+              <p className="text-sm text-ink-900/60">{d}</p>
             </div>
           </li>
         ))}
@@ -36,13 +37,14 @@ export default function HowItWorks() {
     </div>
   );
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
+    <div>
       <SEO path="/how-it-works" />
-      <h1 className="text-2xl sm:text-3xl font-bold text-center">{L('How MithilaVahan works', 'MithilaVahan कैसे काम करता है')}</h1>
-      <p className="text-gray-500 text-center mt-2 mb-8">{L('Simple for riders, fair for drivers.', 'यात्रियों के लिए आसान, ड्राइवरों के लिए न्यायसंगत।')}</p>
+      <PageHero eyebrow={L('Guide', 'गाइड')} title={L('How MithilaVahan works', 'MithilaVahan कैसे काम करता है')} sub={L('Simple for riders, fair for drivers.', 'यात्रियों के लिए आसान, ड्राइवरों के लिए न्यायसंगत।')} />
+      <div className="max-w-5xl mx-auto px-4 py-12">
       <div className="grid md:grid-cols-2 gap-6">
         <Col title={L('For riders', 'यात्रियों के लिए')} items={rider} cta={L('Book a ride', 'राइड बुक करें')} to="/book" />
         <Col title={L('For drivers & owners', 'ड्राइवर और मालिकों के लिए')} items={driver} cta={L('Become a driver', 'ड्राइवर बनें')} to="/drive" />
+      </div>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import { ARTICLES } from '../data/blogData';
 import SEO from '../components/SEO';
+import PageHero from '../ui/PageHero';
 
 export default function BlogList() {
   // newest first (copy, don't mutate the imported array)
@@ -11,12 +12,10 @@ export default function BlogList() {
   return (
     <div>
       <SEO path="/blog" />
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-5xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold">Travel Guide & Blog</h1>
-          <p className="text-brand-50 mt-2">Tips and guides for travelling around Mithilanchal</p>
-        </div>
-      </section>
+      <PageHero
+        title={<>Travel Guide & Blog</>}
+        sub={<>Tips and guides for travelling around Mithilanchal</>}
+      />
 
       <div className="max-w-5xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {posts.map((p) => (

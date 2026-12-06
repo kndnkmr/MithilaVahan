@@ -5,6 +5,7 @@
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useLang } from '../services/i18n';
+import PageHero from '../ui/PageHero';
 
 export default function Contact() {
   const lang = useLang();
@@ -13,14 +14,10 @@ export default function Contact() {
     <div>
       <SEO path="/contact" />
 
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">{L('Contact us', 'संपर्क करें')}</h1>
-          <p className="text-brand-50 max-w-2xl mx-auto">
-            {L('We’re here to help with bookings, support and enquiries — in English or हिंदी.', 'बुकिंग, सहायता और पूछताछ में हम आपकी मदद के लिए हैं — अंग्रेज़ी या हिंदी में।')}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={<>{L('Contact us', 'संपर्क करें')}</>}
+        sub={<>{L('We’re here to help with bookings, support and enquiries — in English or हिंदी.', 'बुकिंग, सहायता और पूछताछ में हम आपकी मदद के लिए हैं — अंग्रेज़ी या हिंदी में।')}</>}
+      />
 
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
         {/* Contact methods */}

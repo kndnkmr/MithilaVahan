@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { tripAPI } from '../services/api';
 import { useLang } from '../services/i18n';
+import Icon from '../ui/Icon';
 
 const VEHICLE_TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
 
@@ -44,18 +45,18 @@ export default function FareQuote() {
     : { title: 'Estimate your fare', vehicle: 'Vehicle', dist: 'Distance (km, one-way)', oneway: 'One-way', round: 'Round-trip', book: 'Book now', hint: 'Quick routes:' };
 
   return (
-    <div className="card p-5 max-w-md mx-auto">
-      <h3 className="font-semibold text-lg mb-3">🧮 {label.title}</h3>
+    <div className="card p-5 sm:p-6 max-w-md mx-auto shadow-lift">
+      <h3 className="font-display font-bold text-xl mb-3 flex items-center gap-2"><span className="grid place-items-center w-8 h-8 rounded-lg bg-brand-50 text-brand-600"><Icon name="rupee" className="w-4 h-4" /></span>{label.title}</h3>
 
       {/* Quick route presets */}
       <div className="flex flex-wrap gap-2 mb-3">
-        <span className="text-xs text-gray-400 self-center">{label.hint}</span>
+        <span className="text-xs text-ink-900/45 self-center">{label.hint}</span>
         {PRESETS.map(([name, km]) => (
           <button
             key={name}
             type="button"
             onClick={() => setDistanceKm(String(km))}
-            className="text-sm border rounded-full px-3 py-1.5 text-gray-600 hover:border-brand-400"
+            className="chip !py-1 !text-[13px]"
           >
             {name} ({km}km)
           </button>
@@ -64,33 +65,33 @@ export default function FareQuote() {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium mb-1 text-gray-500">{label.vehicle}</label>
+          <label className="block text-xs font-semibold mb-1 text-ink-900/55">{label.vehicle}</label>
           <select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className="input capitalize">
             {VEHICLE_TYPES.map((t) => <option key={t} value={t} className="capitalize">{t}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1 text-gray-500">{label.dist}</label>
+          <label className="block text-xs font-semibold mb-1 text-ink-900/55">{label.dist}</label>
           <input type="number" min={1} value={distanceKm} onChange={(e) => setDistanceKm(e.target.value)}
             placeholder="e.g. 140" className="input" />
         </div>
       </div>
 
-      <div className="flex rounded-md border overflow-hidden mt-3">
+      <div className="flex rounded-xl border border-ink-900/15 overflow-hidden mt-3">
         {[['one-way', label.oneway], ['round-trip', label.round]].map(([val, lbl]) => (
           <button key={val} type="button" onClick={() => setTripType(val)}
-            className={`flex-1 py-2 text-sm ${tripType === val ? 'bg-brand-500 text-white' : 'bg-white text-gray-600'}`}>
+            className={`flex-1 py-2 text-sm font-medium transition ${tripType === val ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
             {lbl}
           </button>
         ))}
       </div>
 
       {estimate && estimate.high > 0 && (
-        <div className="bg-green-50 border border-green-200 rounded-md p-3 text-center mt-3">
-          <div className="text-2xl font-bold text-green-700">
+        <div className="bg-leaf-50 border border-leaf-500/25 rounded-xl p-3.5 text-center mt-3">
+          <div className="font-display text-3xl font-extrabold text-leaf-700">
             ₹{estimate.low.toLocaleString('en-IN')} – ₹{estimate.high.toLocaleString('en-IN')}
           </div>
-          <div className="text-xs text-gray-500 mt-0.5">
+          <div className="text-xs text-ink-900/55 mt-0.5">
             {lang === 'hi' ? 'अनुमानित — ड्राइवर अंतिम किराया तय करता है' : 'Indicative — the driver confirms the final fare'}
           </div>
         </div>
@@ -100,7 +101,7 @@ export default function FareQuote() {
         onClick={() => navigate('/book?mode=outstation')}
         className="btn-primary w-full mt-3"
       >
-        {label.book} →
+        {label.book} <Icon name="arrow" className="w-4 h-4" />
       </button>
     </div>
   );

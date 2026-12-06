@@ -27,14 +27,28 @@ const ART = {
   ),
   auto: (
     <>
-      <path d="M44 22 Q44 14 52 14 H116 Q124 14 127 22 L134 52 H44 Z" fill="currentColor" />
-      <rect x="40" y="50" width="104" height="34" rx="10" fill="currentColor" />
-      <path d="M130 52 L118 26 H146 Q152 26 154 32 L160 52 Z" fill="currentColor" opacity=".92" />
-      <rect x="54" y="26" width="60" height="22" rx="4" fill={GLASS} />
-      <path d="M126 50 L118 29 H142 L150 50 Z" fill={GLASS} />
-      <rect x="152" y="62" width="9" height="6" rx="2" fill="#ffd966" />
-      <rect x="48" y="40" width="4" height="10" fill="#2b1b14" opacity=".25" />
-      <Wheel cx={60} r={13} cy={86} /><Wheel cx={150} r={11} cy={88} />
+      <path d="M46 24 Q46 12 60 12 H118 Q130 12 133 24 L138 42 H46 Z" fill="currentColor" />
+      <rect x="52" y="26" width="64" height="20" rx="3" fill="#2b1b14" opacity=".85" />
+      <rect x="58" y="34" width="52" height="10" rx="3" fill="#ffd9a8" />
+      <path d="M122 24 L134 24 L140 44 L124 44 Z" fill={GLASS} />
+      <path d="M40 46 H140 Q152 46 156 58 V80 Q156 86 150 86 H46 Q40 86 40 80 Z" fill="currentColor" />
+      <rect x="150" y="60" width="9" height="6" rx="2" fill="#ffd966" />
+      <rect x="40" y="62" width="6" height="6" rx="2" fill="#ff6b57" />
+      <rect x="64" y="58" width="40" height="3" rx="1.5" fill="#fff" opacity=".4" />
+      <Wheel cx={64} cy={86} r={13} /><Wheel cx={142} cy={88} r={11} />
+    </>
+  ),
+  suv: (
+    <>
+      <path d="M44 58 L50 30 Q52 24 60 24 H138 Q146 24 150 30 L166 58 Z" fill="currentColor" />
+      <rect x="62" y="17" width="76" height="4" rx="2" fill="#2b1b14" opacity=".6" />
+      <rect x="10" y="54" width="180" height="34" rx="10" fill="currentColor" />
+      <path d="M56 54 L60 32 H96 V54 Z" fill={GLASS} />
+      <path d="M102 54 V32 H134 Q138 32 140 36 L148 54 Z" fill={GLASS} />
+      <rect x="182" y="62" width="9" height="7" rx="2" fill="#ffd966" />
+      <rect x="9" y="62" width="7" height="7" rx="2" fill="#ff6b57" />
+      <rect x="10" y="72" width="180" height="3" fill="#2b1b14" opacity=".18" />
+      <Wheel cx={52} cy={88} r={15} /><Wheel cx={150} cy={88} r={15} />
     </>
   ),
   tempo: (

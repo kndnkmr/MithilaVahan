@@ -4,11 +4,13 @@
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useBi, useLang } from '../services/i18n';
+import PageHero from '../ui/PageHero';
+import VehicleArt from '../ui/VehicleArt';
 const FLEET = [
   { emoji: '🚗', type: 'car', name: { en: 'Car (hatchback / sedan)', hi: 'कार (हैचबैक / सेडान)' }, short: { en: 'Car', hi: 'कार' },
     seats: { en: '4 passengers', hi: '4 यात्री' }, luggage: { en: '2–3 bags', hi: '2–3 बैग' },
     bestFor: { en: 'City rides, airport runs, small-family outstation trips.', hi: 'शहर की सवारी, एयरपोर्ट, छोटे परिवार की आउटस्टेशन यात्रा।' } },
-  { emoji: '🚙', type: 'car', tag: 'luxury', name: { en: 'SUV', hi: 'SUV' }, short: { en: 'SUV', hi: 'SUV' },
+  { emoji: '🚙', type: 'car', art: 'suv', tag: 'luxury', name: { en: 'SUV', hi: 'SUV' }, short: { en: 'SUV', hi: 'SUV' },
     seats: { en: '6–7 passengers', hi: '6–7 यात्री' }, luggage: { en: '4–5 bags', hi: '4–5 बैग' },
     bestFor: { en: 'Bigger families, rough roads, comfortable long outstation journeys.', hi: 'बड़े परिवार, ख़राब सड़कें, आरामदायक लंबी आउटस्टेशन यात्रा।' } },
   { emoji: '🛺', type: 'auto', name: { en: 'Auto', hi: 'ऑटो' }, short: { en: 'Auto', hi: 'ऑटो' },
@@ -33,22 +35,18 @@ export default function Fleet() {
     <div>
       <SEO path="/fleet" />
 
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">{L('Our fleet', 'हमारी गाड़ियाँ')}</h1>
-          <p className="text-brand-50 max-w-2xl mx-auto">
-            {L('From a quick auto to a full bus — pick the vehicle that fits your trip. Every one comes with a verified local driver.',
-               'छोटे ऑटो से लेकर पूरी बस तक — अपनी यात्रा के हिसाब से गाड़ी चुनें। हर गाड़ी के साथ सत्यापित स्थानीय ड्राइवर मिलता है।')}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={<>{L('Our fleet', 'हमारी गाड़ियाँ')}</>}
+        sub={<>{L('From a quick auto to a full bus — pick the vehicle that fits your trip. Every one comes with a verified local driver.',
+               'छोटे ऑटो से लेकर पूरी बस तक — अपनी यात्रा के हिसाब से गाड़ी चुनें। हर गाड़ी के साथ सत्यापित स्थानीय ड्राइवर मिलता है।')}</>}
+      />
 
       <section className="max-w-6xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {FLEET.map((f) => (
-            <div key={f.name.en} className="card p-5 flex flex-col">
-              <div className="text-4xl mb-2">{f.emoji}</div>
-              <h3 className="font-semibold text-lg mb-2">{B(f.name)}</h3>
+            <div key={f.name.en} className="card card-hover p-5 flex flex-col">
+              <div className="-mx-5 -mt-5 mb-4 px-6 pt-6 pb-1 bg-gradient-to-b from-brand-100/70 to-white rounded-t-2xl text-brand-500"><VehicleArt type={f.art || f.type} /></div>
+              <h3 className="font-display font-bold text-xl mb-2">{B(f.name)}</h3>
               <dl className="text-sm text-gray-600 space-y-1 flex-1">
                 <div className="flex gap-2"><dt className="text-gray-400 w-20">{L('Seats', 'सीटें')}</dt><dd>{B(f.seats)}</dd></div>
                 <div className="flex gap-2"><dt className="text-gray-400 w-20">{L('Luggage', 'सामान')}</dt><dd>{B(f.luggage)}</dd></div>
@@ -56,7 +54,7 @@ export default function Fleet() {
               </dl>
               <button
                 onClick={() => navigate(f.tag === 'luxury' ? '/vehicles?tag=luxury' : `/book?type=${f.type}`)}
-                className="mt-4 self-start bg-brand-500 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-brand-600"
+                className="mt-4 self-start btn-primary !py-2 !px-4 text-sm"
               >
                 {f.tag === 'luxury' ? L('Browse luxury cars', 'लग्ज़री कारें देखें') : `${L('Book', 'बुक करें:')} ${B(f.short)}`} →
               </button>

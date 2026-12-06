@@ -25,8 +25,8 @@ export default function Navbar() {
           <NavLink to="/services" className={linkCls}>{t('services')}</NavLink>
           <NavLink to="/routes" className={linkCls}>{t('routes')}</NavLink>
           <NavLink to="/vehicles" className={linkCls}>{t('vehicles')}</NavLink>
-          <NavLink to="/destinations" className={`${linkCls} hidden lg:inline-block`}>{t('explore')}</NavLink>
-          <NavLink to="/blog" className={`${linkCls} hidden lg:inline-block`}>{t('blog')}</NavLink>
+          <NavLink to="/destinations" className={(st) => `${linkCls(st)} hidden lg:inline-block`}>{t('explore')}</NavLink>
+          <NavLink to="/blog" className={(st) => `${linkCls(st)} hidden lg:inline-block`}>{t('blog')}</NavLink>
           {(!user || user.role === 'driver') && (
             <NavLink to={user ? '/driver' : '/drive'} className={linkCls}>
               {user ? 'Dashboard' : (lang === 'hi' ? 'ड्राइव करें' : 'Drive with us')}

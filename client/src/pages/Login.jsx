@@ -40,7 +40,7 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout title={t('welcomeBack')} subtitle={`${t('login')}.`}>
+    <AuthLayout title={t('welcomeBack')} subtitle={t('loginSub') !== 'loginSub' ? t('loginSub') : undefined}>
 
       <form onSubmit={submit} className="space-y-4">
         <div>

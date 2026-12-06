@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
 import SEO from '../components/SEO';
 import FareQuote from '../components/FareQuote';
+import PageHero from '../ui/PageHero';
 
 // Indicative one-way sedan fare (base ₹50 + ₹11/km, matching the /fares page),
 // rounded — a realistic "from" price.
@@ -51,14 +52,10 @@ export default function RoutesHub() {
       <SEO path="/routes" />
 
       {/* Header */}
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">{L('Popular routes from Darbhanga', 'दरभंगा से लोकप्रिय रूट')}</h1>
-          <p className="text-brand-50 max-w-2xl mx-auto">
-            {L('Fixed local drivers, transparent fares and live tracking — one-way or round-trip, to towns across Bihar, Jharkhand and Nepal.', 'भरोसेमंद स्थानीय ड्राइवर, पारदर्शी किराया और लाइव ट्रैकिंग — वन-वे या राउंड-ट्रिप, बिहार, झारखंड व नेपाल के शहरों तक।')}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={<>{L('Popular routes from Darbhanga', 'दरभंगा से लोकप्रिय रूट')}</>}
+        sub={<>{L('Fixed local drivers, transparent fares and live tracking — one-way or round-trip, to towns across Bihar, Jharkhand and Nepal.', 'भरोसेमंद स्थानीय ड्राइवर, पारदर्शी किराया और लाइव ट्रैकिंग — वन-वे या राउंड-ट्रिप, बिहार, झारखंड व नेपाल के शहरों तक।')}</>}
+      />
 
       <div className="max-w-6xl mx-auto px-4 py-10 space-y-10">
         {/* Instant fare quote */}

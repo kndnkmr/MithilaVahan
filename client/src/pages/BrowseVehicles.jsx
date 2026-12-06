@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
 import { vehicleImage } from '../data/vehicleImages';
 import VerifiedBadge from '../components/VerifiedBadge';
+import PageHero from '../ui/PageHero';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 const VEHICLE_TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
@@ -55,18 +56,12 @@ export default function BrowseVehicles() {
     <div>
       <SEO path="/vehicles" />
       {/* Header */}
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">
-            {luxuryOnly ? 'Premium & luxury vehicles' : 'Browse vehicles'}
-          </h1>
-          <p className="text-brand-50">
-            {luxuryOnly
+      <PageHero
+        title={<>{luxuryOnly ? 'Premium & luxury vehicles' : 'Browse vehicles'}</>}
+        sub={<>{luxuryOnly
               ? 'Travel in comfort — premium cars and SUVs with a driver'
-              : 'See what’s available near you and book the one you like'}
-          </p>
-        </div>
-      </section>
+              : 'See what’s available near you and book the one you like'}</>}
+      />
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Filters */}

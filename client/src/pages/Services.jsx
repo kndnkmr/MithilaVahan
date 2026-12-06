@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useLang } from '../services/i18n';
 import Testimonials from '../components/Testimonials';
+import PageHero from '../ui/PageHero';
 
 // Each string is { en, hi }; pick(str) resolves it for the current language.
 const CTA_BOOK = { en: 'Book now', hi: 'बुक करें' };
@@ -93,18 +94,12 @@ export default function Services() {
       <SEO path="/services" />
 
       {/* Header */}
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">
-            {lang === 'hi' ? 'हमारी सेवाएँ' : 'Our services'}
-          </h1>
-          <p className="text-brand-50 max-w-2xl mx-auto">
-            {lang === 'hi'
+      <PageHero
+        title={<>{lang === 'hi' ? 'हमारी सेवाएँ' : 'Our services'}</>}
+        sub={<>{lang === 'hi'
               ? 'मिथिलांचल में आने-जाने के लिए सब कुछ — भरोसेमंद स्थानीय ड्राइवरों के साथ, उचित व पारदर्शी किराए पर।'
-              : 'Everything you need to get around Mithilanchal — booked with local drivers you can trust, at fair, transparent fares.'}
-          </p>
-        </div>
-      </section>
+              : 'Everything you need to get around Mithilanchal — booked with local drivers you can trust, at fair, transparent fares.'}</>}
+      />
 
       {/* Grid */}
       <section className="max-w-6xl mx-auto px-4 py-10">

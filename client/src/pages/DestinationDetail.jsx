@@ -4,8 +4,9 @@
 
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getDestination, DESTINATIONS, IMAGE_CREDITS } from '../data/destinations';
+import { getDestination, DESTINATIONS } from '../data/destinations';
 import SEO from '../components/SEO';
+import PageHero from '../ui/PageHero';
 
 // Indicative per-km by class — kept in sync with /fares (Fares.jsx RATES).
 const CLASSES = [
@@ -49,33 +50,29 @@ export default function DestinationDetail() {
   return (
     <div>
       <SEO path={`/destinations/${slug}`} />
-      <section
-        className="relative text-white bg-brand-700 bg-cover bg-center"
-        style={dest.img ? { backgroundImage: `url(${dest.img})` } : undefined}
+      <PageHero
+        align="left"
+        eyebrow={dest.category}
+        title={`Darbhanga to ${dest.name} taxi`}
+        sub={`Approx ${dest.km} km · ${dest.time} · with a driver`}
       >
-        {/* Dark overlay for text readability over the photo */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/70 to-black/40" />
-        <div className="relative max-w-4xl mx-auto px-4 py-16">
-          <Link to="/destinations" className="text-white/80 text-sm hover:text-white">← All destinations</Link>
-          <h1 className="text-3xl sm:text-4xl font-bold mt-2">Darbhanga to {dest.name} taxi</h1>
-          <p className="text-white/90 mt-2">Approx {dest.km} km · {dest.time} · with a driver</p>
-          <button onClick={book} className="mt-5 bg-white text-brand-700 font-semibold px-6 py-3 rounded-lg shadow">
-            Book this trip
-          </button>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button onClick={book} className="btn-primary !px-6 !py-3">Book this trip</button>
+          <Link to="/destinations" className="inline-flex items-center rounded-xl border border-white/30 px-5 py-3 font-medium text-white/90 hover:bg-white/10 transition">All destinations</Link>
         </div>
-      </section>
+      </PageHero>
 
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
         <section>
-          <h2 className="text-xl font-bold mb-2">About the trip</h2>
+          <h2 className="font-display text-2xl font-bold mb-2">About the trip</h2>
           <p className="text-gray-600 text-sm leading-relaxed">{dest.long}</p>
         </section>
 
         <section>
-          <h2 className="text-xl font-bold mb-3">Indicative fares (approx)</h2>
+          <h2 className="font-display text-2xl font-bold mb-3">Indicative fares (approx)</h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border rounded-lg overflow-hidden bg-white">
-              <thead className="bg-gray-50 text-gray-600">
+            <table className="w-full text-sm border border-ink-900/10 rounded-xl overflow-hidden bg-white">
+              <thead className="bg-paper-200/70 text-ink-900/70">
                 <tr>
                   <th className="text-left px-4 py-3">Vehicle</th>
                   <th className="text-left px-4 py-3">One-way</th>
@@ -99,7 +96,7 @@ export default function DestinationDetail() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold mb-3">FAQ</h2>
+          <h2 className="font-display text-2xl font-bold mb-3">FAQ</h2>
           <div className="space-y-3">
             {faqs.map(([q, a], i) => (
               <div key={i}>
@@ -111,15 +108,10 @@ export default function DestinationDetail() {
         </section>
 
         <section className="text-center">
-          <button onClick={book} className="bg-brand-500 text-white px-8 py-3 rounded-lg font-semibold">
+          <button onClick={book} className="btn-primary !px-8 !py-3">
             Book Darbhanga → {dest.name}
           </button>
         </section>
-
-        {/* Image attribution (for CC BY-SA photos) */}
-        {IMAGE_CREDITS[dest.slug] && (
-          <p className="text-[11px] text-gray-400">{IMAGE_CREDITS[dest.slug]}</p>
-        )}
 
         {/* Internal links to other destinations (SEO + discovery) */}
         <section>

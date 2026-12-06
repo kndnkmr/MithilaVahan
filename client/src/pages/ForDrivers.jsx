@@ -2,17 +2,19 @@
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { useLang } from '../services/i18n';
+import PageHero from '../ui/PageHero';
+import Icon from '../ui/Icon';
 
 export default function ForDrivers() {
   const lang = useLang();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   const benefits = [
-    ['💸', L('Keep 100% of your fare', 'पूरा किराया आपका'), L('We take no commission. The rider pays you directly by cash or UPI.', 'हम कोई कमीशन नहीं लेते। यात्री सीधे आपको नकद या UPI से भुगतान करता है।')],
-    ['🚗', L('List any vehicle', 'कोई भी गाड़ी जोड़ें'), L('Cars, SUVs, autos, tempos, buses and trucks are all welcome.', 'कार, SUV, ऑटो, टेंपो, बस और ट्रक सभी चलेंगे।')],
-    ['📲', L('Trips come to you', 'ट्रिप आपके पास आती है'), L('Get ride requests on your phone and accept the ones that suit you.', 'फ़ोन पर राइड रिक्वेस्ट पाएँ और अपनी पसंद की स्वीकार करें।')],
-    ['🕐', L('Work when you want', 'जब चाहें तब काम'), L('Go online or offline any time. No fixed shifts.', 'जब चाहें ऑनलाइन या ऑफ़लाइन हों। कोई तय शिफ़्ट नहीं।')],
-    ['✅', L('A verified profile', 'सत्यापित प्रोफ़ाइल'), L('Approved drivers get a public profile that riders can trust.', 'अप्रूव हुए ड्राइवर की पब्लिक प्रोफ़ाइल बनती है जिस पर यात्री भरोसा कर सकते हैं।')],
-    ['🆓', L('Free to join', 'जुड़ना मुफ़्त'), L('MithilaVahan is currently free for drivers.', 'अभी ड्राइवरों के लिए MithilaVahan मुफ़्त है।')],
+    ['rupee', L('Keep 100% of your fare', 'पूरा किराया आपका'), L('We take no commission. The rider pays you directly by cash or UPI.', 'हम कोई कमीशन नहीं लेते। यात्री सीधे आपको नकद या UPI से भुगतान करता है।')],
+    ['route', L('List any vehicle', 'कोई भी गाड़ी जोड़ें'), L('Cars, SUVs, autos, tempos, buses and trucks are all welcome.', 'कार, SUV, ऑटो, टेंपो, बस और ट्रक सभी चलेंगे।')],
+    ['phoneApp', L('Trips come to you', 'ट्रिप आपके पास आती है'), L('Get ride requests on your phone and accept the ones that suit you.', 'फ़ोन पर राइड रिक्वेस्ट पाएँ और अपनी पसंद की स्वीकार करें।')],
+    ['clock', L('Work when you want', 'जब चाहें तब काम'), L('Go online or offline any time. No fixed shifts.', 'जब चाहें ऑनलाइन या ऑफ़लाइन हों। कोई तय शिफ़्ट नहीं।')],
+    ['shield', L('A verified profile', 'सत्यापित प्रोफ़ाइल'), L('Approved drivers get a public profile that riders can trust.', 'अप्रूव हुए ड्राइवर की पब्लिक प्रोफ़ाइल बनती है जिस पर यात्री भरोसा कर सकते हैं।')],
+    ['gift', L('Free to join', 'जुड़ना मुफ़्त'), L('MithilaVahan is currently free for drivers.', 'अभी ड्राइवरों के लिए MithilaVahan मुफ़्त है।')],
   ];
   const steps = [
     [L('Create your account', 'अकाउंट बनाएँ'), L('Sign up as a driver / vehicle owner with your mobile number.', 'मोबाइल नंबर से ड्राइवर / वाहन मालिक के रूप में साइन अप करें।')],
@@ -23,40 +25,37 @@ export default function ForDrivers() {
   return (
     <div>
       <SEO path="/drive" />
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-4xl mx-auto px-4 py-14 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold">{L('Earn with your vehicle', 'अपनी गाड़ी से कमाएँ')}</h1>
-          <p className="mt-3 text-brand-100 max-w-xl mx-auto">
-            {L('Join MithilaVahan, accept rides in Darbhanga, Muzaffarpur and beyond, and keep every rupee of the fare.',
-               'MithilaVahan से जुड़ें, दरभंगा, मुज़फ़्फ़रपुर और आगे की राइड लें, और किराए का पूरा पैसा अपने पास रखें।')}
-          </p>
-          <Link to="/register?role=driver" className="inline-block mt-6 bg-white text-brand-700 font-semibold px-6 py-3 rounded-xl hover:bg-brand-50">
+      <PageHero
+        title={<>{L('Earn with your vehicle', 'अपनी गाड़ी से कमाएँ')}</>}
+        sub={<>{L('Join MithilaVahan, accept rides in Darbhanga, Muzaffarpur and beyond, and keep every rupee of the fare.',
+               'MithilaVahan से जुड़ें, दरभंगा, मुज़फ़्फ़रपुर और आगे की राइड लें, और किराए का पूरा पैसा अपने पास रखें।')}</>}
+      >
+        <Link to="/register?role=driver" className="btn-light mt-6 !px-6 !py-3">
             {L('Register as a driver', 'ड्राइवर के रूप में रजिस्टर करें')}
           </Link>
-        </div>
-      </section>
+      </PageHero>
       <section className="max-w-4xl mx-auto px-4 py-12">
-        <h2 className="text-xl font-bold mb-6 text-center">{L('Why drivers join', 'ड्राइवर क्यों जुड़ते हैं')}</h2>
+        <h2 className="font-display text-3xl font-extrabold mb-8 text-center">{L('Why drivers join', 'ड्राइवर क्यों जुड़ते हैं')}</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {benefits.map(([icon, t, d]) => (
             <div key={t} className="card p-5">
-              <div className="text-2xl">{icon}</div>
-              <div className="font-semibold mt-2">{t}</div>
-              <p className="text-sm text-gray-500 mt-1">{d}</p>
+              <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 grid place-items-center"><Icon name={icon} className="w-6 h-6" /></span>
+              <div className="font-display text-lg font-bold mt-3">{t}</div>
+              <p className="text-sm text-ink-900/60 mt-1">{d}</p>
             </div>
           ))}
         </div>
       </section>
-      <section className="bg-gray-50">
+      <section className="bg-white">
         <div className="max-w-3xl mx-auto px-4 py-12">
-          <h2 className="text-xl font-bold mb-6 text-center">{L('How to get started', 'शुरुआत कैसे करें')}</h2>
+          <h2 className="font-display text-3xl font-extrabold mb-8 text-center">{L('How to get started', 'शुरुआत कैसे करें')}</h2>
           <ol className="space-y-4">
             {steps.map(([t, d], i) => (
               <li key={t} className="flex gap-4 items-start">
-                <span className="w-8 h-8 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+                <span className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-soft">{i + 1}</span>
                 <div>
                   <div className="font-semibold">{t}</div>
-                  <p className="text-sm text-gray-500">{d}</p>
+                  <p className="text-sm text-ink-900/60">{d}</p>
                 </div>
               </li>
             ))}
