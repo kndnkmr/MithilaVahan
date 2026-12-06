@@ -3,8 +3,8 @@
 // Content is written original (never copied). `image` reuses verified free
 // Unsplash photos. `cta` links to a relevant booking/destination.
 //
-// To add an article: add an entry here AND add its /blog/<slug> to
-// client/public/sitemap.xml.
+// To add an article: add an entry here. Its page tags, structured data and
+// sitemap entry are generated from this list at build time (src/seo/pages.js).
 
 const IMG = (id) => `https://images.unsplash.com/photo-${id}?w=1000&q=70&auto=format&fit=crop`;
 

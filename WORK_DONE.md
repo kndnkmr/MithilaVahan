@@ -59,6 +59,14 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `server/utils/signupAlerts.js`: email on every new driver sign-up; one list of new riders per day after 7 PM IST (with who has not booked). Accounts are marked only after the email is accepted.
 - Add a reminder by adding one object to `REMINDERS`. Tests: `server/tests/reminders.test.js`.
 
+### Batch 6 — SEO prerender (one registry)
+- `client/src/seo/pages.js` is the single source for page titles, descriptions, sitemap priorities and JSON-LD. `components/SEO.jsx` reads it (`<SEO path="/fares" />`), and `scripts/prerender.mjs` (runs after `vite build`) writes a static `dist/<path>/index.html` per public page with the right title, description, canonical, Open Graph / Twitter tags and structured data. WhatsApp and Facebook do not run JavaScript, so shared links now show the correct preview.
+- `dist/sitemap.xml` is generated from the same registry (50 URLs). `public/sitemap.xml` was removed. New blog articles (`data/blogData.js`) and destinations (`data/destinations.js`) are picked up automatically.
+- Structured data: Organization + WebSite on every page, Article + BreadcrumbList on blog posts, BreadcrumbList on destinations, FAQPage on Home (from `data/faqs.js`, shared with the visible FAQ).
+- To add a static page: add one entry to `STATIC_PAGES`. If it should be prerendered, also add its first path segment to the exclusion list in `client/vercel.json` (a test fails if you forget). Pages with dynamic children in the app (e.g. `/vehicles/:id`) must stay `prerender: false`.
+- `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
+- Open question: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, but canonicals, Open Graph URLs and the sitemap say `https://mithilavahan.in`. The one constant to change is `SITE` in `src/seo/pages.js` (also `index.html` and `public/robots.txt`). Decide after checking the Search Console property name.
+
 ### Batch 3 — ops tooling and shared UI (built to be extended, not rebuilt)
 - **Admin "Needs help" tab**: rules live in one list, `server/utils/needsHelp.js` (`RULES` + `THRESHOLDS`). Current rules: SOS, no driver accepted, accepted but not started, trip running 12h+, payment claimed but unconfirmed. Add a rule by adding one object; the API (`GET /api/admin/needs-help`), tab and red count badge pick it up. "Handled" is stored per trip and rule (`Trip.helpAck`, `PUT /api/admin/trips/:id/help-ack`). Unit tests: `server/tests/needsHelp.test.js` (`npm test`).
 - **Announcement banner**: `Announcement` model (EN/HI message, optional link, info/success/warning, audience all/guest/rider/driver, optional start/end, active). Public `GET /api/announcements`; admin CRUD under `/api/admin/announcements`; admin "Announcements" tab. Visitors can dismiss each one. Links accept only `/path` or `https://`.

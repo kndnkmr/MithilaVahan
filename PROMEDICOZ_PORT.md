@@ -18,16 +18,16 @@ Same architecture in both: Vercel (React + Vite + Tailwind) > Render (Express) >
 | Token invalid after password change | `passwordChangedAt` | Batch 4 |
 | healthWatch + uptime workflow | `utils/healthWatch.js`, `uptime.yml` | Batch 4 |
 | Nightly encrypted backup + admin card + restore tool | `utils/backup.js` | Batch 4 (needs `BACKUP_KEY` on Render) |
+| Prerendered per-page head, JSON-LD, generated sitemap | `scripts/prerender.mjs` | Batch 6 (registry-based, smaller) |
 | Reminders, payment/review nudges | `journeyReminders`, `paymentFollowUp`, `reviewRequest` | Batch 5 |
 | Admin sign-up emails, stuck-trip emails | `signupAlerts.js` | Batch 5 |
 
 ## Not ported yet (most valuable first)
-1. **SEO prerender** (`client/scripts/prerender.mjs`, `seoText`, `StructuredData`): static HTML per page so Google sees blog and route pages without running JavaScript. MithilaVahan is a client-rendered SPA today.
-2. **Client tests** and a build gate (`npm test` before build). MithilaVahan has server tests only.
-3. **Account deletion with 90-day retention** (`accountCleanup.js`), a privacy promise.
-4. **Admin tools**: Help-patient equivalent (book on behalf of a rider), user search/drill-down, Investigate, Tidy old.
-5. **Email verification**, `HeaderLangSwitch`.
-6. Not applicable: video calls, prescriptions, medical tools, family members.
+1. **More client tests** (a build gate exists now, with SEO tests only).
+2. **Account deletion with 90-day retention** (`accountCleanup.js`), a privacy promise.
+3. **Admin tools**: Help-patient equivalent (book on behalf of a rider), user search/drill-down, Investigate, Tidy old.
+4. **Email verification**, `HeaderLangSwitch`.
+5. Not applicable: video calls, prescriptions, medical tools, family members.
 
 ## Lessons from Promedicoz to apply to new features
 - Every state needs a next step, a way back, and someone nudged automatically if it stalls.
