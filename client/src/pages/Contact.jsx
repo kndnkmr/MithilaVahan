@@ -11,11 +11,7 @@ export default function Contact() {
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   return (
     <div>
-      <SEO
-        path="/contact"
-        title="Contact MithilaVahan — Support for Rides & Bookings"
-        description="Reach MithilaVahan for bookings, support and enquiries across Darbhanga, Muzaffarpur and Mithilanchal. Email, WhatsApp, and in-app support."
-      />
+      <SEO path="/contact" />
 
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
         <div className="max-w-4xl mx-auto px-4 py-12 text-center">

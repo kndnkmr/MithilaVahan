@@ -45,7 +45,7 @@ const T = {
 export default function Fares() {
   const B = useBi();
   return (
-    <LegalLayout title={B(T.title)} subtitle={B(T.subtitle)}>
+    <LegalLayout path="/fares" title={B(T.title)} subtitle={B(T.subtitle)}>
       <P>{B(T.intro)}</P>
       <H2>{B(T.how)}</H2>
       <UL items={T.howItems.map(B)} />

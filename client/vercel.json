@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!(?:blog|destinations|routes|services|drive|how-it-works|fleet|fares|contact|about|install|terms|privacy|cancellation-refund)(?:/|$)).*)", "destination": "/index.html" }
   ]
 }

@@ -37,8 +37,7 @@ export default function HowItWorks() {
   );
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
-      <SEO path="/how-it-works" title="How MithilaVahan works"
-        description="Book a ride in four steps, or list your vehicle and start earning. How MithilaVahan works for riders and drivers." />
+      <SEO path="/how-it-works" />
       <h1 className="text-2xl sm:text-3xl font-bold text-center">{L('How MithilaVahan works', 'MithilaVahan कैसे काम करता है')}</h1>
       <p className="text-gray-500 text-center mt-2 mb-8">{L('Simple for riders, fair for drivers.', 'यात्रियों के लिए आसान, ड्राइवरों के लिए न्यायसंगत।')}</p>
       <div className="grid md:grid-cols-2 gap-6">

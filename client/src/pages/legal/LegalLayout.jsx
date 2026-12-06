@@ -1,11 +1,11 @@
 // Shared layout for legal/info pages — consistent header + readable prose.
 
-import { useSeo } from '../../services/seo';
+import SEO from '../../components/SEO';
 
-export default function LegalLayout({ title, subtitle, updated, children }) {
-  useSeo(`${title} | MithilaVahan`, subtitle);
+export default function LegalLayout({ title, subtitle, updated, path, children }) {
   return (
     <div>
+      {path && <SEO path={path} />}
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
         <div className="max-w-3xl mx-auto px-4 py-12">
           <h1 className="text-3xl font-bold">{title}</h1>

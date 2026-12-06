@@ -53,11 +53,7 @@ export default function BrowseVehicles() {
 
   return (
     <div>
-      <SEO
-        path="/vehicles"
-        title="Browse Vehicles for Rent in Darbhanga & Muzaffarpur"
-        description="See cars, autos, tempos, buses and trucks available with a driver in Mithilanchal — photos, capacity and rates. Book the one you want."
-      />
+      <SEO path="/vehicles" />
       {/* Header */}
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">

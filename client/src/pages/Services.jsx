@@ -90,11 +90,7 @@ export default function Services() {
 
   return (
     <div>
-      <SEO
-        path="/services"
-        title="Our Services — Rides, Rentals, Airport, Weddings & Tours"
-        description="Local rides, outstation trips, airport transfers, full-day hire, tempo traveller, luxury cars, wedding & corporate bookings, and tour packages across Mithilanchal."
-      />
+      <SEO path="/services" />
 
       {/* Header */}
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">

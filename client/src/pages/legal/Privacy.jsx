@@ -3,6 +3,7 @@ import LegalLayout, { H2, P, UL } from './LegalLayout';
 export default function Privacy() {
   return (
     <LegalLayout
+      path="/privacy"
       title="Privacy Policy"
       subtitle="How MithilaVahan handles your information."
       updated="August 2026"

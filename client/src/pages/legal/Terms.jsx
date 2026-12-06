@@ -3,6 +3,7 @@ import LegalLayout, { H2, P, UL } from './LegalLayout';
 export default function Terms() {
   return (
     <LegalLayout
+      path="/terms"
       title="Terms & Conditions"
       subtitle="The rules for using MithilaVahan."
       updated="August 2026"

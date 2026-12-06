@@ -31,11 +31,7 @@ export default function Fleet() {
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   return (
     <div>
-      <SEO
-        path="/fleet"
-        title="Our Fleet — Cars, SUVs, Tempo Traveller, Bus & Trucks"
-        description="Choose the right vehicle for your trip in Darbhanga & Muzaffarpur — cars, SUVs, autos, tempo travellers, buses and goods trucks, each with seats, luggage and best-for guidance."
-      />
+      <SEO path="/fleet" />
 
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">

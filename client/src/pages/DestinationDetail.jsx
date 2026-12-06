@@ -48,12 +48,7 @@ export default function DestinationDetail() {
 
   return (
     <div>
-      <SEO
-        path={`/destinations/${slug}`}
-        title={`Darbhanga to ${dest.name} Taxi & Cab`}
-        description={`Book a Darbhanga to ${dest.name} taxi with a driver — approx ${dest.km} km, ${dest.time}. One-way or round-trip. Live tracking, no commission.`}
-        image={dest.img}
-      />
+      <SEO path={`/destinations/${slug}`} />
       <section
         className="relative text-white bg-brand-700 bg-cover bg-center"
         style={dest.img ? { backgroundImage: `url(${dest.img})` } : undefined}

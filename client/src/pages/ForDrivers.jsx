@@ -22,8 +22,7 @@ export default function ForDrivers() {
   ];
   return (
     <div>
-      <SEO path="/drive" title="Drive with MithilaVahan"
-        description="Own a vehicle in Darbhanga or Muzaffarpur? List it on MithilaVahan, accept local, airport and outstation trips and keep 100% of your fare." />
+      <SEO path="/drive" />
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
         <div className="max-w-4xl mx-auto px-4 py-14 text-center">
           <h1 className="text-3xl sm:text-4xl font-bold">{L('Earn with your vehicle', 'अपनी गाड़ी से कमाएँ')}</h1>

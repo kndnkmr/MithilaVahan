@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import SEO from '../components/SEO';
 
 function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -73,6 +74,7 @@ export default function InstallApp() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-10">
+      <SEO path="/install" />
       <h1 className="text-2xl font-bold mb-2">Get the MithilaVahan app</h1>
       <p className="text-gray-600 mb-6">
         Install it on your phone for one-tap booking, live tracking and trip alerts.

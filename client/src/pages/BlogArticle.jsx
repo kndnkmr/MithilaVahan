@@ -20,13 +20,7 @@ export default function BlogArticle() {
 
   return (
     <article className="max-w-3xl mx-auto px-4 py-10">
-      <SEO
-        path={`/blog/${slug}`}
-        title={article.title}
-        description={article.description}
-        type="article"
-        image={article.image}
-      />
+      <SEO path={`/blog/${slug}`} />
       <Link to="/blog" className="text-brand-600 text-sm">← Back to blog</Link>
       <h1 className="text-3xl font-bold mt-3 leading-tight">{article.title}</h1>
       <div className="text-sm text-gray-400 mt-2">

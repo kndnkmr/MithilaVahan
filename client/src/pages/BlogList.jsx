@@ -10,11 +10,7 @@ export default function BlogList() {
 
   return (
     <div>
-      <SEO
-        path="/blog"
-        title="Travel Guide & Blog"
-        description="Travel guides and tips for Darbhanga, Muzaffarpur and Mithilanchal — outstation routes, places to visit, and booking advice."
-      />
+      <SEO path="/blog" />
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
         <div className="max-w-5xl mx-auto px-4 py-12 text-center">
           <h1 className="text-3xl sm:text-4xl font-bold">Travel Guide & Blog</h1>

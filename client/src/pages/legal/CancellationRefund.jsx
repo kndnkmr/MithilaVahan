@@ -3,6 +3,7 @@ import LegalLayout, { H2, P, UL } from './LegalLayout';
 export default function CancellationRefund() {
   return (
     <LegalLayout
+      path="/cancellation-refund"
       title="Cancellation & Refund Policy"
       subtitle="How cancellations and refunds work on MithilaVahan."
       updated="August 2026"

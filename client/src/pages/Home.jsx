@@ -9,6 +9,7 @@ import SEO from '../components/SEO';
 import Testimonials from '../components/Testimonials';
 import FareQuote from '../components/FareQuote';
 import HeroBookingWidget from '../components/HeroBookingWidget';
+import { HOME_FAQS } from '../data/faqs';
 
 const VEHICLE_TYPES = [
   { key: 'car', label: 'Car', hi: 'कार', emoji: '🚗' },
@@ -40,21 +41,6 @@ const POPULAR_ROUTES = [
   ['Muzaffarpur', '65 km', '~1.5 hrs'],
   ['Sitamarhi', '90 km', '~2.5 hrs'],
   ['Samastipur', '55 km', '~1.5 hrs'],
-];
-
-const FAQS = [
-  ['How do I book a ride?', 'Pick your city, vehicle type, and pickup/drop (or a destination for outstation). You’ll see an instant fare estimate, then tap Request. A nearby driver accepts and heads to you.'],
-  ['How do I pay?', 'You pay the driver directly by cash or UPI after the trip — MithilaVahan takes no commission and never holds your money. For UPI, the driver’s UPI ID or QR is shown on the trip.'],
-  ['Can I track my ride?', 'Yes. Once a driver accepts, you see them live on a map. You can also share a live trip link with your family, and raise an SOS if you feel unsafe.'],
-  ['Do you do outstation and long trips?', 'Yes — one-way or round-trip to Patna, Bodh Gaya, Kathmandu, Janakpur and more, with a driver. See the Explore page for popular destinations.'],
-  ['Can I hire a vehicle for a full day?', 'Yes. Choose “Hire” to book a car, tempo, bus or truck with a driver by the day — great for events, goods transport, or sightseeing.'],
-  ['Can I schedule a ride for later?', 'Yes. On the booking form, choose “Schedule” and pick a date and time — useful for early-morning trains, flights, or planned trips.'],
-  ['Which vehicles can I book?', 'Cars, autos, tempos, buses, trucks and bikes — whatever local owners have listed in your city.'],
-  ['Are drivers verified?', 'Every driver and vehicle is reviewed and approved by our team before they can accept trips. You can also see a driver’s rating and reviews when matched.'],
-  ['What if I need to cancel?', 'You can cancel a trip that’s still requested or accepted from My Trips. Since you pay the driver directly, there’s nothing for us to refund.'],
-  ['Which cities do you serve?', 'We’re live in Darbhanga and Muzaffarpur, and expanding across Mithilanchal. Outstation trips can go well beyond these cities.'],
-  ['Is it free to use?', 'Yes — MithilaVahan is currently free. We take no commission; you simply pay the driver for the trip.'],
-  ['I own a vehicle — can I earn?', 'Absolutely. Register as a driver, list your vehicle, and earn from local rides, day hires and outstation trips — keeping 100% of your fare.'],
 ];
 
 export default function Home() {
@@ -94,11 +80,7 @@ export default function Home() {
 
   return (
     <div>
-      <SEO
-        path="/"
-        title="Car, Auto & Truck Rental with Driver in Darbhanga"
-        description="Book cars, autos, tempos, buses and trucks with a driver across Darbhanga & Muzaffarpur. Local owners rent out, locals ride — transparent fares, no commission."
-      />
+      <SEO path="/" />
       {/* Hero — kept focused: headline + the booking widget. Solid brand
           gradient (no photo) so text and buttons are always crisp. */}
       <section className="relative text-white bg-gradient-to-br from-brand-600 to-brand-800">
@@ -307,7 +289,7 @@ export default function Home() {
           <h2 className="text-2xl font-bold mb-2 text-center">{t('faq')}</h2>
           <p className="text-gray-500 text-center mb-8">Everything you need to know before booking</p>
           <div className="space-y-3">
-            {FAQS.map(([q, a], i) => {
+            {HOME_FAQS.map(([q, a], i) => {
               const open = openFaq === i;
               return (
                 <div key={i} className={`card overflow-hidden transition ${open ? 'ring-1 ring-brand-200' : ''}`}>

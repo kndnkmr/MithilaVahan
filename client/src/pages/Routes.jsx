@@ -48,11 +48,7 @@ export default function RoutesHub() {
 
   return (
     <div>
-      <SEO
-        path="/routes"
-        title="Popular Taxi Routes & Airport Transfers from Darbhanga"
-        description="One-way and round-trip taxi fares from Darbhanga to Patna, Bodh Gaya, Kathmandu, Janakpur and more, plus Darbhanga Airport (DBR) transfers to/from Muzaffarpur, Madhubani, Sitamarhi and nearby towns."
-      />
+      <SEO path="/routes" />
 
       {/* Header */}
       <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">

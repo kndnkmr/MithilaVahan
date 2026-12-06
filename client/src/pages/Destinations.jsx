@@ -18,11 +18,7 @@ export default function Destinations() {
 
   return (
     <div>
-      <SEO
-        path="/destinations"
-        title="Places to Explore from Darbhanga & Muzaffarpur"
-        description="Book outstation taxis from Darbhanga & Muzaffarpur to Patna, Bodh Gaya, Kathmandu, Janakpur and more — with a driver, one-way or round-trip."
-      />
+      <SEO path="/destinations" />
       {/* Header */}
       <section
         className="relative text-white bg-brand-700 bg-cover bg-center"
