@@ -67,6 +67,11 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Driver recruitment kit
+- `marketing/DRIVER_RECRUITMENT.md`: WhatsApp messages (Hindi and English), answers to common driver questions, where to post and print, a weekly rhythm, and tracked links per channel (`utm_source` and `utm_medium` on `/drive`, so Google Analytics shows which channel brings drivers).
+- `marketing/poster/`: a bilingual poster as a share image (1080x1350 PNG) and a print PDF (A4), plus the HTML source. The QR code decodes to `https://www.mithilavahan.in/drive?utm_source=poster&utm_medium=print&utm_campaign=drivers` (checked). The poster prints the site's WhatsApp number (+91 97423 06716); edit it in the HTML if needed.
+- Claims on the poster are limited to what the site already says: no commission, riders pay the driver directly, free to join for now, go online or offline as you like, documents needed are licence, RC and insurance.
+
 ### Admin delete tools
 - **Trips tab**: a checkbox on every trip that is not in progress, "Select all shown", "Delete N selected", and a Delete button on each row (confirm first). Trips with a driver on the road (accepted or started) cannot be deleted: cancel first. A deleted trip is unlinked from any complaint about it. `POST /api/admin/trips/delete`.
 - **Enquiries and Complaints**: a Delete button per row (`DELETE /api/admin/enquiries/:id`, `/complaints/:id`).
