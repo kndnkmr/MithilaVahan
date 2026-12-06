@@ -6,6 +6,9 @@ import ImageViewer from '../components/ImageViewer';
 import { PromptModal, ConfirmModal } from '../components/Modal';
 import NeedsHelpTab from '../components/admin/NeedsHelpTab';
 import BackupsCard from '../components/admin/BackupsCard';
+import TidyTab from '../components/admin/TidyTab';
+import BookForCallerTab from '../components/admin/BookForCallerTab';
+import AddVehicleModal from '../components/admin/AddVehicleModal';
 import TripsTab from '../components/admin/TripsTab';
 import DeletedAccountsTab from '../components/admin/DeletedAccountsTab';
 import AnnouncementsTab from '../components/admin/AnnouncementsTab';
@@ -28,6 +31,7 @@ export default function AdminDashboard() {
   const [viewer, setViewer] = useState(null); // { url, title } for the in-app image viewer
   const [respondTo, setRespondTo] = useState(null); // complaint being responded to
   const [suspendTarget, setSuspendTarget] = useState(null); // driver being (de)activated
+  const [vehTarget, setVehTarget] = useState(null); // driver the admin is adding a vehicle for
   const [pwTarget, setPwTarget] = useState(null); // user whose password the admin is resetting
   const [pwResult, setPwResult] = useState(null); // { name, phone, password } shown once after reset
 
@@ -239,7 +243,7 @@ export default function AdminDashboard() {
       {/* Tabs — scrollable on small screens */}
       <BackupsCard />
       <div className="flex gap-2 mb-4 text-sm overflow-x-auto pb-1">
-        {[['help', 'Needs help'], ['trips', 'Trips'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['deleted', 'Deleted'], ['settings', 'Settings']].map(([key, label]) => (
+        {[['help', 'Needs help'], ['trips', 'Trips'], ['book', 'Book for caller'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['tidy', 'Tidy'], ['deleted', 'Deleted'], ['settings', 'Settings']].map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
             className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 font-semibold transition ${
               tab === key ? 'bg-ink-900 text-white shadow-soft' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400 hover:text-brand-700'
@@ -255,6 +259,8 @@ export default function AdminDashboard() {
 
       {tab === 'help' && <NeedsHelpTab onCount={setHelpCount} />}
       {tab === 'trips' && <TripsTab />}
+      {tab === 'book' && <BookForCallerTab onChanged={() => { loadStats(); loadRiders(); }} />}
+      {tab === 'tidy' && <TidyTab onChanged={() => { loadStats(); loadDrivers(); loadRiders(); loadVehicles(); loadEnquiries(); loadComplaints(); }} />}
       {tab === 'announcements' && <AnnouncementsTab />}
       {tab === 'deleted' && <DeletedAccountsTab />}
       {tab === 'drivers' && (
@@ -397,6 +403,12 @@ export default function AdminDashboard() {
                       <button onClick={() => setDriverStatus(d._id, 'rejected')}
                         className="border border-red-200 text-red-600 text-xs px-3 py-1.5 rounded-lg">Reject</button>
                     )}
+                    <button
+                      onClick={() => setVehTarget(d)}
+                      className="border border-gray-300 text-gray-700 text-xs px-3 py-1.5 rounded-lg hover:bg-gray-50"
+                    >
+                      + Add vehicle
+                    </button>
                     <button
                       onClick={() => setPwTarget(d)}
                       className="border border-gray-300 text-gray-700 text-xs px-3 py-1.5 rounded-lg hover:bg-gray-50"
@@ -715,6 +727,7 @@ export default function AdminDashboard() {
         onCancel={() => setSuspendTarget(null)}
         onConfirm={doSuspension}
       />
+      <AddVehicleModal driver={vehTarget} onClose={() => setVehTarget(null)} onDone={() => { setVehTarget(null); loadVehicles(); loadStats(); }} />
     </div>
   );
 }

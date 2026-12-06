@@ -2,7 +2,7 @@ const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
 const {
   stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
-  searchTrips, listDeletedUsers, restoreUser, needsHelp, ackNeedsHelp, getBackups, runBackupNow, backupDownload, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
+  tidyPreview, tidyApply, testDataList, testDataClean, bookForCaller, addVehicleForDriver, searchTrips, listDeletedUsers, restoreUser, needsHelp, ackNeedsHelp, getBackups, runBackupNow, backupDownload, addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -18,6 +18,12 @@ router.put('/drivers/:id/status', setDriverStatus);
 router.get('/riders', listRiders);
 router.get('/needs-help', needsHelp);
 router.get('/trips', searchTrips);
+router.get('/tidy', tidyPreview);
+router.post('/tidy', tidyApply);
+router.get('/test-data', testDataList);
+router.post('/test-data/clean', testDataClean);
+router.post('/bookings', bookForCaller);
+router.post('/drivers/:id/vehicles', addVehicleForDriver);
 router.get('/trips/:id/candidates', require('../controllers/tripController').adminCandidates);
 router.put('/trips/:id/assign', require('../controllers/tripController').adminAssign);
 router.get('/deleted-users', listDeletedUsers);

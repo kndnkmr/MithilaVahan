@@ -25,7 +25,7 @@ Same architecture in both: Vercel (React + Vite + Tailwind) > Render (Express) >
 
 ## Not ported yet (most valuable first)
 1. **More client tests** (a build gate exists now, with SEO tests only).
-2. **Admin tools still missing**: book on behalf of a rider, user search/drill-down, tidy old trips. (Trip search, assign and cancel are done, Batch 9.)
+2. **Admin tools still missing**: user search and a per-user drill-down, an Investigate view for one trip, edit a driver's profile on their behalf. (Trip search, assign, cancel, tidy, test-data cleanup, book for caller and add vehicle are done, Batches 9 and 10.)
 3. **Email verification**, `HeaderLangSwitch`.
 4. Not applicable: video calls, prescriptions, medical tools, family members.
 

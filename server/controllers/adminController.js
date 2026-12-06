@@ -304,7 +304,94 @@ async function searchTrips(req, res) {
   res.json({ trips });
 }
 
+// ---- Cleanup and "add" tools ----
+// GET /api/admin/tidy — what the tidy-up WOULD change (nothing is modified).
+async function tidyPreview(req, res) {
+  res.json({ groups: await require('../utils/tidyOld').preview() });
+}
+// POST /api/admin/tidy { keys: [...] } — apply the chosen categories.
+async function tidyApply(req, res) {
+  const tidy = require('../utils/tidyOld');
+  const keys = (Array.isArray(req.body.keys) ? req.body.keys : []).filter((k) => tidy.LABELS[k]);
+  if (!keys.length) return res.status(400).json({ message: 'Choose at least one item to tidy' });
+  const done = await tidy.apply(keys);
+  const total = Object.values(done).reduce((a, b) => a + b, 0);
+  res.json({ message: total ? `Tidied ${total} item${total === 1 ? '' : 's'}` : 'Nothing needed tidying', done });
+}
+// GET /api/admin/test-data — accounts and enquiries that look like test data.
+async function testDataList(req, res) {
+  res.json(await require('../utils/testData').findTestData());
+}
+// POST /api/admin/test-data/clean { userIds, includeEnquiries } — remove the chosen test data.
+async function testDataClean(req, res) {
+  const ids = Array.isArray(req.body.userIds) ? req.body.userIds.filter((x) => /^[0-9a-f]{24}$/i.test(String(x))) : [];
+  const out = await require('../utils/testData').cleanTestData({ userIds: ids, includeEnquiries: req.body.includeEnquiries !== false });
+  res.json({ message: `Removed ${out.users} account(s), ${out.trips} trip(s), ${out.vehicles} vehicle(s), ${out.enquiries} enquiry(ies)`, ...out });
+}
+
+// POST /api/admin/bookings — book a ride for someone who phoned in. Creates their rider account if they have none.
+async function bookForCaller(req, res) {
+  const { formatPhone, isValidIndianPhone } = require('../utils/formatPhone');
+  const { phone, name, ...tripBody } = req.body || {};
+  if (!phone || !isValidIndianPhone(phone)) return res.status(400).json({ message: 'Enter the caller’s 10-digit mobile number' });
+  const formatted = formatPhone(phone);
+  let rider = await User.findOne({ phone: formatted });
+  let tempPassword = null;
+  if (rider) {
+    if (rider.role !== 'rider') return res.status(400).json({ message: `That number belongs to a ${rider.role} account. Use a rider’s number.` });
+    if (rider.isDeleted || rider.isSuspended) return res.status(400).json({ message: 'That rider’s account is deleted or deactivated' });
+  } else {
+    if (!name || !String(name).trim()) return res.status(400).json({ message: 'This number has no account yet. Enter the caller’s name to create one.' });
+    const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    tempPassword = Array.from(require('crypto').randomBytes(8), (b) => chars[b % chars.length]).join('');
+    let referralCode = 'MV' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    while (await User.exists({ referralCode })) referralCode = 'MV' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    rider = await User.create({
+      name: String(name).trim().slice(0, 80), phone: formatted, password: tempPassword, role: 'rider',
+      city: tripBody.city || undefined, referralCode, signupNotifiedAt: new Date(),
+    });
+  }
+  // Reuse the normal booking rules and dispatch, exactly as if the rider had booked.
+  const { requestTrip } = require('./tripController');
+  const result = await new Promise((resolve) => {
+    const r = { code: 200, status(c) { this.code = c; return this; }, json(b) { resolve({ code: this.code, body: b }); } };
+    requestTrip({ user: rider, body: tripBody }, r);
+  });
+  if (result.code >= 400) {
+    // Do not leave behind an account whose password nobody saw.
+    if (tempPassword) await User.deleteOne({ _id: rider._id });
+    return res.status(result.code).json({ message: result.body.message || 'Could not create the booking' });
+  }
+  const trip = result.body.trip;
+  await Trip.updateOne({ _id: trip._id }, { bookedBy: 'admin' }, { timestamps: false });
+  if (!tempPassword) {
+    Promise.resolve(require('../utils/push').sendPushToUser(rider._id, {
+      title: 'Your ride was booked', body: 'MithilaVahan support booked your ride. Open My Trips to follow it.\nहमने आपकी राइड बुक कर दी है।', url: '/trips',
+    })).catch(() => {});
+  }
+  res.status(201).json({
+    message: tempPassword ? 'Booked, and a rider account was created' : 'Booked for the existing rider',
+    trip, rider: { _id: rider._id, name: rider.name, phone: rider.phone }, newAccount: !!tempPassword, tempPassword,
+  });
+}
+
+// POST /api/admin/drivers/:id/vehicles — the admin adds a vehicle for a driver; it is approved straight away.
+async function addVehicleForDriver(req, res) {
+  const driver = await User.findById(req.params.id);
+  if (!driver || driver.role !== 'driver' || driver.isDeleted) return res.status(404).json({ message: 'Driver not found' });
+  const { type, model, registrationNumber, capacity, city, perKmRate, perDayRate, baseFare, isLuxury } = req.body || {};
+  const { VEHICLE_TYPES } = require('../models/Vehicle');
+  if (!type || !model || !registrationNumber || !city) return res.status(400).json({ message: 'Type, model, registration number and city are required' });
+  if (!(VEHICLE_TYPES || []).includes(type)) return res.status(400).json({ message: `Vehicle type must be one of: ${(VEHICLE_TYPES || []).join(', ')}` });
+  const vehicle = await Vehicle.create({
+    owner: driver._id, type, model: String(model).trim(), registrationNumber: String(registrationNumber).trim(),
+    capacity: Number(capacity) || 1, city, perKmRate: Number(perKmRate) || 0, perDayRate: Number(perDayRate) || 0,
+    baseFare: Number(baseFare) || 0, isLuxury: !!isLuxury, approvalStatus: 'approved',
+  });
+  res.status(201).json({ message: `Vehicle added for ${driver.name} and approved`, vehicle });
+}
+
 module.exports = {
-  searchTrips, listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
+  tidyPreview, tidyApply, testDataList, testDataClean, bookForCaller, addVehicleForDriver, searchTrips, listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
   addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };
