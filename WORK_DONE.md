@@ -45,6 +45,17 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 
 ## Changelog
 
+### Batch 1 — recovery, reliability, analytics (commit 42222f8)
+- Password reset: `POST /api/auth/forgot-password` (always generic reply, 5/hr limit), `PUT /api/auth/reset-password/:token` (hashed token, 30 min, single-use). Pages `/forgot-password`, `/reset-password/:token`.
+- Admin reset for users without email: `PUT /api/admin/users/:id/password` (random 8-char password shown once; "Reset password" button on driver and rider rows).
+- Session-expired banner (`mv:session-expired` from the axios interceptor), booking drafts in localStorage (12h, per account), safe `?next=` redirects.
+- GA4 via `VITE_GA_MEASUREMENT_ID` and guest WhatsApp button via `VITE_WHATSAPP_NUMBER`. Both stay off until set in Vercel and redeployed.
+
+### Email notifications, vehicle edit, mobile fixes
+- Resend emails (`server/utils/email.js`) to admin (`ADMIN_EMAIL`) and vehicle owner on new vehicle; sender `FROM_EMAIL`. Driver profile has an email field.
+- Vehicle Edit button/flow for drivers. Navbar Book CTA is desktop-only; tighter mobile padding.
+- Blog now has 19 articles.
+
 ### Usability overhaul (3 tiers) — easier for first-time users
 - **Login wall removed (biggest win)** — `/book` is now a **public route**; guests can fill the
   whole form and see fares, and are asked to sign in **only at the final "Request trip"**. Intent
