@@ -4,6 +4,8 @@ import toast from 'react-hot-toast';
 import { authAPI, cityAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useT } from '../services/i18n';
+import { trackEvent } from '../components/Analytics';
+import { safeNext } from '../services/nav';
 import PasswordToggleIcon from '../components/PasswordToggleIcon';
 
 const HOME_BY_ROLE = { rider: '/book', driver: '/driver', admin: '/admin' };
@@ -35,8 +37,9 @@ export default function Register() {
       const res = await authAPI.register(form);
       login(res.data.token, res.data.user);
       toast.success('Account created!');
-      const next = searchParams.get('next');
-      if (next && res.data.user.role === 'rider') navigate(next);
+      trackEvent('sign_up', { role: res.data.user.role });
+      const next = safeNext(searchParams.get('next'));
+      if (next) navigate(next);
       else navigate(HOME_BY_ROLE[res.data.user.role] || '/');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');

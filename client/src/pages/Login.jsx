@@ -5,6 +5,7 @@ import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useT } from '../services/i18n';
 import PasswordToggleIcon from '../components/PasswordToggleIcon';
+import { safeNext } from '../services/nav';
 
 // Where each role lands after login.
 const HOME_BY_ROLE = { rider: '/book', driver: '/driver', admin: '/admin' };
@@ -18,7 +19,7 @@ export default function Login() {
   const t = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const next = searchParams.get('next'); // where to return after login (e.g. a prefilled /book)
+  const next = safeNext(searchParams.get('next')); // where to return after login (e.g. a prefilled /book)
 
   const submit = async (e) => {
     e.preventDefault();
@@ -27,9 +28,8 @@ export default function Login() {
       const res = await authAPI.login({ phone, password });
       login(res.data.token, res.data.user);
       toast.success('Welcome back!');
-      // Honor ?next= (e.g. a guest who was mid-booking), but only for riders —
-      // drivers/admins always go to their own dashboard.
-      if (next && res.data.user.role === 'rider') navigate(next);
+      // Return to where they were (mid-booking guest, or an expired session).
+      if (next) navigate(next);
       else navigate(HOME_BY_ROLE[res.data.user.role] || '/');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed');

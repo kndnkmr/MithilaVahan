@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { enquiryAPI, cityAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
+import { trackEvent } from '../components/Analytics';
 import SEO from '../components/SEO';
 
 // Per-type copy — every string is { en, hi }.
@@ -133,6 +134,7 @@ export default function Enquire() {
     try {
       await enquiryAPI.create({ type, ...form });
       setDone(true);
+      trackEvent('enquiry_sent', { type });
       toast.success(L(S.ok));
     } catch (err) {
       toast.error(err.response?.data?.message || 'Could not send enquiry');

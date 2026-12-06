@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { authAPI } from '../services/api';
 import { connectSocket, disconnectSocket } from '../services/socket';
+import { clearUserDrafts } from '../services/drafts';
 
 const AuthContext = createContext(null);
 
@@ -33,7 +34,10 @@ export function AuthProvider({ children }) {
     connectSocket();
   };
 
-  const logout = () => {
+  // Explicit logout deletes this account's saved form drafts (shared phones).
+  // An expired session passes { keepDrafts: true } so the work survives re-login.
+  const logout = (opts = {}) => {
+    if (!opts.keepDrafts && user?.id) clearUserDrafts(user.id);
     localStorage.removeItem('token');
     setUser(null);
     disconnectSocket();

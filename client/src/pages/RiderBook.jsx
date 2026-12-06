@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { cityAPI, tripAPI, vehicleAPI } from '../services/api';
@@ -6,6 +6,9 @@ import { useAuth } from '../context/AuthContext';
 import { getCoordinates } from '../services/location';
 import { haversineKm } from '../services/maps';
 import { useT, useLang } from '../services/i18n';
+import { trackEvent } from '../components/Analytics';
+import useAutoDraft from '../services/useAutoDraft';
+import { loadDraft, clearDraft, DRAFT_TTL } from '../services/drafts';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 
@@ -29,7 +32,7 @@ function defaultSchedule() {
 }
 
 export default function RiderBook() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const t = useT();
   const lang = useLang();
@@ -72,6 +75,47 @@ export default function RiderBook() {
   const [dropCoords, setDropCoords] = useState(null);
   const [locating, setLocating] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // --- Draft: keep what the person typed so a login detour / tab switch / phone
+  // lock never costs them their booking. Local to this device; 12h max age.
+  // Restore rule: fields the URL never sets (pickup, drop, notes…) always come
+  // back; trip-shape fields (mode, destination…) come back only when the URL
+  // carries no prefill of its own, so a tapped "Airport → Patna" link wins.
+  const draftRestored = useRef(false);
+  const [draftReady, setDraftReady] = useState(false);
+  useEffect(() => {
+    if (authLoading || draftRestored.current) return;
+    draftRestored.current = true;
+    const found = loadDraft('book', user?.id, DRAFT_TTL.book) || (user ? loadDraft('book', null, DRAFT_TTL.book) : null);
+    if (found) {
+      const d = found.data || {};
+      const urlHasPrefill = [...searchParams.keys()].length > 0;
+      const stillFuture = d.scheduledAt && new Date(d.scheduledAt).getTime() > Date.now();
+      const keep = {
+        pickup: d.pickup || '', drop: d.drop || '', distanceKm: d.distanceKm || '',
+        notes: d.notes || '', paymentMode: d.paymentMode || 'cash', days: d.days || 1,
+        scheduledAt: stillFuture ? d.scheduledAt : '',
+        ...(urlHasPrefill ? {} : {
+          mode: d.mode, vehicleType: d.vehicleType, city: d.city, destination: d.destination || '',
+          tripType: d.tripType, airportDirection: d.airportDirection, airportName: d.airportName,
+        }),
+      };
+      Object.keys(keep).forEach((k) => keep[k] === undefined && delete keep[k]);
+      if (d.pickup || d.drop || d.destination || d.notes) {
+        setForm((f) => ({ ...f, ...keep }));
+        toast(lang === 'hi' ? 'आपकी अधूरी बुकिंग वापस ले आए' : 'Restored your unfinished booking', { icon: '📝' });
+      }
+      if (user) clearDraft('book', null); // a guest draft is now this account's
+    }
+    setDraftReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading]);
+
+  useAutoDraft('book', form, {
+    userId: user?.id,
+    enabled: draftReady && !authLoading,
+    isEmpty: (d) => !d.pickup && !d.drop && !d.destination && !d.notes,
+  });
   // Live fare estimate range { low, high }
   const [estimate, setEstimate] = useState(null);
 
@@ -226,6 +270,9 @@ export default function RiderBook() {
           ? 'Airport transfer requested! Finding a driver…'
           : 'Trip requested! Finding a driver…'
       );
+      clearDraft('book', user?.id);
+      clearDraft('book', null);
+      trackEvent('booking_requested', { mode: form.mode, vehicle_type: form.vehicleType, city: form.city });
       navigate('/trips');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Could not request trip');

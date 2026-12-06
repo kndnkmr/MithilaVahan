@@ -4,6 +4,9 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import ScrollToTop from './components/ScrollToTop';
+import Analytics from './components/Analytics';
+import SessionExpired from './components/SessionExpired';
+import WhatsAppHelp from './components/WhatsAppHelp';
 import EnablePush from './components/EnablePush';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -49,6 +52,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
+      <Analytics />
+      <SessionExpired />
       <Navbar />
       <EnablePush />
       <main className="flex-1 pb-16 md:pb-0">
@@ -128,6 +133,7 @@ export default function App() {
       </main>
       <Footer />
       <BottomNav />
+      <WhatsAppHelp />
     </div>
   );
 }

@@ -14,6 +14,27 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Detect an expired/invalid login (or a deactivated account) on a logged-in
+// request and tell the app ONCE, so it can show a single "log in again" banner
+// instead of a stream of error toasts. Auth endpoints (/auth/*) are excluded —
+// a wrong password or the startup /auth/me check isn't an "expired session".
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    try {
+      const status = error.response?.status;
+      const url = error.config?.url || '';
+      const message = error.response?.data?.message || '';
+      const hadToken = !!localStorage.getItem('token');
+      const deactivated = status === 403 && /deactivated/i.test(message);
+      if (hadToken && !url.startsWith('/auth/') && (status === 401 || deactivated)) {
+        window.dispatchEvent(new CustomEvent('mv:session-expired', { detail: { message, deactivated } }));
+      }
+    } catch { /* never let this break the original error */ }
+    return Promise.reject(error);
+  }
+);
+
 export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),

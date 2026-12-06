@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useT, useLang } from '../services/i18n';
 import { settingsAPI } from '../services/api';
 import { usePwa } from '../context/PwaContext';
+import { trackEvent } from '../components/Analytics';
 import SEO from '../components/SEO';
 import Testimonials from '../components/Testimonials';
 import FareQuote from '../components/FareQuote';
@@ -67,6 +68,7 @@ export default function Home() {
   // Share via the phone's native share sheet if available; else go to /install
   // (which has WhatsApp/Facebook/copy-link/QR share options).
   const handleShare = async () => {
+    trackEvent('share_click', { from: 'home' });
     const shareData = {
       title: 'MithilaVahan',
       text: 'Book cars, autos, tempos & trucks with a driver across Darbhanga & Muzaffarpur — MithilaVahan.',
@@ -140,7 +142,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-2 shrink-0">
             {!isInstalled && (
               <button
-                onClick={canInstall ? promptInstall : () => navigate('/install')}
+                onClick={() => { trackEvent('install_click', { native: canInstall }); if (canInstall) promptInstall(); else navigate('/install'); }}
                 className="border border-brand-500 text-brand-600 px-4 py-1.5 rounded-full text-sm font-medium hover:bg-brand-50 transition"
               >
                 📲 {lang === 'hi' ? 'ऐप इंस्टॉल करें' : 'Install app'}
