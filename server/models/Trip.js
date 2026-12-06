@@ -108,6 +108,8 @@ const tripSchema = new mongoose.Schema(
     // SOS: raised by the rider during an active trip.
     sosRaisedAt: { type: Date },
     sosLocation: { type: [Number], default: undefined }, // [lng, lat] where SOS was pressed
+    // Set when the admin assigned the driver (so the history shows who matched the trip).
+    assignedBy: { type: String, enum: ['admin', ''], default: '' },
     // Once-only markers for automatic reminders/alerts (utils/tripReminders.js, helpAlerts.js).
     reminded: { type: mongoose.Schema.Types.Mixed, default: undefined },
     // Admin acknowledgements of 'needs help' flags (see utils/needsHelp.js).

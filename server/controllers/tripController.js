@@ -270,15 +270,15 @@ async function cancelTrip(req, res) {
     trip.cancelledBy = req.user.role === 'admin' ? 'admin' : isRider ? 'rider' : 'driver';
     await trip.save();
 
-    // Notify the other party.
-    const notifyUserId = isRider
-      ? trip.driver && trip.driver._id
-      : trip.rider._id;
-    if (notifyUserId) {
+    // Notify the other party. When an admin cancels, both rider and driver are told.
+    const notifyIds = req.user.role === 'admin'
+      ? [trip.rider._id, trip.driver && trip.driver._id]
+      : [isRider ? trip.driver && trip.driver._id : trip.rider._id];
+    for (const notifyUserId of notifyIds.filter(Boolean)) {
       emitToUser(String(notifyUserId), 'trip:updated', trip);
       sendPushToUser(notifyUserId, {
         title: 'Trip cancelled',
-        body: `The ${trip.vehicleType} trip was cancelled.`,
+        body: `The ${trip.vehicleType} trip was cancelled${req.user.role === 'admin' ? ' by MithilaVahan support' : ''}.`,
       });
     }
 
@@ -570,7 +570,68 @@ async function recentReviews(req, res) {
   }
 }
 
+// ---- Admin trip desk ----
+// GET /api/admin/trips/:id/candidates — drivers the admin can assign to this trip: approved, active,
+// in the trip's city, with a matching approved vehicle. Online drivers first.
+async function adminCandidates(req, res) {
+  const trip = await Trip.findById(req.params.id).select('city vehicleType status driver');
+  if (!trip) return res.status(404).json({ message: 'Trip not found' });
+  const drivers = await User.find({
+    role: 'driver', driverStatus: 'approved', isSuspended: false, isDeleted: { $ne: true }, city: trip.city,
+  }).select('name phone whatsappNumber isOnline ratingAvg ratingCount').lean();
+  const vehicles = await Vehicle.find({
+    owner: { $in: drivers.map((d) => d._id) }, approvalStatus: 'approved', isActive: true,
+  }).select('owner type model registrationNumber').lean();
+  const out = drivers.map((d) => ({
+    ...d,
+    vehicles: vehicles.filter((v) => String(v.owner) === String(d._id)),
+  }));
+  // A matching vehicle type first, then online first.
+  const fits = (d) => d.vehicles.some((v) => v.type === trip.vehicleType);
+  out.sort((a, b) => (fits(b) - fits(a)) || ((b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0)));
+  res.json({ drivers: out, vehicleType: trip.vehicleType });
+}
+
+// PUT /api/admin/trips/:id/assign  { driverId, vehicleId? } — match a requested (or accepted) trip to a driver.
+async function adminAssign(req, res) {
+  const { driverId, vehicleId } = req.body || {};
+  const driver = await User.findById(driverId);
+  if (!driver || driver.role !== 'driver' || driver.driverStatus !== 'approved' || driver.isSuspended || driver.isDeleted) {
+    return res.status(400).json({ message: 'Pick an approved, active driver' });
+  }
+  let vehicle = null;
+  if (vehicleId) {
+    vehicle = await Vehicle.findById(vehicleId);
+    if (!vehicle || String(vehicle.owner) !== String(driver._id) || vehicle.approvalStatus !== 'approved' || !vehicle.isActive) {
+      return res.status(400).json({ message: 'That vehicle does not belong to this driver or is not approved' });
+    }
+  }
+  const before = await Trip.findOne({ _id: req.params.id, status: { $in: ['requested', 'accepted'] } }).select('driver status shareToken');
+  if (!before) return res.status(409).json({ message: 'This trip is no longer waiting for a driver' });
+  const trip = await Trip.findOneAndUpdate(
+    { _id: req.params.id, status: { $in: ['requested', 'accepted'] } },
+    {
+      driver: driver._id, vehicle: vehicle ? vehicle._id : undefined, status: 'accepted', acceptedAt: new Date(),
+      assignedBy: 'admin', shareToken: before.shareToken || crypto.randomBytes(12).toString('hex'),
+      $unset: { 'reminded.driver_start': '', 'reminded.pickup_driver': '', 'reminded.pickup_rider': '' },
+    },
+    { new: true }
+  ).populate(POPULATE);
+  if (!trip) return res.status(409).json({ message: 'This trip is no longer waiting for a driver' });
+  // Tell everyone involved (a replaced driver too).
+  const when = new Date(trip.scheduledAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  emitToUser(String(trip.rider._id), 'trip:updated', trip);
+  emitToUser(String(driver._id), 'trip:updated', trip);
+  sendPushToUser(trip.rider._id, { title: 'Driver assigned!', body: `${driver.name} will take your ${trip.vehicleType} trip.\n${driver.name} आपकी ट्रिप के लिए असाइन हुए।` });
+  sendPushToUser(driver._id, { title: 'New trip assigned to you', body: `Pickup at ${String(trip.pickup?.address || '').slice(0, 60)} (${when}). Open the app for details.\nआपको नई ट्रिप मिली है।` });
+  if (before.status === 'accepted' && before.driver && String(before.driver) !== String(driver._id)) {
+    emitToUser(String(before.driver), 'trip:updated', trip);
+    sendPushToUser(before.driver, { title: 'Trip reassigned', body: 'MithilaVahan support gave this trip to another driver.' });
+  }
+  res.json({ message: `Assigned to ${driver.name}`, trip });
+}
+
 module.exports = {
-  requestTrip, availableTrips, myTrips, acceptTrip, updateStatus, cancelTrip, rateTrip,
+  adminCandidates, adminAssign, requestTrip, availableTrips, myTrips, acceptTrip, updateStatus, cancelTrip, rateTrip,
   claimPaid, confirmPayment, sharedTrip, raiseSos, driverReviews, recentReviews, driverProfile,
 };

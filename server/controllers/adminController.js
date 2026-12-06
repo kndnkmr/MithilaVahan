@@ -275,7 +275,32 @@ async function restoreUser(req, res) {
   res.json({ message: 'Account restored' });
 }
 
+// GET /api/admin/trips?search=&status=  — find a trip by rider/driver name or phone, address, or trip id.
+async function searchTrips(req, res) {
+  const filter = {};
+  if (req.query.status) filter.status = String(req.query.status);
+  const q = String(req.query.search || '').trim().slice(0, 60);
+  if (q) {
+    const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(esc, 'i');
+    const digits = q.replace(/\D/g, '');
+    const people = await User.find({
+      $or: [{ name: re }, ...(digits.length >= 4 ? [{ phone: new RegExp(digits.slice(-10)) }] : [])],
+    }).select('_id').limit(50).lean();
+    const ids = people.map((p) => p._id);
+    const or = [{ rider: { $in: ids } }, { driver: { $in: ids } }, { 'pickup.address': re }, { 'drop.address': re }, { destination: re }];
+    if (/^[0-9a-f]{24}$/i.test(q)) or.push({ _id: q });
+    filter.$or = or;
+  }
+  const trips = await Trip.find(filter)
+    .populate('rider', 'name phone whatsappNumber')
+    .populate('driver', 'name phone whatsappNumber')
+    .populate('vehicle', 'type model registrationNumber')
+    .sort({ createdAt: -1 }).limit(50).lean();
+  res.json({ trips });
+}
+
 module.exports = {
-  listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
+  searchTrips, listDeletedUsers, restoreUser, getBackups, runBackupNow, backupDownload, needsHelp, ackNeedsHelp, stats, listDrivers, listRiders, setDriverStatus, listVehicles, setVehicleStatus,
   addCity, updateCity, setSuspension, resetUserPassword, getSettings, updateSettings,
 };

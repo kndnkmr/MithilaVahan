@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/api';
 import LoadingBlock from '../LoadingBlock';
+import TripAdminActions from './TripAdminActions';
 
 const TONE = {
   critical: 'bg-red-100 text-red-700',
@@ -71,6 +72,7 @@ export default function NeedsHelpTab({ onCount }) {
           <Person role="Rider" u={trip.rider} />
           <Person role="Driver" u={trip.driver} />
           <div className="mt-2 flex flex-wrap gap-2 items-center">
+            <TripAdminActions trip={trip} onChanged={load} />
             {rules.map((r) => (
               <button key={r.key} onClick={() => ack(trip._id, r.key)} className="border text-xs px-3 py-1 rounded"
                 title={r.hint.en}>

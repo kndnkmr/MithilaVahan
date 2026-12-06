@@ -13,7 +13,7 @@
 import { useEffect, useState } from 'react';
 
 // Shared backdrop + container.
-function ModalWrapper({ open, children, onClose }) {
+export function ModalWrapper({ open, children, onClose }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === 'Escape' && onClose?.();

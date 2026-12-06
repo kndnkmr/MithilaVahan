@@ -6,6 +6,7 @@ import ImageViewer from '../components/ImageViewer';
 import { PromptModal, ConfirmModal } from '../components/Modal';
 import NeedsHelpTab from '../components/admin/NeedsHelpTab';
 import BackupsCard from '../components/admin/BackupsCard';
+import TripsTab from '../components/admin/TripsTab';
 import DeletedAccountsTab from '../components/admin/DeletedAccountsTab';
 import AnnouncementsTab from '../components/admin/AnnouncementsTab';
 
@@ -222,7 +223,7 @@ export default function AdminDashboard() {
       {/* Tabs — scrollable on small screens */}
       <BackupsCard />
       <div className="flex gap-2 mb-4 text-sm overflow-x-auto pb-1">
-        {[['help', 'Needs help'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['deleted', 'Deleted'], ['settings', 'Settings']].map(([key, label]) => (
+        {[['help', 'Needs help'], ['trips', 'Trips'], ['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['complaints', 'Complaints'], ['enquiries', 'Enquiries'], ['announcements', 'Announcements'], ['deleted', 'Deleted'], ['settings', 'Settings']].map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
             className={`px-4 py-2 rounded-full whitespace-nowrap shrink-0 font-semibold transition ${
               tab === key ? 'bg-ink-900 text-white shadow-soft' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400 hover:text-brand-700'
@@ -236,6 +237,7 @@ export default function AdminDashboard() {
       </div>
 
       {tab === 'help' && <NeedsHelpTab onCount={setHelpCount} />}
+      {tab === 'trips' && <TripsTab />}
       {tab === 'announcements' && <AnnouncementsTab />}
       {tab === 'deleted' && <DeletedAccountsTab />}
       {tab === 'drivers' && (
