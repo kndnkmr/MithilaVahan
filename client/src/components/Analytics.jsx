@@ -13,7 +13,7 @@
 // Safe by design: ad-blockers, a missing ID, or a failed script load all just
 // result in no-ops — never an error in the app.
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || '';
@@ -50,11 +50,15 @@ export function trackEvent(name, params = {}) {
 
 export default function Analytics() {
   const { pathname, search } = useLocation();
+  // Google's Enhanced measurement already records the first page load, so we send page views only for
+  // later route changes. (Sending the first one too counted every visit's first page twice.)
+  const firstRender = useRef(true);
 
   useEffect(() => { initGA(); }, []);
 
   useEffect(() => {
     if (!GA_ID) return undefined;
+    if (firstRender.current) { firstRender.current = false; return undefined; }
     // react-helmet updates document.title just after the route renders, so wait
     // a tick — otherwise GA records the previous page's title.
     const t = setTimeout(() => {
