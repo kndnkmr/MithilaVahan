@@ -67,6 +67,11 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Admin filters
+- Every admin list now has a search box and status chips with counts (`components/admin/FilterBar.jsx`): Drivers (All, Pending, Approved, Rejected, Deactivated; search name, phone, city), Riders (All, Active, Deactivated), Vehicles (All, Pending, Approved, Rejected; search model, registration, owner, city), Complaints (All, Open, In progress, Resolved), Enquiries (All, New, Contacted, Closed; search name, phone, type, details). "Showing N of M" appears when a filter hides rows. Trips already had search and a status filter.
+- Vehicles flags a registration number that appears more than once (not counting rejected ones) with a "Duplicate registration" badge, to catch double submissions.
+- The stat cards that jump to Drivers still pre-select the Pending filter.
+
 ### Driver recruitment kit
 - `marketing/DRIVER_RECRUITMENT.md`: WhatsApp messages (Hindi and English), answers to common driver questions, where to post and print, a weekly rhythm, and tracked links per channel (`utm_source` and `utm_medium` on `/drive`, so Google Analytics shows which channel brings drivers).
 - `marketing/poster/`: a bilingual poster as a share image (1080x1350 PNG) and a print PDF (A4), plus the HTML source. The QR code decodes to `https://www.mithilavahan.in/drive?utm_source=poster&utm_medium=print&utm_campaign=drivers` (checked). The poster prints the site's WhatsApp number (+91 97423 06716); edit it in the HTML if needed.

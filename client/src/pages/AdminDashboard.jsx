@@ -7,6 +7,7 @@ import { PromptModal, ConfirmModal } from '../components/Modal';
 import NeedsHelpTab from '../components/admin/NeedsHelpTab';
 import BackupsCard from '../components/admin/BackupsCard';
 import AdminNav from '../components/admin/AdminNav';
+import FilterBar from '../components/admin/FilterBar';
 import TidyTab from '../components/admin/TidyTab';
 import BookForCallerTab from '../components/admin/BookForCallerTab';
 import AddVehicleModal from '../components/admin/AddVehicleModal';
@@ -223,6 +224,33 @@ export default function AdminDashboard() {
     }`}>{status}</span>
   );
 
+  // ---- Search and filters for each list (all client-side: the lists are small) ----
+  const [fq, setFq] = useState({ drivers: '', riders: '', vehicles: '', complaints: '', enquiries: '' });
+  const [fc, setFc] = useState({ riders: 'all', vehicles: 'all', complaints: 'all', enquiries: 'all' });
+  const setQ = (k) => (v) => setFq((x) => ({ ...x, [k]: v }));
+  const setChip = (k) => (v) => setFc((x) => ({ ...x, [k]: v }));
+  const has = (hay, q) => !q.trim() || String(hay || '').toLowerCase().includes(q.trim().toLowerCase());
+  const chipsFor = (list, defs) => defs.map(([key, label, test]) => ({ key, label, count: key === 'all' ? list.length : list.filter(test).length }));
+  const testFor = (defs, key) => (defs.find((d) => d[0] === key) || defs[0])[2];
+
+  const DRIVER_DEFS = [['all', 'All', () => true], ['pending', 'Pending', (d) => d.driverStatus === 'pending'], ['approved', 'Approved', (d) => d.driverStatus === 'approved'],
+    ['rejected', 'Rejected', (d) => d.driverStatus === 'rejected'], ['deactivated', 'Deactivated', (d) => d.isSuspended]];
+  const RIDER_DEFS = [['all', 'All', () => true], ['active', 'Active', (r) => !r.isSuspended], ['deactivated', 'Deactivated', (r) => r.isSuspended]];
+  const VEHICLE_DEFS = [['all', 'All', () => true], ['pending', 'Pending', (v) => v.approvalStatus === 'pending'], ['approved', 'Approved', (v) => v.approvalStatus === 'approved'],
+    ['rejected', 'Rejected', (v) => v.approvalStatus === 'rejected']];
+  const COMPLAINT_DEFS = [['all', 'All', () => true], ['open', 'Open', (c) => c.status === 'open'], ['in-progress', 'In progress', (c) => c.status === 'in-progress'], ['resolved', 'Resolved', (c) => c.status === 'resolved']];
+  const ENQUIRY_DEFS = [['all', 'All', () => true], ['new', 'New', (e) => e.status === 'new'], ['contacted', 'Contacted', (e) => e.status === 'contacted'], ['closed', 'Closed', (e) => e.status === 'closed']];
+
+  const visibleDrivers = drivers.filter((d) => testFor(DRIVER_DEFS, driverFilter)(d) && has(`${d.name} ${d.phone} ${d.city}`, fq.drivers));
+  const visibleRiders = riders.filter((r) => testFor(RIDER_DEFS, fc.riders)(r) && has(`${r.name} ${r.phone} ${r.city}`, fq.riders));
+  const visibleVehicles = vehicles.filter((v) => testFor(VEHICLE_DEFS, fc.vehicles)(v) && has(`${v.type} ${v.model} ${v.registrationNumber} ${v.city} ${v.owner?.name}`, fq.vehicles));
+  const visibleComplaints = complaints.filter((c) => testFor(COMPLAINT_DEFS, fc.complaints)(c) && has(`${c.subject} ${c.message}`, fq.complaints));
+  const visibleEnquiries = enquiries.filter((e) => testFor(ENQUIRY_DEFS, fc.enquiries)(e) && has(`${e.name} ${e.phone} ${e.type} ${e.city} ${e.details}`, fq.enquiries));
+  // A registration number listed more than once (not counting rejected ones) is probably a double submission.
+  const regCount = {};
+  vehicles.filter((v) => v.approvalStatus !== 'rejected').forEach((v) => { const k = String(v.registrationNumber || '').replace(/\s+/g, '').toUpperCase(); regCount[k] = (regCount[k] || 0) + 1; });
+  const isDuplicate = (v) => v.approvalStatus !== 'rejected' && regCount[String(v.registrationNumber || '').replace(/\s+/g, '').toUpperCase()] > 1;
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
       <div className="mb-6">
@@ -268,18 +296,9 @@ export default function AdminDashboard() {
       {tab === 'deleted' && <DeletedAccountsTab />}
       {tab === 'drivers' && (
         <div className="space-y-2">
-          {/* Filter chips */}
-          <div className="flex gap-2 mb-2 text-sm">
-            {[['all', 'All'], ['pending', 'Pending'], ['approved', 'Approved']].map(([k, label]) => (
-              <button key={k} onClick={() => setDriverFilter(k)}
-                className={`px-3.5 py-1.5 rounded-full font-medium transition ${driverFilter === k ? 'bg-brand-500 text-white' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400'}`}>
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {drivers
-            .filter((d) => driverFilter === 'all' || d.driverStatus === driverFilter)
+          <FilterBar q={fq.drivers} onQ={setQ('drivers')} placeholder="Search drivers by name, phone or city"
+            chips={chipsFor(drivers, DRIVER_DEFS)} chip={driverFilter} onChip={setDriverFilter} shown={visibleDrivers.length} total={drivers.length} />
+          {visibleDrivers
             .map((d) => {
               const open = expandedDriver === d._id;
               return (
@@ -441,12 +460,15 @@ export default function AdminDashboard() {
               );
             })}
           {drivers.length === 0 && <p className="text-gray-500 text-sm">No drivers yet.</p>}
+          {drivers.length > 0 && visibleDrivers.length === 0 && <p className="text-gray-500 text-sm">No drivers match this filter.</p>}
         </div>
       )}
 
       {tab === 'riders' && (
         <div className="space-y-2">
-          {riders.map((r) => (
+          <FilterBar q={fq.riders} onQ={setQ('riders')} placeholder="Search riders by name, phone or city"
+            chips={chipsFor(riders, RIDER_DEFS)} chip={fc.riders} onChip={setChip('riders')} shown={visibleRiders.length} total={riders.length} />
+          {visibleRiders.map((r) => (
             <div key={r._id} className="card p-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="font-medium truncate">
@@ -490,15 +512,20 @@ export default function AdminDashboard() {
             </div>
           ))}
           {riders.length === 0 && <p className="text-gray-500 text-sm">No riders yet.</p>}
+          {riders.length > 0 && visibleRiders.length === 0 && <p className="text-gray-500 text-sm">No riders match this filter.</p>}
         </div>
       )}
 
       {tab === 'vehicles' && (
         <div className="space-y-2">
-          {vehicles.map((v) => (
+          <FilterBar q={fq.vehicles} onQ={setQ('vehicles')} placeholder="Search vehicles by model, registration, owner or city"
+            chips={chipsFor(vehicles, VEHICLE_DEFS)} chip={fc.vehicles} onChip={setChip('vehicles')} shown={visibleVehicles.length} total={vehicles.length} />
+          {visibleVehicles.map((v) => (
             <div key={v._id} className="card p-3 flex items-center justify-between">
               <div>
-                <div className="font-medium capitalize">{v.type} · {v.model}</div>
+                <div className="font-medium capitalize">{v.type} · {v.model}
+                  {isDuplicate(v) && <span className="ml-2 text-xs font-semibold normal-case text-amber-800 bg-amber-100 border border-amber-200 rounded-full px-2 py-0.5">Duplicate registration</span>}
+                </div>
                 <div className="text-sm text-gray-500">
                   {v.registrationNumber} · {v.city} · owner: {v.owner?.name}
                 </div>
@@ -517,13 +544,17 @@ export default function AdminDashboard() {
             </div>
           ))}
           {vehicles.length === 0 && <p className="text-gray-500 text-sm">No vehicles yet.</p>}
+          {vehicles.length > 0 && visibleVehicles.length === 0 && <p className="text-gray-500 text-sm">No vehicles match this filter.</p>}
         </div>
       )}
 
       {tab === 'complaints' && (
         <div className="space-y-2">
+          <FilterBar q={fq.complaints} onQ={setQ('complaints')} placeholder="Search complaints"
+            chips={chipsFor(complaints, COMPLAINT_DEFS)} chip={fc.complaints} onChip={setChip('complaints')} shown={visibleComplaints.length} total={complaints.length} />
           {complaints.length === 0 && <p className="text-gray-500 text-sm">No complaints yet.</p>}
-          {complaints.map((c) => (
+          {complaints.length > 0 && visibleComplaints.length === 0 && <p className="text-gray-500 text-sm">No complaints match this filter.</p>}
+          {visibleComplaints.map((c) => (
             <div key={c._id} className="card p-3">
               <div className="flex items-center justify-between">
                 <div className="font-medium">{c.subject}</div>
@@ -564,8 +595,11 @@ export default function AdminDashboard() {
 
       {tab === 'enquiries' && (
         <div className="space-y-2">
+          <FilterBar q={fq.enquiries} onQ={setQ('enquiries')} placeholder="Search enquiries by name, phone, type or details"
+            chips={chipsFor(enquiries, ENQUIRY_DEFS)} chip={fc.enquiries} onChip={setChip('enquiries')} shown={visibleEnquiries.length} total={enquiries.length} />
           {enquiries.length === 0 && <p className="text-gray-500 text-sm">No enquiries yet.</p>}
-          {enquiries.map((en) => (
+          {enquiries.length > 0 && visibleEnquiries.length === 0 && <p className="text-gray-500 text-sm">No enquiries match this filter.</p>}
+          {visibleEnquiries.map((en) => (
             <div key={en._id} className="card p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="font-medium capitalize">
