@@ -29,7 +29,7 @@ jobs:
       - name: Website (mithilavahan.in)
         run: |
           for i in 1 2 3; do
-            code=$(curl -sL -o /dev/null -w '%{http_code}' -m 20 https://mithilavahan.in/ || echo 000)
+            code=$(curl -sL -o /dev/null -w "%{http_code}" -m 20 https://www.mithilavahan.in/ || echo 000)
             echo "Try $i: HTTP $code"
             [ "$code" = "200" ] && exit 0
             sleep 60

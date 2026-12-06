@@ -8,4 +8,4 @@ Disallow: /trips
 Disallow: /refer
 Disallow: /t/
 
-Sitemap: https://mithilavahan.in/sitemap.xml
+Sitemap: https://www.mithilavahan.in/sitemap.xml

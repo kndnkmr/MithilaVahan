@@ -12,7 +12,7 @@ import { ARTICLES } from '../data/blogData.js';
 import { DESTINATIONS } from '../data/destinations.js';
 import { HOME_FAQS } from '../data/faqs.js';
 
-export const SITE = 'https://mithilavahan.in';
+export const SITE = 'https://www.mithilavahan.in';
 export const SITE_NAME = 'MithilaVahan';
 export const DEFAULT_IMAGE = `${SITE}/og-image.png`;
 export const DEFAULT_TITLE = 'MithilaVahan — Rent vehicles & book rides in Mithilanchal';

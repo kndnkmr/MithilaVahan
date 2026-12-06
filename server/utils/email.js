@@ -18,7 +18,7 @@ const { Resend } = require('resend');
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'MithilaVahan <onboarding@resend.dev>';
-const SITE = 'https://mithilavahan.in';
+const SITE = 'https://www.mithilavahan.in';
 
 async function sendEmail({ to, subject, html }) {
   try {

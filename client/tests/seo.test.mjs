@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { ALL_PAGES, STATIC_PAGES, pageFor, jsonLdFor, sitemapXml, prerenderedSegments, organizationLd, faqLd } from '../src/seo/pages.js';
+import { SITE, ALL_PAGES, STATIC_PAGES, pageFor, jsonLdFor, sitemapXml, prerenderedSegments, organizationLd, faqLd } from '../src/seo/pages.js';
 import { renderHead } from '../src/seo/renderHead.js';
 import { HOME_FAQS } from '../src/data/faqs.js';
 import { ARTICLES } from '../src/data/blogData.js';
@@ -30,8 +30,8 @@ test('renderHead writes page-specific head and keeps the body untouched', () => 
   const page = pageFor('/fares');
   const html = renderHead(template, page, jsonLdFor(page));
   assert.match(html, /<title>Fares &amp; pricing \| MithilaVahan<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/mithilavahan\.in\/fares" \/>/);
-  assert.match(html, /<meta property="og:url" content="https:\/\/mithilavahan\.in\/fares" \/>/);
+  assert.ok(html.includes(`<link rel="canonical" href="${SITE}/fares" />`));
+  assert.ok(html.includes(`<meta property="og:url" content="${SITE}/fares" />`));
   assert.strictEqual((html.match(/<title>/g) || []).length, 1);
   assert.strictEqual((html.match(/rel="canonical"/g) || []).length, 1);
   assert.strictEqual(html.split('</head>')[1], template.split('</head>')[1], 'body changed');
@@ -59,7 +59,8 @@ test('home FAQ markup matches the visible FAQ', () => {
 test('sitemap lists every page once and nothing private', () => {
   const xml = sitemapXml();
   assert.strictEqual((xml.match(/<url>/g) || []).length, ALL_PAGES.length);
-  for (const bad of ['/admin', '/driver', '/trips', '/login', '/refer', '/t/']) assert.ok(!xml.includes(`mithilavahan.in${bad}`), bad);
+  for (const bad of ['/admin', '/driver', '/trips', '/login', '/refer', '/t/']) assert.ok(!xml.includes(`${SITE}${bad}`), bad);
+  assert.ok(SITE.startsWith('https://www.'), 'the live site redirects the bare domain to www');
 });
 test('vercel.json serves prerendered pages as files and everything else as the SPA', () => {
   const cfg = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));

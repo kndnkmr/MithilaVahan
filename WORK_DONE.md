@@ -18,7 +18,7 @@ feature overview and [HOW_IT_WORKS.md](./HOW_IT_WORKS.md) for the deep dive.
 | Web Push | **Enabled** — `VAPID_*` env vars set on Render; `/api/push/public-key` returns the key |
 | Cloudinary | **Enabled** — `CLOUDINARY_*` env vars set on Render (shared account, `mithilavahan/` folder); uploads return hosted `res.cloudinary.com` URLs |
 | Image fallback | If Cloudinary keys were absent, `server/utils/cloudinary.js` falls back to base64 (not the case in prod now) |
-| SEO | Google Search Console verified (HTML-file method); sitemap `https://mithilavahan.in/sitemap.xml` submitted; homepage force-indexed |
+| SEO | Google Search Console verified (HTML-file method); sitemap submitted (now generated at build; submit `https://www.mithilavahan.in/sitemap.xml`); homepage force-indexed |
 | Deferred (paid) | Render Starter upgrade for `mithilavahan-api` (~$7/mo, removes cold start); distance-based auto-fare (maps API); online payment gateway |
 
 **Verification quick-checks**
@@ -65,7 +65,7 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - Structured data: Organization + WebSite on every page, Article + BreadcrumbList on blog posts, BreadcrumbList on destinations, FAQPage on Home (from `data/faqs.js`, shared with the visible FAQ).
 - To add a static page: add one entry to `STATIC_PAGES`. If it should be prerendered, also add its first path segment to the exclusion list in `client/vercel.json` (a test fails if you forget). Pages with dynamic children in the app (e.g. `/vehicles/:id`) must stay `prerender: false`.
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
-- Open question: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, but canonicals, Open Graph URLs and the sitemap say `https://mithilavahan.in`. The one constant to change is `SITE` in `src/seo/pages.js` (also `index.html` and `public/robots.txt`). Decide after checking the Search Console property name.
+- Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
 ### Batch 3 — ops tooling and shared UI (built to be extended, not rebuilt)
 - **Admin "Needs help" tab**: rules live in one list, `server/utils/needsHelp.js` (`RULES` + `THRESHOLDS`). Current rules: SOS, no driver accepted, accepted but not started, trip running 12h+, payment claimed but unconfirmed. Add a rule by adding one object; the API (`GET /api/admin/needs-help`), tab and red count badge pick it up. "Handled" is stored per trip and rule (`Trip.helpAck`, `PUT /api/admin/trips/:id/help-ack`). Unit tests: `server/tests/needsHelp.test.js` (`npm test`).

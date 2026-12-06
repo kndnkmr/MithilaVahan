@@ -669,7 +669,7 @@ export default function AdminDashboard() {
         onCancel={() => setPwResult(null)}
         onConfirm={() => {
           const digits = String(pwResult.phone || '').replace(/\D/g, '').slice(-10);
-          const text = `Hi ${pwResult.name}, your MithilaVahan password has been reset. New password: ${pwResult.password}  Please log in at https://mithilavahan.in/login`;
+          const text = `Hi ${pwResult.name}, your MithilaVahan password has been reset. New password: ${pwResult.password}  Please log in at https://www.mithilavahan.in/login`;
           window.open(`https://wa.me/91${digits}?text=${encodeURIComponent(text)}`, '_blank');
           setPwResult(null);
         }}

@@ -58,7 +58,7 @@ export default function Home() {
     const shareData = {
       title: 'MithilaVahan',
       text: 'Book cars, autos, tempos & trucks with a driver across Darbhanga & Muzaffarpur — MithilaVahan.',
-      url: 'https://mithilavahan.in',
+      url: 'https://www.mithilavahan.in',
     };
     if (navigator.share) {
       try { await navigator.share(shareData); } catch { /* user cancelled */ }
