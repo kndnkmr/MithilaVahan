@@ -67,6 +67,11 @@ reactivate it via **Admin → Drivers → Reactivate** if you need to log in as 
 - `npm test` (client, 9 checks) now runs before every build and blocks a broken one.
 - Site URL: the live site redirects `mithilavahan.in` to `www.mithilavahan.in`, so every canonical, Open Graph URL and sitemap entry uses `https://www.mithilavahan.in` (constant `SITE` in `client/src/seo/pages.js`). Search Console must use the `www` property, and the sitemap to submit is `https://www.mithilavahan.in/sitemap.xml`.
 
+### Quality sweep: speed and tap targets
+- A crawl of all 57 public pages on a phone-sized screen found no errors, sideways scrolling, broken images or dead internal links, and nothing slower than 6 seconds.
+- **Faster first load**: pages are now split by route (`client/src/services/lazyPage.js`). Home, Login, Register and the booking form stay in the main file; the admin panel, driver dashboard, maps, blog, fares and the other pages download only when opened. The first download dropped from 245 KB to 140 KB compressed. If a page file is missing after a new deploy, the app reloads once to pick up the new version.
+- **Tap targets**: footer links, "Use my location", vehicle titles, the language switch, chips and text links were enlarged (the count of targets under 28 px fell from 119 to 0 on the pages checked). Layout is unchanged.
+
 ### Admin Trips filters
 - Trips tab: status chips with live counts (All, Needs driver, Accepted, Started, Completed, Cancelled), plus filters for trip type, vehicle, city and date (Today, 7, 30, 90 days), "Clear all filters", and "Show more" (50 at a time, up to 200). Filtering and counts happen on the server (`server/utils/tripFilters.js`), so they stay correct beyond the first 50 trips; only whitelisted values are used. "Today" means since midnight India time. Tests: `server/tests/tripFilters.test.js`.
 

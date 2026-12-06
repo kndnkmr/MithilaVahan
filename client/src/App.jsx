@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { lazyPage } from './services/lazyPage';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -15,35 +17,35 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import AnnouncementBanner from './components/AnnouncementBanner';
 import LoadingBlock from './components/LoadingBlock';
-import ForDrivers from './pages/ForDrivers';
-import HowItWorks from './pages/HowItWorks';
-import ChangePassword from './pages/ChangePassword';
-import Account from './pages/Account';
+const ForDrivers = lazyPage(() => import('./pages/ForDrivers'));
+const HowItWorks = lazyPage(() => import('./pages/HowItWorks'));
+const ChangePassword = lazyPage(() => import('./pages/ChangePassword'));
+const Account = lazyPage(() => import('./pages/Account'));
 import RiderBook from './pages/RiderBook';
-import MyTrips from './pages/MyTrips';
-import DriverDashboard from './pages/DriverDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import SharedTrip from './pages/SharedTrip';
-import InstallApp from './pages/InstallApp';
-import Destinations from './pages/Destinations';
-import Refer from './pages/Refer';
-import DestinationDetail from './pages/DestinationDetail';
-import Terms from './pages/legal/Terms';
-import Privacy from './pages/legal/Privacy';
-import CancellationRefund from './pages/legal/CancellationRefund';
-import AboutUs from './pages/legal/AboutUs';
-import Support from './pages/Support';
-import BlogList from './pages/BlogList';
-import BlogArticle from './pages/BlogArticle';
-import BrowseVehicles from './pages/BrowseVehicles';
-import VehicleDetail from './pages/VehicleDetail';
-import Services from './pages/Services';
-import Enquire from './pages/Enquire';
-import RoutesHub from './pages/Routes';
-import Fares from './pages/Fares';
-import Fleet from './pages/Fleet';
-import Contact from './pages/Contact';
-import DriverProfile from './pages/DriverProfile';
+const MyTrips = lazyPage(() => import('./pages/MyTrips'));
+const DriverDashboard = lazyPage(() => import('./pages/DriverDashboard'));
+const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
+const SharedTrip = lazyPage(() => import('./pages/SharedTrip'));
+const InstallApp = lazyPage(() => import('./pages/InstallApp'));
+const Destinations = lazyPage(() => import('./pages/Destinations'));
+const Refer = lazyPage(() => import('./pages/Refer'));
+const DestinationDetail = lazyPage(() => import('./pages/DestinationDetail'));
+const Terms = lazyPage(() => import('./pages/legal/Terms'));
+const Privacy = lazyPage(() => import('./pages/legal/Privacy'));
+const CancellationRefund = lazyPage(() => import('./pages/legal/CancellationRefund'));
+const AboutUs = lazyPage(() => import('./pages/legal/AboutUs'));
+const Support = lazyPage(() => import('./pages/Support'));
+const BlogList = lazyPage(() => import('./pages/BlogList'));
+const BlogArticle = lazyPage(() => import('./pages/BlogArticle'));
+const BrowseVehicles = lazyPage(() => import('./pages/BrowseVehicles'));
+const VehicleDetail = lazyPage(() => import('./pages/VehicleDetail'));
+const Services = lazyPage(() => import('./pages/Services'));
+const Enquire = lazyPage(() => import('./pages/Enquire'));
+const RoutesHub = lazyPage(() => import('./pages/Routes'));
+const Fares = lazyPage(() => import('./pages/Fares'));
+const Fleet = lazyPage(() => import('./pages/Fleet'));
+const Contact = lazyPage(() => import('./pages/Contact'));
+const DriverProfile = lazyPage(() => import('./pages/DriverProfile'));
 
 // Guards a route by auth + optional role list.
 function Protected({ children, roles }) {
@@ -64,6 +66,7 @@ export default function App() {
       <AnnouncementBanner />
       <EnablePush />
       <main className="flex-1 pb-16 md:pb-0">
+        <Suspense fallback={<LoadingBlock />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -155,6 +158,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
       <BottomNav />

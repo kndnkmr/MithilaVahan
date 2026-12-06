@@ -124,7 +124,7 @@ export default function BrowseVehicles() {
                 </div>
 
                 <div className="p-4 flex flex-col flex-1">
-                  <button onClick={() => navigate(`/vehicles/${v._id}`)} className="text-left font-semibold capitalize hover:text-brand-600">
+                  <button onClick={() => navigate(`/vehicles/${v._id}`)} className="text-left font-semibold capitalize hover:text-brand-600 py-1.5 -my-1.5">
                     {v.type} · {v.model}
                   </button>
                   <VerifiedBadge kind="vehicle" className="self-start my-1" />

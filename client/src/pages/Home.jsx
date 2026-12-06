@@ -313,7 +313,7 @@ export default function Home() {
           ))}
         </div>
         <div className="text-center mt-8">
-          <Link to="/services" className="text-brand-700 font-semibold hover:underline">
+          <Link to="/services" className="inline-block py-2 text-brand-700 font-semibold hover:underline">
             {L('View all services', 'सभी सेवाएँ देखें')} →
           </Link>
         </div>
@@ -338,7 +338,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-brand-100/50 mt-3">{L('Indicative rates, driver included.', 'अनुमानित दरें, ड्राइवर सहित।')} <Link to="/fares" className="underline hover:text-white">{L('How fares work', 'किराया कैसे तय होता है')}</Link></p>
+            <p className="text-xs text-brand-100/50 mt-3">{L('Indicative rates, driver included.', 'अनुमानित दरें, ड्राइवर सहित।')} <Link to="/fares" className="underline hover:text-white inline-block py-1.5">{L('How fares work', 'किराया कैसे तय होता है')}</Link></p>
           </div>
           <div className="text-ink-900"><FareQuote /></div>
         </div>
@@ -404,7 +404,7 @@ export default function Home() {
         <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-10">
           <div>
             <SectionHead align="left" eyebrow={L('FAQ', 'सवाल-जवाब')} title={t('faq')} sub={L('Everything you need to know before booking.', 'बुकिंग से पहले जो कुछ जानना ज़रूरी है।')} className="!mb-6" />
-            <p className="text-sm text-ink-900/60">{L('Still stuck?', 'अब भी सवाल है?')} <Link to="/contact" className="text-brand-700 font-semibold hover:underline">{L('Talk to us', 'हमसे बात करें')}</Link></p>
+            <p className="text-sm text-ink-900/60">{L('Still stuck?', 'अब भी सवाल है?')} <Link to="/contact" className="text-brand-700 font-semibold hover:underline inline-block py-1.5">{L('Talk to us', 'हमसे बात करें')}</Link></p>
           </div>
           <div className="space-y-3">
             {HOME_FAQS.map(([q, a], i) => {

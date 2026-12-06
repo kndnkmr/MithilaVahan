@@ -41,7 +41,7 @@ export default function Navbar() {
           {/* Language switch: one small button on phones, segmented pill from sm up */}
           <button
             onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-            className="sm:hidden shrink-0 rounded-full bg-ink-900/[0.06] px-2.5 py-1.5 text-xs font-semibold text-ink-900/70"
+            className="sm:hidden shrink-0 rounded-full bg-ink-900/[0.06] px-3 py-2 text-xs font-semibold text-ink-900/70"
             aria-label="Switch language"
           >
             {lang === 'en' ? 'हिं' : 'EN'}
@@ -52,7 +52,7 @@ export default function Navbar() {
                 key={code}
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className={`px-2.5 py-1 rounded-full transition ${lang === code ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-900/55 hover:text-ink-900'}`}
+                className={`px-3 py-1.5 rounded-full transition ${lang === code ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-900/55 hover:text-ink-900'}`}
               >
                 {label}
               </button>

@@ -434,7 +434,7 @@ export default function RiderBook() {
             <button
               type="button"
               onClick={useMyLocation}
-              className="text-xs text-brand-600 font-medium disabled:opacity-50"
+              className="text-xs text-brand-600 font-medium disabled:opacity-50 py-2 -my-2 pl-3"
               disabled={locating}
             >
               {locating ? `📍 ${t('locating')}` : pickupCoords ? `📍 ${t('locationOn')}` : `📍 ${t('useMyLocation')}`}
@@ -461,7 +461,7 @@ export default function RiderBook() {
                     if (c) { setDropCoords(c); toast.success(t('locationSet')); }
                     else toast.error('Could not get location');
                   }}
-                  className="text-xs text-brand-600 font-medium">
+                  className="text-xs text-brand-600 font-medium py-2 -my-2 pl-3">
                   {dropCoords ? `📍 ${t('dropSet')}` : `📍 ${t('useMyLocation')}`}
                 </button>
               </div>

@@ -56,7 +56,7 @@ export default function FareQuote() {
             key={name}
             type="button"
             onClick={() => setDistanceKm(String(km))}
-            className="chip !py-1 !text-[13px]"
+            className="chip !py-1.5 !text-[13px]"
           >
             {name} ({km}km)
           </button>

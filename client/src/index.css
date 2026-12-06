@@ -61,7 +61,7 @@ img { max-width: 100%; }
       focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/[0.15] transition;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-900/10 bg-white px-3 py-1.5 text-sm font-medium text-ink-800
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-900/10 bg-white px-3.5 py-2 text-sm font-medium text-ink-800
       hover:border-brand-400 hover:text-brand-700 transition;
   }
   .eyebrow {

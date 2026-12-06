@@ -55,7 +55,7 @@ export default function Footer() {
             <p className="text-sm text-brand-100/60 mt-3 leading-relaxed">
               Local rides & vehicle rentals for Mithilanchal. Darbhanga · Muzaffarpur.
             </p>
-            <a href="mailto:support@mithilavahan.in" className="text-sm text-brand-100/60 hover:text-white mt-2 inline-block">
+            <a href="mailto:support@mithilavahan.in" className="text-sm text-brand-100/60 hover:text-white mt-1 inline-block py-2">
               support@mithilavahan.in
             </a>
           </div>
@@ -66,7 +66,7 @@ export default function Footer() {
               <ul className="space-y-2 text-sm">
                 {col.links.map(([label, to]) => (
                   <li key={to}>
-                    <Link to={to} className="text-brand-100/60 hover:text-white">{label}</Link>
+                    <Link to={to} className="inline-block py-1.5 text-brand-100/60 hover:text-white">{label}</Link>
                   </li>
                 ))}
               </ul>
