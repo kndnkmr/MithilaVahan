@@ -380,3 +380,4 @@ No fees (no money goes through us); the rules protect the other person (`server/
 ## Hindi, remaining pages
 Terms, Privacy, Cancellation & Refund and About are bilingual, with a note that the English version applies if they differ. All 15 destination descriptions have Hindi (`client/src/data/destinationsHi.js`). Privacy now also mentions the anonymous page counts and that drivers see only the rider's first name until accepting.
 - React Router upgraded to 7.18.7 (client `npm audit` is now clean). Checked with the mocked browser tests (find a ride, share/More, admin tools, cancel flow, Hindi pages, promote, stats, iPhone hint) and a crawl of the live site after deploy.
+- Blog list and article pages: buttons and headings in Hindi; the list says the articles are in English. Related-article links and two small links made taller for easier tapping (live crawl of 58 pages: no dead links, no errors).

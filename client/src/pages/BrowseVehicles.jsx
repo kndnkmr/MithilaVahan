@@ -242,7 +242,7 @@ export default function BrowseVehicles() {
         {!loading && vehicles.length > 0 && (
           <p className="text-center text-sm text-ink-900/55 mt-8">
             {L('Not what you want?', 'जो चाहिए वह नहीं मिला?')}{' '}
-            <button onClick={() => { countEvent('find_request', { user }); navigate(requestLink); }} className="text-brand-700 font-semibold hover:underline">{L('Send a request to nearby drivers', 'पास के ड्राइवरों को रिक्वेस्ट भेजें')}</button>
+            <button onClick={() => { countEvent('find_request', { user }); navigate(requestLink); }} className="text-brand-700 font-semibold hover:underline inline-block py-1.5">{L('Send a request to nearby drivers', 'पास के ड्राइवरों को रिक्वेस्ट भेजें')}</button>
           </p>
         )}
       </div>

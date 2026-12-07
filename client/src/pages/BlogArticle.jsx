@@ -4,15 +4,18 @@ import { Link, useParams } from 'react-router-dom';
 import { getArticle, ARTICLES } from '../data/blogData';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
+import { useLang } from '../services/i18n';
 
 export default function BlogArticle() {
   const { slug } = useParams();
+  const lang = useLang();
+  const L = (en, hi) => (lang === 'hi' ? hi : en);
   const article = getArticle(slug);
 
   if (!article) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">
-        Article not found. <Link to="/blog" className="text-brand-600">Back to blog</Link>
+        {L('Article not found.', 'लेख नहीं मिला।')} <Link to="/blog" className="text-brand-600">{L('Back to blog', 'ब्लॉग पर वापस')}</Link>
       </div>
     );
   }
@@ -22,7 +25,7 @@ export default function BlogArticle() {
   return (
     <article className="max-w-3xl mx-auto px-4 py-10">
       <SEO path={`/blog/${slug}`} />
-      <Link to="/blog" className="text-brand-600 text-sm">← Back to blog</Link>
+      <Link to="/blog" className="text-brand-600 text-sm inline-block py-1.5">← {L('Back to blog', 'ब्लॉग पर वापस')}</Link>
       <h1 className="text-3xl font-bold mt-3 leading-tight">{article.title}</h1>
       <div className="text-sm text-gray-500 mt-2">
         {new Date(article.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -55,10 +58,10 @@ export default function BlogArticle() {
       {/* Related */}
       {related.length > 0 && (
         <div className="mt-10">
-          <h3 className="font-bold mb-3">More travel reads</h3>
+          <h3 className="font-bold mb-3">{L('More travel reads', 'और यात्रा लेख')}</h3>
           <div className="space-y-2">
             {related.map((r) => (
-              <Link key={r.slug} to={`/blog/${r.slug}`} className="block text-brand-600 hover:underline text-sm">
+              <Link key={r.slug} to={`/blog/${r.slug}`} className="block py-1.5 text-brand-600 hover:underline text-sm">
                 {r.title}
               </Link>
             ))}

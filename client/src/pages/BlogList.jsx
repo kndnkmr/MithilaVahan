@@ -4,8 +4,11 @@ import { Link } from 'react-router-dom';
 import { ARTICLES } from '../data/blogData';
 import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
+import { useLang } from '../services/i18n';
 
 export default function BlogList() {
+  const lang = useLang();
+  const L = (en, hi) => (lang === 'hi' ? hi : en);
   // newest first (copy, don't mutate the imported array)
   const posts = [...ARTICLES].sort((a, b) => new Date(b.date) - new Date(a.date));
 
@@ -13,8 +16,8 @@ export default function BlogList() {
     <div>
       <SEO path="/blog" />
       <PageHero
-        title={<>Travel Guide & Blog</>}
-        sub={<>Tips and guides for travelling around Mithilanchal</>}
+        title={L('Travel Guide & Blog', 'यात्रा गाइड और ब्लॉग')}
+        sub={L('Tips and guides for travelling around Mithilanchal (articles in English)', 'मिथिलांचल में यात्रा के सुझाव और गाइड (लेख अंग्रेज़ी में हैं)')}
       />
 
       <div className="max-w-5xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -30,7 +33,7 @@ export default function BlogList() {
               <div className="text-xs text-gray-500 mb-1">{p.readTime} read</div>
               <div className="font-semibold leading-snug">{p.title}</div>
               <p className="text-sm text-gray-600 mt-1 flex-1">{p.description}</p>
-              <span className="text-brand-600 text-sm font-medium mt-3">Read more →</span>
+              <span className="text-brand-600 text-sm font-medium mt-3">{L('Read more', 'आगे पढ़ें')} →</span>
             </div>
           </Link>
         ))}
