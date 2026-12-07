@@ -10,6 +10,7 @@ import SEO from '../components/SEO';
 import VerifiedBadge from '../components/VerifiedBadge';
 import LoadingBlock from '../components/LoadingBlock';
 import ShareButton from '../components/ShareButton';
+import { useAuth } from '../context/AuthContext';
 
 function Stars({ value }) {
   const full = Math.round(value || 0);
@@ -20,17 +21,23 @@ const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truc
 
 export default function DriverProfile() {
   const { id } = useParams();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    driverAPI.profile(id)
+    if (authLoading) return; // wait to know whether the viewer is the driver (their own visits are not counted)
+    let counted = false;
+    try { counted = sessionStorage.getItem(`mv_pv_${id}`) === '1'; } catch { /* ignore */ }
+    const count = !counted && user?.id !== id;
+    if (count) { try { sessionStorage.setItem(`mv_pv_${id}`, '1'); } catch { /* ignore */ } }
+    driverAPI.profile(id, count)
       .then((r) => setData(r.data))
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, authLoading, user?.id]);
 
   if (loading) return <LoadingBlock />;
   if (notFound || !data) {

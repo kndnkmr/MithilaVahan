@@ -73,6 +73,12 @@ const userSchema = new mongoose.Schema(
     referredBy: { type: String, default: '' }, // referral code of whoever referred them
     referralCount: { type: Number, default: 0 },
 
+    // Driver: visits to the public profile (see utils/profileViews.js)
+    profileViews: {
+      month: { type: String, default: '' },
+      count: { type: Number, default: 0 },
+      total: { type: Number, default: 0 },
+    },
     // Password reset
     resetPasswordToken: { type: String, default: undefined },
     resetPasswordExpire: { type: Date, default: undefined },

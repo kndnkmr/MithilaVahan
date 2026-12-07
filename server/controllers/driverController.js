@@ -48,4 +48,33 @@ async function submitDocuments(req, res) {
   });
 }
 
-module.exports = { setOnline, submitDocuments };
+// GET /api/drivers/me/stats — numbers for the driver's "Promote me" tab (this month, India time).
+async function myStats(req, res) {
+  try {
+    const Trip = require('../models/Trip');
+    const Vehicle = require('../models/Vehicle');
+    const { monthStart, monthKey, viewsThisMonth } = require('../utils/profileViews');
+    const since = monthStart();
+    const me = await User.findById(req.user._id).select('profileViews ratingAvg ratingCount');
+    const vehicleIds = (await Vehicle.find({ owner: req.user._id }).select('_id')).map((v) => v._id);
+    const [requestsForMyVehicles, done] = await Promise.all([
+      vehicleIds.length ? Trip.countDocuments({ vehicle: { $in: vehicleIds }, createdAt: { $gte: since } }) : 0,
+      Trip.find({ driver: req.user._id, status: 'completed', completedAt: { $gte: since } }).select('finalFare'),
+    ]);
+    const views = viewsThisMonth(me?.profileViews);
+    res.json({
+      month: monthKey(),
+      views: views.month,
+      viewsTotal: views.total,
+      requestsForMyVehicles,
+      tripsCompleted: done.length,
+      earned: done.reduce((n, t) => n + (t.finalFare || 0), 0),
+      ratingAvg: me?.ratingAvg || 0,
+      ratingCount: me?.ratingCount || 0,
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to load stats', error: err.message });
+  }
+}
+
+module.exports = { setOnline, submitDocuments, myStats };

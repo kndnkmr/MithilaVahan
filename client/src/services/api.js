@@ -104,7 +104,9 @@ export const driverAPI = {
   setOnline: (isOnline) => api.put('/drivers/online', { isOnline }),
   submitDocuments: (data) => api.put('/drivers/documents', data),
   reviews: (id) => api.get(`/drivers/${id}/reviews`),
-  profile: (id) => api.get(`/drivers/${id}/profile`),
+  // count=true asks the server to count this visit (the page sends it for everyone except the driver).
+  profile: (id, count = false) => api.get(`/drivers/${id}/profile`, count ? { params: { count: 1 } } : undefined),
+  myStats: () => api.get('/drivers/me/stats'),
 };
 
 export const pushAPI = {

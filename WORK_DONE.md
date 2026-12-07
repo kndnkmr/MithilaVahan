@@ -314,3 +314,4 @@ Full end-to-end verification against the **live** app passed:
 - "Refer & earn" renamed to "Invite friends" everywhere (no reward exists; it only counts signups). Page is now bilingual.
 - Driver dashboard has a "Promote me" tab (`components/PromoteMe.jsx`): personal link (`/d/<id>`), Share / SMS / copy link / copy message, QR code with PNG download, printable A5 card. Links carry `utm_source=driver_*` so shares are countable. Added `qrcode.react`.
 - `/install` page share row: added Email and "Copy message"; links now always use the www site with `utm_source=share`.
+- Driver "Promote me" stats strip: profile visits this month (plus total), requests naming the driver's vehicles, trips completed and fares collected this month. Visits are counted once per visitor per 30 minutes, never for the driver themself (`utils/profileViews.js`, `GET /api/drivers/me/stats`, `?count=1` on the profile call). Counts are monthly in India time.

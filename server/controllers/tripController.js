@@ -498,6 +498,7 @@ async function driverReviews(req, res) {
 // GET /api/drivers/:id/profile  (PUBLIC) — privacy-safe public driver profile
 // for a trust page: first name, rating, trips completed, their vehicles, and
 // recent reviews. No phone/email/exact identity.
+const profileSeen = new Map(); // who opened which profile recently (in memory is enough for a throttle)
 async function driverProfile(req, res) {
   try {
     const driver = await User.findById(req.params.id)
@@ -506,6 +507,14 @@ async function driverProfile(req, res) {
       return res.status(404).json({ message: 'Driver not found' });
     }
 
+    // The page asks to be counted (?count=1) only when the viewer is not the driver. One count per visitor per 30 min.
+    if (req.query.count === '1') {
+      const { shouldCountView, bumpViews } = require('../utils/profileViews');
+      if (shouldCountView(profileSeen, req.ip, String(driver._id))) {
+        const fresh = await User.findById(driver._id).select('profileViews');
+        await User.updateOne({ _id: driver._id }, { $set: { profileViews: bumpViews(fresh?.profileViews) } });
+      }
+    }
     const Vehicle = require('../models/Vehicle');
     const [completed, trips, vehicles] = await Promise.all([
       Trip.countDocuments({ driver: driver._id, status: 'completed' }),

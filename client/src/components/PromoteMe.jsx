@@ -1,8 +1,9 @@
 // Driver "Promote me" tab: the driver's own public link, a QR code, a printable card, and one-tap share.
 // Everything points at the real production site, whatever domain the dashboard is open on.
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { QRCodeCanvas } from 'qrcode.react';
+import { driverAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
 import { shareLink, SITE_URL, WHATSAPP_NUMBER } from '../services/share';
@@ -14,6 +15,8 @@ export default function PromoteMe() {
   const lang = useLang();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   const qrRef = useRef(null);
+  const [stats, setStats] = useState(null);
+  useEffect(() => { driverAPI.myStats().then((r) => setStats(r.data)).catch(() => {}); }, []);
   const first = String(user?.name || '').trim().split(/\s+/)[0] || 'MithilaVahan driver';
   const link = `${SITE_URL}/d/${user?.id}`;
   const tagged = (src) => `${link}?utm_source=${src}&utm_medium=driver`;
@@ -56,6 +59,27 @@ ${phone ? `<p><b>${phone}</b></p>` : ''}<p class="s">कोई कमीशन �
         {L('Get your own booking link. Put the QR on your vehicle or shop, and send the link to people who already know you.',
           'अपना खुद का बुकिंग लिंक पाएँ। QR अपनी गाड़ी या दुकान पर लगाएँ और जान-पहचान के लोगों को लिंक भेजें।')}
       </p>
+      {stats && (
+        <div className="mb-4">
+          <div className="text-xs font-semibold text-ink-900/55 mb-2">{L('This month', 'इस महीने')}</div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              [stats.views, L('Profile visits', 'प्रोफ़ाइल विज़िट')],
+              [stats.requestsForMyVehicles, L('Requests for your vehicles', 'आपके वाहनों के अनुरोध')],
+              [stats.tripsCompleted, L('Trips completed', 'पूरी हुई ट्रिप')],
+              [`₹${(stats.earned || 0).toLocaleString('en-IN')}`, L('Fares collected', 'कमाया किराया')],
+            ].map(([n, label]) => (
+              <div key={label} className="card p-3.5">
+                <div className="font-display text-2xl font-extrabold text-ink-900">{n}</div>
+                <div className="text-xs text-ink-900/55 leading-snug">{label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-ink-900/45 mt-1.5">
+            {L(`Total profile visits so far: ${stats.viewsTotal}. Your own visits are not counted.`, `अब तक कुल विज़िट: ${stats.viewsTotal}। आपकी अपनी विज़िट नहीं गिनी जातीं।`)}
+          </p>
+        </div>
+      )}
       <div className={card}>
         <div className="text-xs font-semibold text-ink-900/55 mb-1">{L('Your link', 'आपका लिंक')}</div>
         <div className="text-sm break-all mb-3">{link}</div>
