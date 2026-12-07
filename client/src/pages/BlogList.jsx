@@ -33,7 +33,7 @@ export default function BlogList() {
               )}
             </div>
             <div className="p-4 flex flex-col flex-1">
-              <div className="text-xs text-gray-500 mb-1">{p.readTime} {L('read', 'पढ़ने का समय')}{lang === 'hi' ? ' · अंग्रेज़ी में' : ''}</div>
+              <div className="text-xs text-gray-500 mb-1">{p.readTime} {L('read', 'पढ़ने का समय')}</div>
               <div className="font-semibold leading-snug">{lang === 'hi' && BLOG_HI[p.slug] ? BLOG_HI[p.slug][0] : p.title}</div>
               <p className="text-sm text-gray-600 mt-1 flex-1">{lang === 'hi' && BLOG_HI[p.slug] ? BLOG_HI[p.slug][1] : p.description}</p>
               <span className="text-brand-600 text-sm font-medium mt-3">{L('Read more', 'आगे पढ़ें')} →</span>

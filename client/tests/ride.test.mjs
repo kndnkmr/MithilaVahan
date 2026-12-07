@@ -64,3 +64,14 @@ test('every blog article has a Hindi title and summary', async () => {
   const { ARTICLES } = await import('../src/data/blogData.js');
   for (const a of ARTICLES) assert.ok(BLOG_HI[a.slug] && BLOG_HI[a.slug][0] && BLOG_HI[a.slug][1], a.slug);
 });
+
+test('every blog article has Hindi text that lines up with the English, block by block', async () => {
+  const { BLOG_BODY_HI } = await import('../src/data/blogBodyHi.js');
+  const { ARTICLES } = await import('../src/data/blogData.js');
+  for (const a of ARTICLES) {
+    const hi = BLOG_BODY_HI[a.slug];
+    assert.ok(hi && hi.cta, a.slug);
+    assert.strictEqual(hi.body.length, a.body.length, `${a.slug}: ${hi.body.length} Hindi blocks for ${a.body.length} English`);
+    hi.body.forEach((t, i) => assert.ok(/[\u0900-\u097F]/.test(t), `${a.slug} block ${i}`));
+  }
+});

@@ -8,11 +8,13 @@ import { useLang } from '../services/i18n';
 import { PHOTOS } from '../data/placePhotos';
 import { PhotoCredit } from '../components/PhotoCredit';
 import { BLOG_HI } from '../data/blogHi';
+import { BLOG_BODY_HI } from '../data/blogBodyHi';
 
 export default function BlogArticle() {
   const { slug } = useParams();
   const lang = useLang();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
+  const hiBody = lang === 'hi' && BLOG_BODY_HI[slug] ? BLOG_BODY_HI[slug].body : null;
   const article = getArticle(slug);
 
   if (!article) {
@@ -31,7 +33,7 @@ export default function BlogArticle() {
       <Link to="/blog" className="text-brand-600 text-sm inline-block py-1.5">← {L('Back to blog', 'ब्लॉग पर वापस')}</Link>
       <h1 className="text-3xl font-bold mt-3 leading-tight">{lang === 'hi' && BLOG_HI[slug] ? BLOG_HI[slug][0] : article.title}</h1>
       {lang === 'hi' && BLOG_HI[slug] && (
-        <p className="mt-2 text-sm bg-paper-200/70 border border-ink-900/10 rounded-xl px-3 py-2 text-ink-900/75">{BLOG_HI[slug][1]} यह लेख अभी अंग्रेज़ी में है।</p>
+        <p className="mt-2 text-ink-900/70">{BLOG_HI[slug][1]}</p>
       )}
       <div className="text-sm text-gray-500 mt-2">
         {new Date(article.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -48,19 +50,21 @@ export default function BlogArticle() {
       )}
 
       <div className="mt-6 space-y-4">
-        {article.body.map((block, i) =>
-          block.type === 'h' ? (
-            <h2 key={i} className="text-xl font-bold text-gray-900 mt-6">{block.text}</h2>
+        {article.body.map((block, i) => {
+          // Hindi text lines up block by block with the English (data/blogBodyHi.js).
+          const text = (hiBody && hiBody[i]) || block.text;
+          return block.type === 'h' ? (
+            <h2 key={i} className="text-xl font-bold text-gray-900 mt-6">{text}</h2>
           ) : (
-            <p key={i} className="text-gray-700 leading-relaxed">{block.text}</p>
-          )
-        )}
+            <p key={i} className="text-gray-700 leading-relaxed">{text}</p>
+          );
+        })}
       </div>
 
       {/* CTA */}
       {article.cta && (
         <div className="mt-8 card p-5 text-center bg-brand-50 border-brand-100">
-          <Link to={article.cta.to} className="btn-primary inline-block">{article.cta.label}</Link>
+          <Link to={article.cta.to} className="btn-primary inline-block">{(lang === 'hi' && BLOG_BODY_HI[slug]?.cta) || article.cta.label}</Link>
         </div>
       )}
 
