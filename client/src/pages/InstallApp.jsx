@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import SEO from '../components/SEO';
+import { useLang } from '../services/i18n';
 import { SITE_URL } from '../services/share';
 
 function isStandalone() {
@@ -14,9 +15,11 @@ function isIOS() {
 
 const SITE = `${SITE_URL}/?utm_source=share&utm_medium=install_page`;
 const SHARE_TEXT =
-  'Book cars, autos, tempos, buses & trucks with a driver in Darbhanga & Muzaffarpur — MithilaVahan.';
+  'MithilaVahan: book a cab or auto with a driver in Darbhanga & Muzaffarpur, no commission. / दरभंगा और मुज़फ़्फ़रपुर में ड्राइवर के साथ कैब या ऑटो बुक करें।';
 
 export default function InstallApp() {
+  const lang = useLang();
+  const L = (en, hi) => (lang === 'hi' ? hi : en);
   const [deferred, setDeferred] = useState(null);
   const [installed, setInstalled] = useState(isStandalone());
 
@@ -40,24 +43,24 @@ export default function InstallApp() {
       await deferred.userChoice;
       setDeferred(null);
     } else if (isIOS()) {
-      toast('On iPhone: tap the Share button, then "Add to Home Screen".', { duration: 6000, icon: '📲' });
+      toast(L('On iPhone: tap the Share button, then "Add to Home Screen".', 'iPhone पर: शेयर बटन दबाएँ, फिर "Add to Home Screen"।'), { duration: 6000, icon: '📲' });
     } else {
-      toast('Open this site in Chrome on your phone, then tap Install.', { duration: 5000 });
+      toast(L('Open this site in Chrome on your phone, then tap Install.', 'फ़ोन में Chrome पर यह साइट खोलें, फिर Install दबाएँ।'), { duration: 5000 });
     }
   };
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(SITE);
-      toast.success('Link copied');
+      toast.success(L('Link copied', 'लिंक कॉपी हो गया'));
     } catch {
-      toast.error('Could not copy');
+      toast.error(L('Could not copy', 'कॉपी नहीं हुआ'));
     }
   };
 
   const copyMessage = async () => {
-    try { await navigator.clipboard.writeText(`${SHARE_TEXT} ${SITE}`); toast.success('Message copied'); }
-    catch { toast.error('Could not copy'); }
+    try { await navigator.clipboard.writeText(`${SHARE_TEXT} ${SITE}`); toast.success(L('Message copied', 'संदेश कॉपी हो गया')); }
+    catch { toast.error(L('Could not copy', 'कॉपी नहीं हुआ')); }
   };
   const nativeShare = async () => {
     if (navigator.share) {
@@ -81,23 +84,23 @@ export default function InstallApp() {
   return (
     <div className="max-w-xl mx-auto px-4 py-10">
       <SEO path="/install" />
-      <h1 className="text-2xl font-bold mb-2">Get the MithilaVahan app</h1>
+      <h1 className="text-2xl font-bold mb-2">{L('Get the MithilaVahan app', 'MithilaVahan ऐप पाएँ')}</h1>
       <p className="text-gray-600 mb-6">
-        Install it on your phone for one-tap booking, live tracking and trip alerts.
+        {L('Install it on your phone for one-tap booking, live tracking and trip alerts.', 'एक टैप में बुकिंग, लाइव ट्रैकिंग और ट्रिप अलर्ट के लिए इसे फ़ोन पर इंस्टॉल करें।')}
       </p>
 
       {/* Install */}
       <div className="bg-white border rounded-xl p-5 mb-6">
         {installed ? (
-          <div className="text-green-700 font-medium">✓ App is installed on this device.</div>
+          <div className="text-green-700 font-medium">✓ {L('App is installed on this device.', 'इस फ़ोन पर ऐप इंस्टॉल है।')}</div>
         ) : (
           <>
             <button onClick={install} className="bg-brand-500 text-white px-6 py-3 rounded-lg font-semibold w-full sm:w-auto">
-              📲 Install app
+              📲 {L('Install app', 'ऐप इंस्टॉल करें')}
             </button>
             <div className="mt-4 text-sm text-gray-600 space-y-2">
-              <div><b>Android / Chrome:</b> tap "Install app" above (or the ⋮ menu → "Install app").</div>
-              <div><b>iPhone / Safari:</b> tap the Share icon <span className="font-mono">⬆️</span>, then "Add to Home Screen".</div>
+              <div><b>Android / Chrome:</b> {L('tap "Install app" above (or the ⋮ menu → "Install app").', 'ऊपर "ऐप इंस्टॉल करें" दबाएँ (या ⋮ मेनू → "Install app")।')}</div>
+              <div><b>iPhone / Safari:</b> {L('tap the Share icon', 'शेयर आइकन दबाएँ')} <span className="font-mono">⬆️</span>{L(', then "Add to Home Screen".', ', फिर "Add to Home Screen"।')}</div>
             </div>
           </>
         )}
@@ -105,7 +108,7 @@ export default function InstallApp() {
 
       {/* Share */}
       <div className="bg-white border rounded-xl p-5">
-        <h2 className="font-semibold mb-3">Share MithilaVahan</h2>
+        <h2 className="font-semibold mb-3">{L('Share MithilaVahan', 'MithilaVahan शेयर करें')}</h2>
         <div className="flex flex-wrap gap-2 mb-3">
           {shareLinks.map(([label, url, color]) => (
             <a key={label} href={url} target="_blank" rel="noreferrer"
@@ -115,9 +118,9 @@ export default function InstallApp() {
           ))}
         </div>
         <div className="flex gap-2">
-          <button onClick={nativeShare} className="border px-4 py-2 rounded-md text-sm">More…</button>
-          <button onClick={copyLink} className="border px-4 py-2 rounded-md text-sm">Copy link</button>
-          <button onClick={copyMessage} className="border px-4 py-2 rounded-md text-sm">Copy message</button>
+          <button onClick={nativeShare} className="border px-4 py-2 rounded-md text-sm">{L('More…', 'और…')}</button>
+          <button onClick={copyLink} className="border px-4 py-2 rounded-md text-sm">{L('Copy link', 'लिंक कॉपी करें')}</button>
+          <button onClick={copyMessage} className="border px-4 py-2 rounded-md text-sm">{L('Copy message', 'संदेश कॉपी करें')}</button>
         </div>
         <p className="text-xs text-gray-400 mt-3 break-all">{SITE}</p>
       </div>

@@ -11,6 +11,8 @@ import VerifiedBadge from '../components/VerifiedBadge';
 import LoadingBlock from '../components/LoadingBlock';
 import ShareButton from '../components/ShareButton';
 import { useAuth } from '../context/AuthContext';
+import { useLang } from '../services/i18n';
+import { vehicleTypeLabel } from '../data/ride';
 
 function Stars({ value }) {
   const full = Math.round(value || 0);
@@ -22,6 +24,8 @@ const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truc
 export default function DriverProfile() {
   const { id } = useParams();
   const { user, loading: authLoading } = useAuth();
+  const lang = useLang();
+  const L = (en, hi) => (lang === 'hi' ? hi : en);
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +47,7 @@ export default function DriverProfile() {
   if (notFound || !data) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">
-        Driver not found. <Link to="/vehicles" className="text-brand-600">Browse vehicles</Link>
+        {L('Driver not found.', 'ड्राइवर नहीं मिला।')} <Link to="/vehicles" className="text-brand-600">{L('Browse vehicles', 'गाड़ियाँ देखें')}</Link>
       </div>
     );
   }
@@ -74,7 +78,7 @@ export default function DriverProfile() {
               {driver.ratingCount > 0 ? (
                 <><Stars value={driver.ratingAvg} /> {driver.ratingAvg} ({driver.ratingCount}) · </>
               ) : null}
-              {driver.tripsCompleted} trips{driver.city ? ` · ${driver.city}` : ''}
+              {driver.tripsCompleted} {L('trips', 'ट्रिप')}{driver.city ? ` · ${driver.city}` : ''}
             </div>
           </div>
           <ShareButton variant="light" title={`${driver.name} on MithilaVahan`} text={`Book ${driver.name}, a verified MithilaVahan driver${driver.city ? ` in ${driver.city}` : ''}.`} path={`/d/${id}`} from="driver-profile" />
@@ -83,10 +87,15 @@ export default function DriverProfile() {
       </section>
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
+        {vehicles?.length > 0 && (
+          <button onClick={() => navigate(`/book?vehicleId=${vehicles[0]._id}&type=${vehicles[0].type}&city=${encodeURIComponent(vehicles[0].city)}`)} className="btn-primary w-full !py-3.5 text-base">
+            {L(`Book ${driver.name}`, `${driver.name} को बुक करें`)}{vehicles.length > 1 ? ` · ${vehicles[0].model}` : ''}
+          </button>
+        )}
         {/* Vehicles */}
         {vehicles?.length > 0 && (
           <section>
-            <h2 className="font-bold text-lg mb-3">Vehicles</h2>
+            <h2 className="font-bold text-lg mb-3">{L('Vehicles', 'गाड़ियाँ')}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {vehicles.map((v) => (
                 <button key={v._id} onClick={() => navigate(`/vehicles/${v._id}`)}
@@ -98,12 +107,12 @@ export default function DriverProfile() {
                       {TYPE_EMOJI[v.type] || '🚗'}
                     </span>
                     {v.isLuxury && (
-                      <span className="absolute bottom-2 right-2 text-[11px] font-semibold bg-amber-500 text-white px-2 py-0.5 rounded-full">✨ Luxury</span>
+                      <span className="absolute bottom-2 right-2 text-[11px] font-semibold bg-amber-500 text-white px-2 py-0.5 rounded-full">✨ {L('Luxury', 'लक्ज़री')}</span>
                     )}
                   </div>
                   <div className="p-3">
-                    <div className="font-medium capitalize">{v.type} · {v.model}</div>
-                    <div className="text-sm text-gray-500">{v.city} · {v.capacity} seats</div>
+                    <div className="font-medium">{v.model} <span className="text-ink-900/45">· {vehicleTypeLabel(v.type, lang)}</span></div>
+                    <div className="text-sm text-gray-500">{v.city} · {v.capacity} {L('seats', 'सीट')}</div>
                   </div>
                 </button>
               ))}
@@ -113,7 +122,7 @@ export default function DriverProfile() {
 
         {/* Reviews */}
         <section>
-          <h2 className="font-bold text-lg mb-3">Rider reviews</h2>
+          <h2 className="font-bold text-lg mb-3">{L('Rider reviews', 'यात्रियों की समीक्षा')}</h2>
           {reviews?.length > 0 ? (
             <div className="space-y-3">
               {reviews.map((r, i) => (
@@ -127,7 +136,7 @@ export default function DriverProfile() {
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">No written reviews yet.</p>
+            <p className="text-gray-500 text-sm">{L('No written reviews yet.', 'अभी कोई लिखित समीक्षा नहीं।')}</p>
           )}
         </section>
       </div>
