@@ -148,3 +148,42 @@ test('admin-only routes refuse riders and guests', async () => {
   assert.equal((await api('GET', '/admin/funnel', { token: rider.body.token })).status, 403);
   assert.equal((await api('GET', '/admin/users/search?q=ravi')).status, 401);
 });
+
+test('cancelling: reasons, a driver drop-out reopens the request, no-show waits 15 minutes', async () => {
+  const Trip = require('../models/Trip');
+  const rider = await register('Rina Jha', '9877777777', 'rider');
+  const dLogin = await api('POST', '/auth/login', { body: { phone: '9833333333', password: 'secret123' } }); // Mohan, approved and online
+  const driver = dLogin.body.token;
+  const book = async () => (await api('POST', '/trips', { token: rider.token, body: { city: 'Darbhanga', mode: 'trip', vehicleType: 'car', pickup: { address: 'Bazar' } } })).body.trip._id;
+
+  // Before anyone accepts: free cancel
+  const t1 = await book();
+  assert.equal((await api('PUT', `/trips/${t1}/cancel`, { token: rider.token, body: {} })).status, 200);
+
+  // Driver accepts, then drops out: needs a reason, and the request goes back to "requested"
+  const t2 = await book();
+  assert.equal((await api('PUT', `/trips/${t2}/accept`, { token: driver, body: {} })).status, 200);
+  assert.equal((await api('PUT', `/trips/${t2}/cancel`, { token: driver, body: { reason: '' } })).status, 400);
+  const drop = await api('PUT', `/trips/${t2}/cancel`, { token: driver, body: { reason: 'Puncture on the way' } });
+  assert.equal(drop.status, 200); assert.equal(drop.body.reopened, true);
+  const back = await Trip.findById(t2).lean();
+  assert.equal(back.status, 'requested'); assert.equal(back.driver, null);
+  assert.equal(back.dropouts.length, 1); assert.equal(back.dropouts[0].reason, 'Puncture on the way');
+
+  // Accepted again; no-show is refused right away, allowed after 15 minutes past pickup
+  assert.equal((await api('PUT', `/trips/${t2}/accept`, { token: driver, body: {} })).status, 200);
+  const early = await api('PUT', `/trips/${t2}/cancel`, { token: driver, body: { reason: 'rider_no_show' } });
+  assert.equal(early.status, 400); assert.match(early.body.message, /wait for the rider/);
+  await Trip.updateOne({ _id: t2 }, { $set: { scheduledAt: new Date(Date.now() - 20 * 60000), acceptedAt: new Date(Date.now() - 25 * 60000) } });
+  const ns = await api('PUT', `/trips/${t2}/cancel`, { token: driver, body: { reason: 'rider_no_show' } });
+  assert.equal(ns.status, 200);
+  const closed = await Trip.findById(t2).lean();
+  assert.equal(closed.status, 'cancelled'); assert.equal(closed.noShow, true); assert.equal(closed.cancelledBy, 'driver');
+
+  // Rider cancelling after accept is a late cancel and needs a reason
+  const t3 = await book();
+  await api('PUT', `/trips/${t3}/accept`, { token: driver, body: {} });
+  assert.equal((await api('PUT', `/trips/${t3}/cancel`, { token: rider.token, body: {} })).status, 400);
+  assert.equal((await api('PUT', `/trips/${t3}/cancel`, { token: rider.token, body: { reason: 'Plan changed' } })).status, 200);
+  assert.equal((await Trip.findById(t3).lean()).lateCancel, true);
+});

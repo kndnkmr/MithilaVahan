@@ -353,6 +353,11 @@ export default function TripCard({ trip, role, onAction }) {
         </div>
       )}
 
+      {role === 'rider' && trip.status === 'requested' && trip.dropouts?.length > 0 && (
+        <p className="mt-3 text-sm bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2">
+          {t('driverDroppedOut')}
+        </p>
+      )}
       {/* Actions — consistent rounded-lg shape; semantic colors kept */}
       {onAction && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -368,9 +373,13 @@ export default function TripCard({ trip, role, onAction }) {
             <button onClick={() => onAction('complete', trip)}
               className="bg-leaf-600 text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-leaf-700 active:scale-[0.98] transition">{t('complete')}</button>
           )}
-          {['requested', 'accepted'].includes(trip.status) && (
+          {((role === 'rider' && ['requested', 'accepted'].includes(trip.status)) || (role === 'driver' && trip.status === 'accepted')) && (
             <button onClick={() => onAction('cancel', trip)}
-              className="border border-ink-900/15 text-ink-900/65 text-sm font-medium px-4 py-2 rounded-xl hover:border-red-300 hover:text-red-600 transition">{t('cancel')}</button>
+              className="border border-ink-900/15 text-ink-900/65 text-sm font-medium px-4 py-2 rounded-xl hover:border-red-300 hover:text-red-600 transition">{role === 'driver' ? t('dropOut') : t('cancel')}</button>
+          )}
+          {role === 'driver' && trip.status === 'accepted' && (
+            <button onClick={() => onAction('noshow', trip)}
+              className="border border-ink-900/15 text-ink-900/65 text-sm font-medium px-4 py-2 rounded-xl hover:border-amber-300 hover:text-amber-800 transition">{t('noShow')}</button>
           )}
           {role === 'rider' && trip.status === 'completed' && !trip.rating && (
             <button onClick={() => onAction('rate', trip)}

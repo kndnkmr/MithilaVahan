@@ -135,6 +135,17 @@ export default function DriverDashboard() {
     // Actions needing input open a modal.
     if (action === 'complete') return setCompleteTrip(trip);
     if (action === 'cancel') return setCancelTrip(trip);
+    if (action === 'noshow') {
+      if (!window.confirm(L('noShowConfirm'))) return;
+      try {
+        await tripAPI.cancel(trip._id, { reason: 'rider_no_show' });
+        toast.success(L('noShow'));
+        loadAll();
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Failed');
+      }
+      return;
+    }
     try {
       if (action === 'accept') {
         // Prefer a matching approved vehicle if the driver has one.
@@ -175,8 +186,8 @@ export default function DriverDashboard() {
     const trip = cancelTrip;
     setCancelTrip(null);
     try {
-      await tripAPI.cancel(trip._id, { reason: values.reason || '' });
-      toast.success('Trip cancelled');
+      const r = await tripAPI.cancel(trip._id, { reason: values.reason || '' });
+      toast.success(r.data.message || 'Done');
       loadAll();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
@@ -319,10 +330,10 @@ export default function DriverDashboard() {
       />
       <PromptModal
         open={!!cancelTrip}
-        title={L('cancelTripTitle')}
-        description={L('cancelTripDesc')}
-        fields={[{ name: 'reason', label: L('reasonOptional'), type: 'textarea', placeholder: 'e.g. Vehicle issue' }]}
-        submitText={L('cancelTripTitle')}
+        title={L('dropOut')}
+        description={L('dropOutDesc')}
+        fields={[{ name: 'reason', label: L('reasonRequired'), type: 'textarea', placeholder: 'e.g. Vehicle issue', required: true }]}
+        submitText={L('dropOut')}
         cancelText={L('keepTrip')}
         onCancel={() => setCancelTrip(null)}
         onSubmit={doCancel}

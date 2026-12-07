@@ -53,7 +53,14 @@ async function userOverview(req, res) {
     Enquiry.find({ $or: [{ user: user._id }, { phone: user.phone }] }).sort({ createdAt: -1 }).limit(5).select('type status details createdAt').lean(),
     Complaint.find({ user: user._id }).sort({ createdAt: -1 }).limit(5).select('subject status createdAt').lean(),
   ]);
-  res.json({ user, trips, tripCount, vehicles, enquiries, complaints });
+  // Reliability over the last 30 days: late cancels, drop-outs (drivers) and no-shows (riders).
+  const since = new Date(Date.now() - 30 * 86400000);
+  const [lateCancels, dropouts, noShows] = await Promise.all([
+    Trip.countDocuments({ ...tripFilter, lateCancel: true, cancelledBy: user.role, updatedAt: { $gte: since } }),
+    user.role === 'driver' ? Trip.countDocuments({ dropouts: { $elemMatch: { driver: user._id, at: { $gte: since } } } }) : 0,
+    user.role === 'rider' ? Trip.countDocuments({ rider: user._id, noShow: true, updatedAt: { $gte: since } }) : 0,
+  ]);
+  res.json({ user, trips, tripCount, vehicles, enquiries, complaints, reliability: { lateCancels, dropouts, noShows } });
 }
 
 // PUT /api/admin/users/:id/profile  { name, city, whatsappNumber, upiId, upiNumber }

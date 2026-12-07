@@ -278,38 +278,61 @@ async function updateStatus(req, res) {
   }
 }
 
-// PUT /api/trips/:id/cancel  (rider or driver cancels)
+// PUT /api/trips/:id/cancel  { reason }  (rider, driver or admin; rules in utils/cancelRules.js)
 async function cancelTrip(req, res) {
   try {
     const trip = await Trip.findById(req.params.id).populate(POPULATE);
     if (!trip) return res.status(404).json({ message: 'Trip not found' });
-
     const isRider = String(trip.rider._id) === String(req.user._id);
     const isDriver = trip.driver && String(trip.driver._id) === String(req.user._id);
     if (!isRider && !isDriver && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Not your trip' });
     }
-    if (['completed', 'cancelled'].includes(trip.status)) {
-      return res.status(400).json({ message: `Trip already ${trip.status}` });
+    const actor = req.user.role === 'admin' ? 'admin' : isRider ? 'rider' : 'driver';
+    const reason = String((req.body && req.body.reason) || '').trim().slice(0, 300);
+    const { decideCancel } = require('../utils/cancelRules');
+    const decision = decideCancel({ trip, actor, reason });
+    if (decision.action === 'refuse') return res.status(400).json({ message: decision.message });
+    const alerts = require('../utils/tripAlerts');
+
+    if (decision.action === 'reopen') {
+      // The driver drops out; the rider keeps the booking and other drivers are told.
+      const droppedId = trip.driver._id;
+      const updated = await Trip.findOneAndUpdate(
+        { _id: trip._id, status: 'accepted', driver: droppedId },
+        { $set: { status: 'requested', driver: null, vehicle: null, acceptedAt: null }, $push: { dropouts: { driver: droppedId, reason, at: new Date() } } },
+        { new: true }
+      ).populate(POPULATE);
+      if (!updated) return res.status(409).json({ message: 'This trip changed. Please refresh.' });
+      emitToUser(String(updated.rider._id), 'trip:updated', updated);
+      sendPushToUser(updated.rider._id, {
+        title: 'Finding you another driver / दूसरा ड्राइवर ढूँढ रहे हैं',
+        body: `Your driver had to drop out (${reason.slice(0, 60)}). Your booking is still on and other drivers have been told.`,
+        url: '/trips',
+      });
+      alerts.reopenAfterDropout(updated, droppedId).catch(() => {});
+      alerts.checkDriverDropouts(droppedId, req.user.name).catch(() => {});
+      return res.json({ message: 'You are off this trip. The rider keeps the booking and other drivers have been told.', trip: forDrivers(updated), reopened: true });
     }
 
     trip.status = 'cancelled';
-    trip.cancellationReason = req.body.reason || '';
-    trip.cancelledBy = req.user.role === 'admin' ? 'admin' : isRider ? 'rider' : 'driver';
+    trip.cancellationReason = decision.noShow ? 'Rider did not show up' : reason;
+    trip.cancelledBy = actor;
+    trip.lateCancel = !!decision.late;
+    trip.noShow = !!decision.noShow;
     await trip.save();
-
     // Notify the other party. When an admin cancels, both rider and driver are told.
-    const notifyIds = req.user.role === 'admin'
+    const notifyIds = actor === 'admin'
       ? [trip.rider._id, trip.driver && trip.driver._id]
       : [isRider ? trip.driver && trip.driver._id : trip.rider._id];
     for (const notifyUserId of notifyIds.filter(Boolean)) {
       emitToUser(String(notifyUserId), 'trip:updated', trip);
       sendPushToUser(notifyUserId, {
         title: 'Trip cancelled',
-        body: `The ${trip.vehicleType} trip was cancelled${req.user.role === 'admin' ? ' by MithilaVahan support' : ''}.`,
+        body: `The ${trip.vehicleType} trip was cancelled${actor === 'admin' ? ' by MithilaVahan support' : ''}${trip.cancellationReason ? `: ${trip.cancellationReason.slice(0, 80)}` : '.'}`,
       });
     }
-
+    if (decision.alertAdmin) alerts.notifyAdminStartedCancel(trip, actor).catch(() => {});
     res.json({ message: 'Trip cancelled', trip });
   } catch (err) {
     console.error('[500] Failed to cancel trip:', err.message);

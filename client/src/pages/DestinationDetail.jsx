@@ -9,6 +9,7 @@ import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
 import ShareButton from '../components/ShareButton';
 import { useLang } from '../services/i18n';
+import { DEST_HI } from '../data/destinationsHi';
 
 // Indicative per-km by class — kept in sync with /fares (Fares.jsx RATES).
 const CLASSES = [
@@ -75,7 +76,7 @@ export default function DestinationDetail() {
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
         <section>
           <h2 className="font-display text-2xl font-bold mb-2">{L('About the trip', 'यात्रा के बारे में')}</h2>
-          <p className="text-gray-600 text-sm leading-relaxed">{dest.long}</p>
+          <p className="text-gray-600 text-sm leading-relaxed">{lang === 'hi' && DEST_HI[dest.name] ? DEST_HI[dest.name].long : dest.long}</p>
         </section>
 
         <section>

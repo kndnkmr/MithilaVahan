@@ -8,6 +8,7 @@ import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
 import DestinationArt from '../ui/DestinationArt';
 import { useLang } from '../services/i18n';
+import { DEST_HI } from '../data/destinationsHi';
 const CAT_HI = { 'Nearby': 'आसपास', 'Pilgrimage & Tourism': 'तीर्थ और पर्यटन', 'Major Cities': 'बड़े शहर', 'Nepal': 'नेपाल' };
 
 export default function Destinations() {
@@ -48,7 +49,7 @@ export default function Destinations() {
                         {L('Darbhanga', 'दरभंगा')} → {d.name}
                       </Link>
                       <div className="text-gray-500 text-sm mb-2">{d.km} km · {d.time}</div>
-                      <p className="text-gray-600 text-sm flex-1">{d.desc}</p>
+                      <p className="text-gray-600 text-sm flex-1">{lang === 'hi' && DEST_HI[d.name] ? DEST_HI[d.name].desc : d.desc}</p>
                       <div className="mt-4 flex gap-2">
                         <button
                           onClick={() => book(d.name)}

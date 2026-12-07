@@ -53,3 +53,8 @@ test('every tour points at a real destination and has English and Hindi text', (
   }
   assert.strictEqual(new Set(TOURS.map((t) => t.key)).size, TOURS.length);
 });
+
+test('every destination has Hindi text', async () => {
+  const { DEST_HI } = await import('../src/data/destinationsHi.js');
+  for (const d of DESTINATIONS) assert.ok(DEST_HI[d.name] && DEST_HI[d.name].desc && DEST_HI[d.name].long, d.name);
+});

@@ -209,7 +209,11 @@ export default function AdminDashboard() {
     }
   };
 
-  const setVehicleStatus = async (id, status) => {
+  const setVehicleStatus = async (id, status, v) => {
+    // Riders trust listings with real photos; a car shown with only a drawing gets far fewer bookings.
+    if (status === 'approved' && v && !(v.photos && v.photos.length)) {
+      if (!window.confirm(`${v.model} has no photos. Riders will see a drawing instead. Approve anyway? (You can ask the owner on WhatsApp to add photos.)`)) return;
+    }
     try {
       await adminAPI.setVehicleStatus(id, status);
       toast.success(`Vehicle ${status}`);
@@ -404,7 +408,7 @@ export default function AdminDashboard() {
                                 <div className="flex flex-col items-end gap-1 shrink-0">
                                   <StatusBadge status={v.approvalStatus} />
                                   {v.approvalStatus !== 'approved' && (
-                                    <button onClick={() => setVehicleStatus(v._id, 'approved')}
+                                    <button onClick={() => setVehicleStatus(v._id, 'approved', v)}
                                       className="bg-green-600 text-white text-xs px-2 py-1 rounded">Approve</button>
                                   )}
                                 </div>
@@ -543,7 +547,7 @@ export default function AdminDashboard() {
                 <StatusBadge status={v.approvalStatus} />
                 <button onClick={() => setEditingVehicle(v)} className="border text-xs px-2 py-1 rounded">Edit</button>
                 {v.approvalStatus !== 'approved' && (
-                  <button onClick={() => setVehicleStatus(v._id, 'approved')}
+                  <button onClick={() => setVehicleStatus(v._id, 'approved', v)}
                     className="bg-green-600 text-white text-xs px-2 py-1 rounded">Approve</button>
                 )}
                 {v.approvalStatus !== 'rejected' && (

@@ -244,8 +244,10 @@ export default function MyTrips() {
       <PromptModal
         open={!!cancelTrip}
         title={t('cancelTripTitle')}
-        description={t('cancelTripDesc')}
-        fields={[{ name: 'reason', label: t('reasonOptional'), type: 'textarea', placeholder: 'e.g. Plan changed' }]}
+        description={cancelTrip?.status === 'accepted' ? t('cancelAcceptedDesc') : t('cancelTripDesc')}
+        fields={[cancelTrip?.status === 'accepted'
+          ? { name: 'reason', label: t('reasonRequired'), type: 'textarea', placeholder: 'e.g. Plan changed', required: true }
+          : { name: 'reason', label: t('reasonOptional'), type: 'textarea', placeholder: 'e.g. Plan changed' }]}
         submitText={t('cancelTripTitle')}
         cancelText={t('keepTrip')}
         onCancel={() => setCancelTrip(null)}

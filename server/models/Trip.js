@@ -85,6 +85,10 @@ const tripSchema = new mongoose.Schema(
     notes: { type: String, default: '' },
     cancellationReason: { type: String, default: '' },
     cancelledBy: { type: String, enum: ['rider', 'driver', 'admin', ''], default: '' },
+    lateCancel: { type: Boolean, default: false }, // cancelled after a driver accepted
+    noShow: { type: Boolean, default: false }, // driver closed it: rider did not show up
+    // Drivers who accepted and then dropped out (the request went back to other drivers).
+    dropouts: { type: [{ driver: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, reason: String, at: Date }], default: [] },
 
     // Timestamps for lifecycle transitions
     acceptedAt: { type: Date },
@@ -127,6 +131,7 @@ const tripSchema = new mongoose.Schema(
 tripSchema.index({ status: 1, city: 1, createdAt: -1 });
 tripSchema.index({ rider: 1, createdAt: -1 });
 tripSchema.index({ driver: 1, createdAt: -1 });
+tripSchema.index({ 'dropouts.driver': 1 });
 module.exports = mongoose.model('Trip', tripSchema);
 module.exports.TRIP_STATUSES = TRIP_STATUSES;
 module.exports.TRIP_MODES = TRIP_MODES;

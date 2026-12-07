@@ -38,7 +38,14 @@ function Person({ id, onBack, onChanged }) {
               {u.isDeleted && <span className="text-xs font-semibold bg-ink-900/10 text-ink-900/70 rounded-full px-2 py-0.5">Deleted account</span>}
             </div>
           </div>
-          <div className="text-right text-sm text-ink-900/60">{d.tripCount} trips</div>
+          <div className="text-right text-sm text-ink-900/60">
+            <div>{d.tripCount} trips</div>
+            {d.reliability && (
+              <div className="text-xs mt-1">
+                Last 30 days: {d.reliability.lateCancels} late cancels{isDriver ? ` · ${d.reliability.dropouts} drop-outs` : ` · ${d.reliability.noShows} no-shows`}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {!u.isDeleted && u.role !== 'admin' && (

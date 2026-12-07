@@ -365,3 +365,17 @@ Now:
 Checked 23 pages (guest and logged-in rider) with axe-core (WCAG 2 A/AA). Before: low text contrast on most pages, unlabeled dropdowns and password boxes. Now 0 issues on all 23.
 - Button orange: `brand-600` darkened to #b0521a and primary buttons use it (white text now 5.2:1, was 3:1). Light grey text moved to darker shades. WhatsApp-green buttons use #0F7A41.
 - Every dropdown and password box has a label for screen readers.
+
+## Cancellation rules (batch 17)
+No fees (no money goes through us); the rules protect the other person (`server/utils/cancelRules.js`, policy page updated):
+- Before a driver accepts: rider cancels freely. A driver cannot cancel a request.
+- After accept: a reason is required. Rider cancel = "late cancel".
+- Driver "I can't do this trip": the trip is NOT cancelled. It goes back to "requested", other drivers are pushed, the rider is told, and the drop-out is recorded on the trip. 3 drop-outs in 30 days emails the admin.
+- Driver "Rider did not come": allowed 15 minutes after pickup time (or after accepting, if later). Marks a no-show.
+- A started trip can be cancelled only with a reason; the admin gets an email.
+- Admin → Find person shows late cancels, drop-outs and no-shows for the last 30 days.
+- Approving a vehicle with no photos now asks "Approve anyway?".
+- Modals are marked as dialogs for screen readers.
+
+## Hindi, remaining pages
+Terms, Privacy, Cancellation & Refund and About are bilingual, with a note that the English version applies if they differ. All 15 destination descriptions have Hindi (`client/src/data/destinationsHi.js`). Privacy now also mentions the anonymous page counts and that drivers see only the rider's first name until accepting.

@@ -69,8 +69,9 @@ const driverPush = (trip) => ({
 });
 
 // ---- delivery ----
-async function notifyAdmins(trip, rider, vehicle) {
+async function notifyAdmins(trip, rider, vehicle, prefix) {
   const built = adminAlert(trip, rider, vehicle);
+  if (prefix) { built.subject = `MithilaVahan: ${prefix}`; built.push.title = prefix; }
   const to = process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL;
   if (to) await sendEmail({ to, subject: built.subject, html: built.html });
   const admins = await User.find({ role: 'admin', isSuspended: { $ne: true } }).select('_id').lean();
@@ -118,4 +119,33 @@ async function releaseHeldTrip(tripId) {
   return true;
 }
 
-module.exports = { releaseHeldTrip, tripLine, pickRecipients, adminAlert, ownerPush, driverPush, notifyNewTrip, MAX_DRIVER_PUSHES };
+// A driver dropped out of an accepted trip: tell every matching online driver except them.
+async function reopenAfterDropout(trip, droppedId) {
+  emitNewTripToCity(trip.city, forDrivers(trip));
+  const { drivers } = pickRecipients({ nearestIds: [droppedId], matchingIds: await matchingDriverIds(trip) });
+  for (const id of drivers) Promise.resolve(sendPushToUser(id, driverPush(trip))).catch(() => {});
+  try { await notifyAdmins(trip, trip.rider, null, 'A driver dropped out: trip back to "requested"'); } catch (_) { /* best effort */ }
+}
+
+// Warn the admin once when a driver reaches the drop-out limit in 30 days.
+async function checkDriverDropouts(driverId, driverName) {
+  const { DRIVER_DROPOUT_ALERT } = require('./cancelRules');
+  const since = new Date(Date.now() - 30 * 86400000);
+  const n = await Trip.countDocuments({ dropouts: { $elemMatch: { driver: driverId, at: { $gte: since } } } });
+  if (n !== DRIVER_DROPOUT_ALERT) return false;
+  const to = process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL;
+  if (to) {
+    await sendEmail({ to, subject: `MithilaVahan: ${clip(driverName, 30)} dropped out of ${n} trips in 30 days`,
+      html: shell('Driver dropping out often', `<p>${esc(driverName)} accepted and then left ${n} trips in the last 30 days. Each time the rider had to wait for another driver.</p><p><a href="${SITE}/admin">Open Admin &gt; Find person</a></p>`) });
+  }
+  return true;
+}
+
+async function notifyAdminStartedCancel(trip, actor) {
+  const to = process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL;
+  if (!to) return;
+  await sendEmail({ to, subject: `MithilaVahan: a trip was cancelled after it started (by the ${actor})`,
+    html: shell('Trip cancelled mid-way', row('Trip', esc(tripLine(trip))) + row('Reason', esc(trip.cancellationReason)) + row('Rider', esc(trip.rider && trip.rider.name)) + row('Driver', esc(trip.driver && trip.driver.name)) + `<p><a href="${SITE}/admin">Open Admin &gt; Trips</a></p>`) });
+}
+
+module.exports = { reopenAfterDropout, checkDriverDropouts, notifyAdminStartedCancel, releaseHeldTrip, tripLine, pickRecipients, adminAlert, ownerPush, driverPush, notifyNewTrip, MAX_DRIVER_PUSHES };
