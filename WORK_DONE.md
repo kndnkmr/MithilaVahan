@@ -351,3 +351,7 @@ Now:
 - CORS now allows only mithilavahan.in, www.mithilavahan.in and mithilavahan.vercel.app (plus `CORS_ORIGINS` / `CLIENT_URL` env, plus localhost outside production). Same for socket.io. `server/utils/corsOrigins.js`.
 - Website headers in `client/vercel.json`: Content-Security-Policy, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy. The CSP was checked in a real browser on 11 pages with Google Analytics loading. If you add a new outside service (a new script, API or embed), add its address to the CSP or the browser will block it.
 - Server errors no longer send `err.message` to the visitor; the message is logged instead.
+
+## Abuse limits (batch 15)
+- One rider can have at most 3 requests waiting for a driver and 10 requests in 24 hours (`server/utils/tripLimits.js`, answers 429 with an English + Hindi message). Adjust `MAX_OPEN` / `MAX_PER_DAY` there.
+- Enquiries: 6 per hour per connection. Complaints: 8 per hour per connection.

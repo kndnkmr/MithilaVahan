@@ -33,6 +33,14 @@ async function requestTrip(req, res) {
       return res.status(400).json({ message: 'City, vehicle type, and pickup address are required' });
     }
 
+    // One account cannot flood drivers: a few waiting requests, and a daily cap.
+    const { checkTripLimits } = require('../utils/tripLimits');
+    const [waiting, last24h] = await Promise.all([
+      Trip.countDocuments({ rider: req.user._id, status: 'requested' }),
+      Trip.countDocuments({ rider: req.user._id, createdAt: { $gte: new Date(Date.now() - 24 * 3600 * 1000) } }),
+    ]);
+    const limitMsg = checkTripLimits({ waiting, last24h });
+    if (limitMsg) return res.status(429).json({ message: limitMsg });
     // Normalize the mode to one the schema allows.
     const safeMode = ['hire', 'outstation', 'airport'].includes(mode) ? mode : 'trip';
 
