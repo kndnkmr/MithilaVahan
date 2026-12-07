@@ -98,6 +98,13 @@ async function setVehicleStatus(req, res) {
   }
   const vehicle = await Vehicle.findById(req.params.id).populate('owner', 'name email phone');
   if (!vehicle) return res.status(404).json({ message: 'Vehicle not found' });
+  if (status === 'approved') {
+    const { findRegClash } = require('../utils/registration');
+    const clash = await findRegClash(vehicle.registrationNumber, vehicle._id);
+    if (clash && clash.approvalStatus === 'approved') {
+      return res.status(400).json({ message: `Another approved vehicle (${clash.model}) already has registration ${vehicle.registrationNumber}. Reject the duplicate instead.` });
+    }
+  }
   vehicle.approvalStatus = status;
   await vehicle.save();
 
@@ -390,6 +397,7 @@ async function addVehicleForDriver(req, res) {
   const { type, model, registrationNumber, capacity, city, perKmRate, perDayRate, baseFare, isLuxury } = req.body || {};
   const { VEHICLE_TYPES } = require('../models/Vehicle');
   if (!type || !model || !registrationNumber || !city) return res.status(400).json({ message: 'Type, model, registration number and city are required' });
+  { const { findRegClash, CLASH_MESSAGE } = require('../utils/registration'); if (await findRegClash(registrationNumber)) return res.status(400).json({ message: CLASH_MESSAGE }); }
   if (!(VEHICLE_TYPES || []).includes(type)) return res.status(400).json({ message: `Vehicle type must be one of: ${(VEHICLE_TYPES || []).join(', ')}` });
   const vehicle = await Vehicle.create({
     owner: driver._id, type, model: String(model).trim(), registrationNumber: String(registrationNumber).trim(),

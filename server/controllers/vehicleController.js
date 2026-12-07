@@ -19,6 +19,8 @@ async function createVehicle(req, res) {
       return res.status(400).json({ message: `Vehicle type must be one of: ${VEHICLE_TYPES.join(', ')}` });
     }
 
+    const { findRegClash, CLASH_MESSAGE } = require('../utils/registration');
+    if (await findRegClash(registrationNumber)) return res.status(400).json({ message: CLASH_MESSAGE });
     const vehicle = await Vehicle.create({
       owner: req.user._id,
       type,

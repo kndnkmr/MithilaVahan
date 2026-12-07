@@ -187,3 +187,11 @@ test('cancelling: reasons, a driver drop-out reopens the request, no-show waits 
   assert.equal((await api('PUT', `/trips/${t3}/cancel`, { token: rider.token, body: { reason: 'Plan changed' } })).status, 200);
   assert.equal((await Trip.findById(t3).lean()).lateCancel, true);
 });
+
+test('a registration number can be listed only once, however it is typed', async () => {
+  const d = await api('POST', '/auth/login', { body: { phone: '9833333333', password: 'secret123' } });
+  const dup = await api('POST', '/vehicles', { token: d.body.token, body: { type: 'car', model: 'Ertiga copy', registrationNumber: 'br07-ab-1234', capacity: 7, city: 'Darbhanga' } });
+  assert.equal(dup.status, 400); assert.match(dup.body.message, /already listed/);
+  const fresh = await api('POST', '/vehicles', { token: d.body.token, body: { type: 'auto', model: 'Bajaj RE', registrationNumber: 'BR07 ZZ 0001', capacity: 3, city: 'Darbhanga' } });
+  assert.equal(fresh.status, 201);
+});

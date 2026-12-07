@@ -18,6 +18,7 @@ stub('../models/User', { findById: (id) => {
 stub('../models/Vehicle', {
   findById: async () => vehicleDoc,
   exists: async () => clash,
+  findOne: () => ({ select: () => ({ lean: async () => (clash ? { _id: 'other', model: 'X' } : null) }) }),
 });
 const c = require(path.resolve(__dirname, '../controllers/adminExtrasController'));
 const res = () => { const r = { code: 200 }; r.status = (n) => { r.code = n; return r; }; r.json = (b) => { r.body = b; return r; }; r.end = () => r; return r; };

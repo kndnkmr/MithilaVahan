@@ -387,3 +387,4 @@ The blog used generic stock photos (often not the place) and tours used emoji. N
 - Files: `client/public/places/<key>.webp` (shown, 1200x675) and `.jpg` (link previews). Credits in `client/src/data/placePhotos.js`.
 - Used on tour cards, blog list and articles, destination cards and destination pages. Credits (author, licence, link) under big photos and in a "Photo credits" fold on list pages, as the licences require.
 - Test `client/tests/photos.test.mjs`: every destination, tour and article has a photo, both files exist, and the credit is complete.
+- One listing per registration number (`server/utils/registration.js`): adding a vehicle (driver or admin) is refused if a non-rejected vehicle already has the same number, however it is typed ("BR06 EB 1116" = "br06-eb-1116"). Approving a vehicle is refused if another approved one has the same number. Existing data is unchanged: the two Tata Tiago BR06EB1116 listings still need one rejected by the admin.

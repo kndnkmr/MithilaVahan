@@ -16,7 +16,7 @@ async function editVehicle(req, res) {
   const { updates, error } = pickVehicleEdits(req.body, vehicle);
   if (error) return res.status(400).json({ message: error });
   if (updates.registrationNumber && updates.registrationNumber !== vehicle.registrationNumber) {
-    const clash = await Vehicle.exists({ registrationNumber: updates.registrationNumber, _id: { $ne: vehicle._id } });
+    const clash = await require('../utils/registration').findRegClash(updates.registrationNumber, vehicle._id);
     if (clash) return res.status(400).json({ message: 'Another vehicle already has this registration number' });
   }
   Object.assign(vehicle, updates);
