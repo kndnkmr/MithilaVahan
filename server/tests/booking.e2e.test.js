@@ -1,0 +1,150 @@
+// End to end against a real (in-memory) MongoDB and the real Express app:
+// sign up, approve, list a car, browse, book, hold for the owner, accept, run the trip, rate, and the limits.
+// No email, push or socket goes out: those keys are blanked before the app loads.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('http');
+
+for (const k of ['RESEND_API_KEY', 'ADMIN_EMAIL', 'ADMIN_NOTIFY_EMAIL', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'CLOUDINARY_URL', 'BACKUP_KEY', 'MONGODB_URI']) process.env[k] = '';
+process.env.JWT_SECRET = 'e2e-secret';
+process.env.NODE_ENV = 'test';
+
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const mongoose = require('mongoose');
+
+let mongo; let server; let base;
+const log = console.log; // keep test output readable
+test.before(async () => {
+  console.log = () => {};
+  mongo = await MongoMemoryServer.create();
+  await mongoose.connect(mongo.getUri());
+  const app = require('../server');
+  server = http.createServer(app);
+  await new Promise((r) => server.listen(0, r));
+  base = `http://127.0.0.1:${server.address().port}/api`;
+});
+test.after(async () => {
+  console.log = log;
+  await new Promise((r) => server.close(r));
+  await mongoose.disconnect();
+  await mongo.stop();
+});
+
+async function api(method, path, { token, body } = {}) {
+  const res = await fetch(base + path, {
+    method,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+const register = async (name, phone, role) => {
+  const r = await api('POST', '/auth/register', { body: { name, phone, password: 'secret123', role, city: 'Darbhanga' } });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  return { token: r.body.token, id: r.body.user.id || r.body.user._id };
+};
+
+test('the whole booking journey works on a real database', async () => {
+  const User = require('../models/User');
+  const Trip = require('../models/Trip');
+
+  // People
+  const rider = await register('Sita Devi', '9811111111', 'rider');
+  const owner = await register('Ravi Kumar', '9822222222', 'driver');
+  const other = await register('Mohan Lal', '9833333333', 'driver');
+  await User.create({ name: 'Admin', phone: '+919844444444', password: 'secret123', role: 'admin' });
+  const adminLogin = await api('POST', '/auth/login', { body: { phone: '9844444444', password: 'secret123' } });
+  assert.equal(adminLogin.status, 200);
+  const admin = adminLogin.body.token;
+
+  // Owner lists an Ertiga; it is not public until approved
+  const added = await api('POST', '/vehicles', { token: owner.token, body: { type: 'car', model: 'Maruti Ertiga', registrationNumber: 'BR07 AB 1234', capacity: 7, city: 'Darbhanga', perKmRate: 13 } });
+  assert.equal(added.status, 201);
+  const vehicleId = added.body.vehicle._id;
+  assert.equal((await api('GET', '/vehicles')).body.vehicles.length, 0);
+
+  // Admin approves the drivers and the vehicle
+  for (const d of [owner, other]) assert.equal((await api('PUT', `/admin/drivers/${d.id}/status`, { token: admin, body: { status: 'approved' } })).status, 200);
+  assert.equal((await api('PUT', `/admin/vehicles/${vehicleId}/status`, { token: admin, body: { status: 'approved' } })).status, 200);
+  await api('POST', '/vehicles', { token: other.token, body: { type: 'car', model: 'Swift Dzire', registrationNumber: 'BR07 CD 5678', capacity: 4, city: 'Darbhanga' } })
+    .then((r) => api('PUT', `/admin/vehicles/${r.body.vehicle._id}/status`, { token: admin, body: { status: 'approved' } }));
+
+  // A guest browses: the car shows with its guessed class and a price for the trip, without the owner's phone
+  const list = await api('GET', '/vehicles?type=car&mode=outstation&km=140&sort=price');
+  const ertiga = list.body.vehicles.find((v) => v._id === vehicleId);
+  assert.equal(ertiga.category, 'muv');
+  assert.deepEqual(ertiga.estimate, { low: 1640, high: 2000, own: true }); // 13/km x 140 = 1820, +-10%
+  assert.equal(ertiga.owner.phone, undefined);
+  assert.equal(ertiga.owner.whatsappNumber, undefined);
+
+  // Both drivers go online
+  for (const d of [owner, other]) assert.equal((await api('PUT', '/drivers/online', { token: d.token, body: { isOnline: true } })).status, 200);
+
+  // The rider books the Ertiga: it is held for its owner
+  const booked = await api('POST', '/trips', { token: rider.token, body: { city: 'Darbhanga', mode: 'outstation', vehicleType: 'car', pickup: { address: 'Laheriasarai' }, destination: 'Patna', distanceKm: 140, vehicleId } });
+  assert.equal(booked.status, 201, JSON.stringify(booked.body));
+  const tripId = booked.body.trip._id;
+
+  const otherSees = await api('GET', '/trips/available', { token: other.token });
+  assert.equal(otherSees.body.trips.some((t) => t._id === tripId), false, 'held request hidden from other drivers');
+  const otherAccepts = await api('PUT', `/trips/${tripId}/accept`, { token: other.token, body: {} });
+  assert.equal(otherAccepts.status, 409);
+
+  const ownerSees = await api('GET', '/trips/available', { token: owner.token });
+  const seen = ownerSees.body.trips.find((t) => t._id === tripId);
+  assert.ok(seen, 'owner sees the request');
+  assert.deepEqual(Object.keys(seen.rider).sort(), ['_id', 'name']);
+  assert.equal(seen.rider.name, 'Sita');
+  assert.equal(seen.shareToken, undefined);
+
+  // Owner accepts: now they get the rider's phone, and the rider gets a share link
+  const accepted = await api('PUT', `/trips/${tripId}/accept`, { token: owner.token, body: { vehicleId } });
+  assert.equal(accepted.status, 200);
+  assert.equal(accepted.body.trip.rider.phone, '+919811111111');
+  assert.ok(accepted.body.trip.shareToken);
+
+  // Trip runs and is rated
+  assert.equal((await api('PUT', `/trips/${tripId}/status`, { token: owner.token, body: { status: 'completed' } })).status, 400, 'cannot skip started');
+  assert.equal((await api('PUT', `/trips/${tripId}/status`, { token: owner.token, body: { status: 'started' } })).status, 200);
+  assert.equal((await api('PUT', `/trips/${tripId}/status`, { token: owner.token, body: { status: 'completed', finalFare: 1900 } })).status, 200);
+  assert.equal((await api('PUT', `/trips/${tripId}/rate`, { token: rider.token, body: { rating: 5, review: 'Very good driver' } })).status, 200);
+  assert.equal((await api('PUT', `/trips/${tripId}/rate`, { token: rider.token, body: { rating: 4 } })).status, 400, 'rate once');
+
+  const done = await Trip.findById(tripId).lean();
+  assert.equal(done.status, 'completed'); assert.equal(done.finalFare, 1900); assert.equal(done.rating, 5);
+  const ownerNow = await User.findById(owner.id).lean();
+  assert.equal(ownerNow.ratingCount, 1);
+
+  // The driver's public profile shows the review; the rider's own trips list it
+  const profile = await api('GET', `/drivers/${owner.id}/profile`);
+  assert.equal(profile.body.driver.tripsCompleted, 1);
+  assert.equal(profile.body.reviews[0].review, 'Very good driver');
+  const mine = await api('GET', '/trips/mine', { token: rider.token });
+  assert.equal(mine.body.trips[0].status, 'completed');
+});
+
+test('an open request reaches every matching driver, without the rider\'s phone', async () => {
+  const rider = await register('Gita Kumari', '9855555555', 'rider');
+  const r = await api('POST', '/trips', { token: rider.token, body: { city: 'Darbhanga', mode: 'trip', vehicleType: 'car', pickup: { address: 'Tower Chowk' }, drop: { address: 'Station' } } });
+  assert.equal(r.status, 201);
+  const login = await api('POST', '/auth/login', { body: { phone: '9833333333', password: 'secret123' } });
+  const seen = (await api('GET', '/trips/available', { token: login.body.token })).body.trips.find((t) => t._id === r.body.trip._id);
+  assert.ok(seen);
+  assert.equal(seen.rider.phone, undefined);
+});
+
+test('one rider cannot flood drivers with requests', async () => {
+  const rider = await register('Spam Test', '9866666666', 'rider');
+  const body = { city: 'Darbhanga', mode: 'trip', vehicleType: 'auto', pickup: { address: 'Somewhere' } };
+  for (let i = 0; i < 3; i++) assert.equal((await api('POST', '/trips', { token: rider.token, body })).status, 201);
+  const fourth = await api('POST', '/trips', { token: rider.token, body });
+  assert.equal(fourth.status, 429);
+  assert.match(fourth.body.message, /waiting for a driver/);
+});
+
+test('admin-only routes refuse riders and guests', async () => {
+  const rider = await api('POST', '/auth/login', { body: { phone: '9811111111', password: 'secret123' } });
+  assert.equal((await api('GET', '/admin/funnel', { token: rider.body.token })).status, 403);
+  assert.equal((await api('GET', '/admin/users/search?q=ravi')).status, 401);
+});

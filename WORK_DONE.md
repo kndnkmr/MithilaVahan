@@ -356,3 +356,4 @@ Now:
 - One rider can have at most 3 requests waiting for a driver and 10 requests in 24 hours (`server/utils/tripLimits.js`, answers 429 with an English + Hindi message). Adjust `MAX_OPEN` / `MAX_PER_DAY` there.
 - Enquiries: 6 per hour per connection. Complaints: 8 per hour per connection.
 - Error boundary (`client/src/components/ErrorBoundary.jsx`): a crash on one page shows "Something went wrong" (EN/HI) with Reload, Go home and WhatsApp, instead of a blank screen. Moving to another page clears it. Checked in a browser by making a page file fail to download.
+- End-to-end test on a real in-memory MongoDB (`server/tests/booking.e2e.test.js`, uses `mongodb-memory-server`): sign up, admin approval, list a car, guest browse (price, no phone), book a named car, the 15-minute hold, accept, start, complete, rate, public profile, the request limit and admin-only routes. Runs with the other server tests locally and on GitHub.
