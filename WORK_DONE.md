@@ -330,3 +330,11 @@ Full end-to-end verification against the **live** app passed:
 - **Find person** (Admin → People): search by name, phone, email or city; see trips, vehicles, enquiries, complaints; edit name, city, and a driver's WhatsApp, UPI number and UPI ID on their behalf. Login phone, role and status cannot be changed there.
 - **Funnel** (Admin → Operations): Opened Find a ride → chose a car or sent a request → opened the booking form → trip requests made, for today, 7 or 30 days, plus Tours and sign-ups. Anonymous daily counts only (`DailyCount`, `POST /api/events`, allow-listed names, rate limited, admins not counted). Trip requests and sign-ups come from the database.
 - Client tests for the booking link, car classes and tours (`client/tests/ride.test.mjs`).
+
+## New booking alerts (batch 12)
+Before: a new request pushed only to online drivers near real GPS pickup coordinates, so typed addresses reached no one unless their app was open. The admin and the chosen vehicle's owner heard nothing.
+Now (`server/utils/tripAlerts.js`, called from `requestTrip`):
+- **Admin:** email (ADMIN_NOTIFY_EMAIL or ADMIN_EMAIL) with call/WhatsApp buttons, web push, and a live toast in the admin panel, for every new request.
+- **Vehicle owner:** if the rider picked a specific vehicle, its owner gets a push at once, online or not.
+- **Drivers:** approved, online drivers in the city who own a listed vehicle of the requested type get a push (up to 15, nearest-driver pings are not repeated).
+Pushes open the driver dashboard. People must have allowed notifications (Account → Notifications).

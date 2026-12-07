@@ -98,11 +98,13 @@ async function requestTrip(req, res) {
     //    ping (socket event + Web Push) so the nearest driver reacts first.
     //    If there are no coords, this is a no-op and the broadcast alone applies.
     let notified = 0;
+    let nearestIds = [];
     try {
       const nearest = await findNearestDrivers({
         city,
         coordinates: trip.pickup?.coordinates,
       });
+      nearestIds = nearest.map((d) => d._id);
       for (const driver of nearest) {
         emitToUser(String(driver._id), 'trip:nearby', populated);
         sendPushToUser(driver._id, {
@@ -116,6 +118,8 @@ async function requestTrip(req, res) {
       console.error('Nearest-driver dispatch failed:', err.message);
     }
 
+    // Tell the admin, the chosen vehicle's owner, and matching online drivers (push, even if their app is closed).
+    require('../utils/tripAlerts').notifyNewTrip({ trip: populated, rider: req.user, vehicle, nearestIds }).catch(() => {});
     res.status(201).json({
       message: 'Trip requested — finding a driver',
       trip: populated,
