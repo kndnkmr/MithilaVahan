@@ -63,13 +63,14 @@ function httpsJson(url, { signal, headers } = {}) {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { body += c; if (body.length > 2e6) req.destroy(new Error('too big')); });
-      res.on('end', () => resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, json: async () => JSON.parse(body) }));
+      res.on('end', () => resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, json: async () => JSON.parse(body) }));
     });
     req.on('error', reject);
     if (signal) signal.addEventListener('abort', () => req.destroy(new Error('timeout')));
   });
 }
 let warned = false;
+const mapStatus = { last: 'not used yet' }; // shown in the X-Map-Search header, to see from outside whether map search works
 
 const cache = new Map(); // key -> { at, items }
 const CACHE_MS = 24 * 3600 * 1000;
@@ -83,13 +84,15 @@ async function photon(q, city, fetchImpl = httpsJson) {
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
     const r = await fetchImpl(url, { signal: ctrl.signal, headers: { 'User-Agent': 'MithilaVahan/1.0 (support@mithilavahan.in)' } });
-    if (!r.ok) return [];
+    if (!r.ok) { mapStatus.last = `http ${r.status || 'error'}`; return []; }
     const j = await r.json();
     const items = (j.features || []).map(fromPhoton).filter(Boolean);
+    mapStatus.last = `ok ${items.length}`;
     if (cache.size > 2000) cache.delete(cache.keys().next().value);
     cache.set(key, { at: Date.now(), items });
     return items;
   } catch (err) {
+    mapStatus.last = `failed: ${String(err.message).slice(0, 60)}`;
     if (!warned) { warned = true; console.error('[places] map search failed:', err.message); }
     return []; // slow or down: the local list still answers
   } finally {
@@ -118,4 +121,4 @@ async function suggest(q, { city, extra = [], limit = 8, nearKm = 80, fetchImpl,
   return out;
 }
 
-module.exports = { suggest, localMatches, fromPhoton, score, km, _cache: cache };
+module.exports = { mapStatus, suggest, localMatches, fromPhoton, score, km, _cache: cache };
