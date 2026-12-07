@@ -6,7 +6,8 @@
 // To add an article: add an entry here. Its page tags, structured data and
 // sitemap entry are generated from this list at build time (src/seo/pages.js).
 
-const IMG = (id) => `https://images.unsplash.com/photo-${id}?w=1000&q=70&auto=format&fit=crop`;
+// Real photos of the place (see data/placePhotos.js). `image` is the JPG used for link previews.
+const PHOTO_URL = (key) => `https://www.mithilavahan.in/places/${key}.jpg`;
 
 export const ARTICLES = [
   {
@@ -16,7 +17,8 @@ export const ARTICLES = [
       'Distance, travel time, route, fares and tips for booking a Darbhanga to Patna taxi with a driver.',
     date: '2026-08-20',
     readTime: '4 min',
-    image: IMG('1477587458883-47145ed94245'),
+    photo: 'patna',
+    image: PHOTO_URL('patna'),
     cta: { label: 'Book Darbhanga → Patna', to: '/destinations/patna' },
     body: [
       { type: 'p', text: 'Patna is the most common outstation trip from Darbhanga — for the airport, hospitals, government offices, universities and pilgrimage to Takht Sri Patna Sahib. Here’s everything you need to plan the journey by road.' },
@@ -37,7 +39,8 @@ export const ARTICLES = [
       'From Mithila art in Madhubani to pilgrimage sites and Janakpur across the Nepal border — great day trips and outings from Darbhanga.',
     date: '2026-08-18',
     readTime: '5 min',
-    image: IMG('1524492412937-b28074a5d7da'),
+    photo: 'janakpur',
+    image: PHOTO_URL('janakpur'),
     cta: { label: 'See all destinations', to: '/destinations' },
     body: [
       { type: 'p', text: 'Darbhanga sits at the heart of Mithilanchal, surrounded by places rich in art, faith and history. Here are some of the best trips you can make with a car or tempo and a local driver.' },
@@ -59,7 +62,8 @@ export const ARTICLES = [
       'Simple, practical tips to make your long-distance cab journey from Mithilanchal smooth, safe and fair.',
     date: '2026-08-15',
     readTime: '3 min',
-    image: IMG('1519055548599-6d4d129508c4'),
+    photo: 'highway',
+    image: PHOTO_URL('highway'),
     cta: { label: 'Book an outstation trip', to: '/book?mode=outstation' },
     body: [
       { type: 'p', text: 'A long road trip is much easier with a little planning. Here are seven tips for a comfortable outstation journey.' },
@@ -86,7 +90,8 @@ export const ARTICLES = [
       'How to hire a tempo, pickup or truck with a driver for moving goods, shifting home, or events in and around Darbhanga and Muzaffarpur.',
     date: '2026-08-12',
     readTime: '3 min',
-    image: IMG('1500382017468-9049fed747ef'),
+    photo: 'highway',
+    image: PHOTO_URL('highway'),
     cta: { label: 'Hire a vehicle', to: '/book?mode=hire' },
     body: [
       { type: 'p', text: 'Sometimes you don’t need a ride — you need to move things. Whether it’s shifting home, transporting shop goods, or carrying materials for an event, a tempo, pickup or truck with a driver is the practical choice.' },
@@ -105,7 +110,8 @@ export const ARTICLES = [
       'The advantages of booking with a local, verified driver for rides and rentals in Darbhanga, Muzaffarpur and nearby towns.',
     date: '2026-08-10',
     readTime: '3 min',
-    image: IMG('1567157577867-05ccb1388e66'),
+    photo: 'darbhanga',
+    image: PHOTO_URL('darbhanga'),
     cta: { label: 'Book a ride', to: '/book' },
     body: [
       { type: 'p', text: 'Big national apps focus on metros. For everyday travel in Mithilanchal, a local platform with local drivers simply works better. Here’s why.' },
@@ -126,7 +132,8 @@ export const ARTICLES = [
       'How to book a reliable taxi to or from Darbhanga Airport (DBR) — from Darbhanga city, Muzaffarpur, Madhubani and nearby towns, with fares and tips.',
     date: '2026-08-24',
     readTime: '4 min',
-    image: IMG('1436491865332-7a61a109cc05'),
+    photo: 'darbhanga-airport',
+    image: PHOTO_URL('darbhanga-airport'),
     cta: { label: 'Book an airport transfer', to: '/book?mode=airport' },
     body: [
       { type: 'p', text: 'Darbhanga Airport (DBR) has quickly become a key gateway for north Bihar, with flights to Delhi, Mumbai, Bengaluru and Kolkata. A pre-booked taxi takes the stress out of catching an early flight or getting home after landing.' },
@@ -147,7 +154,8 @@ export const ARTICLES = [
       'Planning a road trip from Darbhanga to Kathmandu, Nepal? Here’s the route via Janakpur, travel time, border tips and how to book a comfortable cab.',
     date: '2026-08-22',
     readTime: '5 min',
-    image: IMG('1506905925346-21bda4d32df4'),
+    photo: 'kathmandu',
+    image: PHOTO_URL('kathmandu'),
     cta: { label: 'Book Darbhanga → Kathmandu', to: '/destinations/kathmandu' },
     body: [
       { type: 'p', text: 'Kathmandu is a bucket-list road trip from Mithilanchal — temples, heritage squares and Himalayan foothills, all reachable by car across the Nepal border. Here’s how to plan it.' },
@@ -168,7 +176,8 @@ export const ARTICLES = [
       'Getting to or from Darbhanga Junction railway station by taxi or auto — pickup points, fares, and tips for late-night trains.',
     date: '2026-08-19',
     readTime: '3 min',
-    image: IMG('1474487548417-781cb71495f3'),
+    photo: 'darbhanga-station',
+    image: PHOTO_URL('darbhanga-station'),
     cta: { label: 'Book a station ride', to: '/book?mode=trip' },
     body: [
       { type: 'p', text: 'Darbhanga Junction is one of the busiest stations in north Bihar. Whether you’re catching a train or arriving late at night, a pre-booked ride makes the trip smooth.' },
@@ -187,7 +196,8 @@ export const ARTICLES = [
       'Decorated cars, baraat vehicles and guest transport for weddings in Darbhanga and Mithilanchal — how to plan and book it right.',
     date: '2026-08-16',
     readTime: '4 min',
-    image: IMG('1519741497674-611481863552'),
+    photo: 'darbhanga',
+    image: PHOTO_URL('darbhanga'),
     cta: { label: 'Enquire for a wedding', to: '/enquire?type=wedding' },
     body: [
       { type: 'p', text: 'A wedding needs transport that runs on time and looks the part — for the couple, the baraat and the guests. Here’s how to arrange it without last-minute stress in Mithilanchal.' },
@@ -208,7 +218,8 @@ export const ARTICLES = [
       'Tips for booking cabs during Chhath Puja and the festive season in Darbhanga and Mithilanchal — when demand is high and roads are busy.',
     date: '2026-08-14',
     readTime: '3 min',
-    image: IMG('1609619385002-f40f1df9b7eb'),
+    photo: 'chhath',
+    image: PHOTO_URL('chhath'),
     cta: { label: 'Book your festival trip', to: '/book' },
     body: [
       { type: 'p', text: 'Chhath Puja brings families home to Mithilanchal from across the country. It’s the busiest travel season of the year — a little planning goes a long way.' },
@@ -229,7 +240,8 @@ export const ARTICLES = [
       'When to plan your Darbhanga to Bodh Gaya trip, what to see at the Mahabodhi Temple, and how to book a comfortable round-trip cab.',
     date: '2026-08-26',
     readTime: '4 min',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Mahabodhi_Temple_Bodh_Gaya_Bihar_India.jpg/960px-Mahabodhi_Temple_Bodh_Gaya_Bihar_India.jpg',
+    photo: 'bodh-gaya',
+    image: PHOTO_URL('bodh-gaya'),
     cta: { label: 'Book Darbhanga → Bodh Gaya', to: '/destinations/bodh-gaya' },
     body: [
       { type: 'p', text: 'Bodh Gaya, where the Buddha attained enlightenment, is one of the most visited pilgrimage sites in the world — and a rewarding road trip from Darbhanga (~240 km).' },
@@ -248,7 +260,8 @@ export const ARTICLES = [
       'Distance, travel time, route and tips for a Darbhanga to Ranchi cab — Jharkhand’s green capital of waterfalls and hills.',
     date: '2026-08-25',
     readTime: '4 min',
-    image: IMG('1441974231531-c6227db76b6e'),
+    photo: 'ranchi',
+    image: PHOTO_URL('ranchi'),
     cta: { label: 'Book Darbhanga → Ranchi', to: '/destinations/ranchi' },
     body: [
       { type: 'p', text: 'Ranchi, the green capital of Jharkhand, makes a scenic long-haul trip from Darbhanga — think waterfalls, hills and a cooler climate.' },
@@ -267,7 +280,8 @@ export const ARTICLES = [
       'A simple guide to booking a car, auto or tempo with a driver in Darbhanga on MithilaVahan — see fares, track your ride, pay directly.',
     date: '2026-08-24',
     readTime: '3 min',
-    image: IMG('1519055548599-6d4d129508c4'),
+    photo: 'darbhanga-station',
+    image: PHOTO_URL('darbhanga-station'),
     cta: { label: 'Book a ride now', to: '/book' },
     body: [
       { type: 'p', text: 'Booking a ride in Darbhanga on MithilaVahan takes under a minute. Here’s how it works, step by step.' },
@@ -288,7 +302,8 @@ export const ARTICLES = [
       'What a full-day car, tempo or bus hire typically costs in Darbhanga, what’s included, and how to get the best value.',
     date: '2026-08-23',
     readTime: '3 min',
-    image: IMG('1502877338535-766e1452684a'),
+    photo: 'highway',
+    image: PHOTO_URL('highway'),
     cta: { label: 'Hire a vehicle', to: '/book?mode=hire' },
     body: [
       { type: 'p', text: 'Hiring a vehicle by the day is ideal for sightseeing, family functions, errands, or goods transport. Here’s a realistic idea of costs in Darbhanga.' },
@@ -307,7 +322,8 @@ export const ARTICLES = [
       'Visit the home of Mithila art — the painting villages around Madhubani, just an hour from Darbhanga by car.',
     date: '2026-08-22',
     readTime: '4 min',
-    image: IMG('1610030469983-98e550d6193c'),
+    photo: 'madhubani',
+    image: PHOTO_URL('madhubani'),
     cta: { label: 'Book Darbhanga → Madhubani', to: '/destinations/madhubani' },
     body: [
       { type: 'p', text: 'Madhubani, about 40 km from Darbhanga, is the world capital of Mithila (Madhubani) painting. It makes a perfect, easy day trip.' },
@@ -326,7 +342,8 @@ export const ARTICLES = [
       'A meaningful pilgrimage route from Darbhanga — Sitamarhi (Sita’s birthplace) and Janakpur (Janaki Mandir) across the Nepal border.',
     date: '2026-08-21',
     readTime: '4 min',
-    image: IMG('1609619385002-f40f1df9b7eb'),
+    photo: 'sitamarhi',
+    image: PHOTO_URL('sitamarhi'),
     cta: { label: 'Book this pilgrimage', to: '/book?mode=outstation&to=Janakpur' },
     body: [
       { type: 'p', text: 'For those following the Sita legend, Sitamarhi and Janakpur pair naturally into a moving pilgrimage circuit from Darbhanga.' },
@@ -345,7 +362,8 @@ export const ARTICLES = [
       'How to travel safely and comfortably by cab across Bihar during the monsoon — waterlogging, delays, and smart planning.',
     date: '2026-08-20',
     readTime: '3 min',
-    image: IMG('1428592953211-077101b2021b'),
+    photo: 'saharsa',
+    image: PHOTO_URL('saharsa'),
     cta: { label: 'Book a monsoon-ready ride', to: '/book' },
     body: [
       { type: 'p', text: 'The monsoon brings relief from the heat but also waterlogging and slower roads across Bihar. A little planning keeps your trip smooth.' },
@@ -366,7 +384,8 @@ export const ARTICLES = [
       'Plan your Darbhanga to Deoghar cab for darshan at Baidyanath Dham, one of the twelve Jyotirlingas — route, time and Shravan tips.',
     date: '2026-08-19',
     readTime: '4 min',
-    image: IMG('1609619385002-f40f1df9b7eb'),
+    photo: 'deoghar',
+    image: PHOTO_URL('deoghar'),
     cta: { label: 'Book Darbhanga → Deoghar', to: '/destinations/deoghar' },
     body: [
       { type: 'p', text: 'Deoghar’s Baidyanath Dham, one of the twelve Jyotirlingas, is a major Shiva pilgrimage — around 230 km from Darbhanga.' },

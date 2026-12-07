@@ -381,3 +381,9 @@ No fees (no money goes through us); the rules protect the other person (`server/
 Terms, Privacy, Cancellation & Refund and About are bilingual, with a note that the English version applies if they differ. All 15 destination descriptions have Hindi (`client/src/data/destinationsHi.js`). Privacy now also mentions the anonymous page counts and that drivers see only the rider's first name until accepting.
 - React Router upgraded to 7.18.7 (client `npm audit` is now clean). Checked with the mocked browser tests (find a ride, share/More, admin tools, cancel flow, Hindi pages, promote, stats, iPhone hint) and a crawl of the live site after deploy.
 - Blog list and article pages: buttons and headings in Hindi; the list says the articles are in English. Related-article links and two small links made taller for easier tapping (live crawl of 58 pages: no dead links, no errors).
+
+## Real place photos (batch 18)
+The blog used generic stock photos (often not the place) and tours used emoji. Now 20 real photos of the actual places from Wikimedia Commons (free licences, each checked by eye): Darbhanga Raj Kila, Darbhanga Junction, Darbhanga Airport, Madhubani station paintings, Muzaffarpur and Samastipur junctions, Punaura Dham (Sitamarhi), Saharsa, Mahabodhi Temple, Vaishali, Rajgir, Nalanda, Baidyanath Dham, Golghar (Patna), Hundru Falls (Ranchi), Howrah Bridge, Janaki Mandir (Janakpur), Boudhanath (Kathmandu), Chhath ghat, NH 22.
+- Files: `client/public/places/<key>.webp` (shown, 1200x675) and `.jpg` (link previews). Credits in `client/src/data/placePhotos.js`.
+- Used on tour cards, blog list and articles, destination cards and destination pages. Credits (author, licence, link) under big photos and in a "Photo credits" fold on list pages, as the licences require.
+- Test `client/tests/photos.test.mjs`: every destination, tour and article has a photo, both files exist, and the credit is complete.

@@ -5,6 +5,8 @@ import { ARTICLES } from '../data/blogData';
 import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
 import { useLang } from '../services/i18n';
+import { PHOTOS } from '../data/placePhotos';
+import { PhotoCredits } from '../components/PhotoCredit';
 
 export default function BlogList() {
   const lang = useLang();
@@ -24,8 +26,8 @@ export default function BlogList() {
         {posts.map((p) => (
           <Link key={p.slug} to={`/blog/${p.slug}`} className="card overflow-hidden hover:shadow-md transition flex flex-col">
             <div className="h-40 bg-brand-100">
-              {p.image && (
-                <img src={p.image} alt={p.title} loading="lazy" className="w-full h-full object-cover"
+              {PHOTOS[p.photo] && (
+                <img src={PHOTOS[p.photo].src} alt={PHOTOS[p.photo].alt} loading="lazy" width="1200" height="675" className="w-full h-full object-cover"
                   onError={(e) => { e.currentTarget.style.display = 'none'; }} />
               )}
             </div>
@@ -38,6 +40,7 @@ export default function BlogList() {
           </Link>
         ))}
       </div>
+      <PhotoCredits keys={posts.map((p) => p.photo)} className="max-w-5xl mx-auto px-4 pb-10" />
     </div>
   );
 }

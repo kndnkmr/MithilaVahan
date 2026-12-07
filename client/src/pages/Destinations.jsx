@@ -7,6 +7,7 @@ import { DESTINATIONS, CATEGORIES } from '../data/destinations';
 import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
 import DestinationArt from '../ui/DestinationArt';
+import { PhotoCredits } from '../components/PhotoCredit';
 import { useLang } from '../services/i18n';
 import { DEST_HI } from '../data/destinationsHi';
 const CAT_HI = { 'Nearby': 'आसपास', 'Pilgrimage & Tourism': 'तीर्थ और पर्यटन', 'Major Cities': 'बड़े शहर', 'Nepal': 'नेपाल' };
@@ -75,6 +76,7 @@ export default function Destinations() {
         <p className="text-xs text-gray-500 text-center">
           {L('Distances and times are approximate (by road, from Darbhanga) and shown as a guide. The driver confirms the route and final fare.', 'दूरी और समय अनुमानित हैं (दरभंगा से सड़क मार्ग)। रास्ता और अंतिम किराया ड्राइवर तय करता है।')}
         </p>
+        <PhotoCredits keys={DESTINATIONS.map((d) => d.slug)} />
       </div>
     </div>
   );

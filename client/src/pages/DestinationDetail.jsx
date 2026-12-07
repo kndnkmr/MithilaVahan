@@ -10,6 +10,8 @@ import PageHero from '../ui/PageHero';
 import ShareButton from '../components/ShareButton';
 import { useLang } from '../services/i18n';
 import { DEST_HI } from '../data/destinationsHi';
+import { PHOTOS } from '../data/placePhotos';
+import { PhotoCredit } from '../components/PhotoCredit';
 
 // Indicative per-km by class — kept in sync with /fares (Fares.jsx RATES).
 const CLASSES = [
@@ -74,6 +76,12 @@ export default function DestinationDetail() {
       </PageHero>
 
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
+        {PHOTOS[dest.slug] && (
+          <figure>
+            <img src={PHOTOS[dest.slug].src} alt={PHOTOS[dest.slug].alt} width="1200" height="675" className="w-full rounded-2xl object-cover aspect-video shadow-soft" />
+            <PhotoCredit k={dest.slug} />
+          </figure>
+        )}
         <section>
           <h2 className="font-display text-2xl font-bold mb-2">{L('About the trip', 'यात्रा के बारे में')}</h2>
           <p className="text-gray-600 text-sm leading-relaxed">{lang === 'hi' && DEST_HI[dest.name] ? DEST_HI[dest.name].long : dest.long}</p>

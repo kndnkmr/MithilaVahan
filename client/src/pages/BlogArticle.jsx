@@ -5,6 +5,8 @@ import { getArticle, ARTICLES } from '../data/blogData';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
 import { useLang } from '../services/i18n';
+import { PHOTOS } from '../data/placePhotos';
+import { PhotoCredit } from '../components/PhotoCredit';
 
 export default function BlogArticle() {
   const { slug } = useParams();
@@ -33,9 +35,12 @@ export default function BlogArticle() {
       </div>
       <div className="mt-3"><ShareButton title={article.title} text={article.title} path={`/blog/${slug}`} from="blog" /></div>
 
-      {article.image && (
-        <img src={article.image} alt={article.title}
-          className="w-full rounded-2xl mt-5 object-cover max-h-72" />
+      {PHOTOS[article.photo] && (
+        <figure className="mt-5">
+          <img src={PHOTOS[article.photo].src} alt={PHOTOS[article.photo].alt} width="1200" height="675"
+            className="w-full rounded-2xl object-cover aspect-video" />
+          <PhotoCredit k={article.photo} />
+        </figure>
       )}
 
       <div className="mt-6 space-y-4">
