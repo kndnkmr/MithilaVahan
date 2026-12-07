@@ -11,7 +11,7 @@ const mkTrip = (id, over = {}) => ({
 });
 let trips = []; let lastFilter; let claimed = 0; let askedTrip = null; let myTypes = ['car'];
 stub('../models/Trip', {
-  find: (f) => { lastFilter = f; return { populate: () => ({ sort: async () => trips }) }; },
+  find: (f) => { lastFilter = f; return { populate: () => ({ sort: () => ({ limit: async () => trips }) }) }; },
   findById: () => ({ populate: async () => askedTrip }),
   findOneAndUpdate: () => ({ populate: async () => { claimed += 1; return mkTrip('t9', { status: 'accepted', rider: { _id: 'r1', name: 'Ravi' } }); } }),
 });

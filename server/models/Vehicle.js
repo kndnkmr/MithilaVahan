@@ -54,5 +54,7 @@ const vehicleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// The public list: approved, listed vehicles by city and type.
+vehicleSchema.index({ approvalStatus: 1, isActive: 1, city: 1, type: 1 });
 module.exports = mongoose.model('Vehicle', vehicleSchema);
 module.exports.VEHICLE_TYPES = VEHICLE_TYPES;

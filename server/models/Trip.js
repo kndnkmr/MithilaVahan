@@ -123,6 +123,10 @@ const tripSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Lists drivers and riders open most: open requests in a city (newest first), and a person's own trips.
+tripSchema.index({ status: 1, city: 1, createdAt: -1 });
+tripSchema.index({ rider: 1, createdAt: -1 });
+tripSchema.index({ driver: 1, createdAt: -1 });
 module.exports = mongoose.model('Trip', tripSchema);
 module.exports.TRIP_STATUSES = TRIP_STATUSES;
 module.exports.TRIP_MODES = TRIP_MODES;

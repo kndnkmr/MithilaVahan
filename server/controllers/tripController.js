@@ -157,7 +157,7 @@ async function availableTrips(req, res) {
   const myTypes = await Vehicle.distinct('type', { owner: req.user._id, approvalStatus: 'approved', isActive: true });
   const filter = { status: 'requested', city: req.user.city };
   if (myTypes.length) filter.vehicleType = { $in: myTypes };
-  const found = await Trip.find(filter).populate(POPULATE).sort({ createdAt: -1 });
+  const found = await Trip.find(filter).populate(POPULATE).sort({ createdAt: -1 }).limit(100);
   // Hide requests held for another vehicle's owner, and the rider's phone number until the trip is accepted.
   const trips = found.filter((t) => !isReservedAgainst(t, req.user._id)).map(forDrivers);
   res.json({ trips });
@@ -166,9 +166,11 @@ async function availableTrips(req, res) {
 // GET /api/trips/mine  (rider or driver — their own trips)
 async function myTrips(req, res) {
   const key = req.user.role === 'driver' ? 'driver' : 'rider';
+  // The latest 100 is plenty for the app; older trips stay in the database.
   const trips = await Trip.find({ [key]: req.user._id })
     .populate(POPULATE)
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .limit(100);
   res.json({ trips });
 }
 
