@@ -84,7 +84,7 @@ export default function BrowseVehicles() {
       />
       <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
         {/* 1. The plan */}
-        <div className="text-xs font-semibold uppercase tracking-wide text-ink-900/45 mb-2">{L('What is your plan?', 'आपका प्लान क्या है?')}</div>
+        <div className="text-xs font-semibold uppercase tracking-wide text-ink-900/60 mb-2">{L('What is your plan?', 'आपका प्लान क्या है?')}</div>
         <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4">
           {PLANS.map((p) => (
             <button key={p.key} type="button" onClick={() => setPlanKey(planKey === p.key ? '' : p.key)} className={chip(planKey === p.key)}>
@@ -101,14 +101,14 @@ export default function BrowseVehicles() {
               <>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold mb-1 text-ink-900/55">{L('Where to?', 'कहाँ जाना है?')}</label>
-                  <select value={to} onChange={(e) => setTo(e.target.value)} className="input">
+                  <select aria-label={L('Where to?', 'कहाँ जाना है?')} value={to} onChange={(e) => setTo(e.target.value)} className="input">
                     {DESTINATIONS.map((d) => <option key={d.slug} value={d.name}>{d.name} (~{d.km} km)</option>)}
                   </select>
                 </div>
                 <div className="flex rounded-xl border border-ink-900/15 overflow-hidden">
                   {[['one-way', L('One-way', 'वन-वे')], ['round-trip', L('Round trip', 'राउंड ट्रिप')]].map(([val, lbl]) => (
                     <button key={val} type="button" onClick={() => setTripType(val)}
-                      className={`flex-1 py-2.5 text-sm font-medium ${tripType === val ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60'}`}>{lbl}</button>
+                      className={`flex-1 py-2.5 text-sm font-medium ${tripType === val ? 'bg-brand-600 text-white' : 'bg-white text-ink-900/60'}`}>{lbl}</button>
                   ))}
                 </div>
               </>
@@ -125,7 +125,7 @@ export default function BrowseVehicles() {
                 <input type="number" min={1} max={30} value={days} onChange={(e) => setDays(Math.max(1, Number(e.target.value) || 1))} className="input" />
               </div>
             )}
-            <div className="text-xs text-ink-900/50 sm:col-span-1">{L('Prices below are for this trip. The driver confirms the final fare.', 'नीचे के किराये इसी यात्रा के हैं। अंतिम किराया ड्राइवर तय करता है।')}</div>
+            <div className="text-xs text-ink-900/60 sm:col-span-1">{L('Prices below are for this trip. The driver confirms the final fare.', 'नीचे के किराये इसी यात्रा के हैं। अंतिम किराया ड्राइवर तय करता है।')}</div>
           </div>
         )}
 
@@ -171,7 +171,7 @@ export default function BrowseVehicles() {
         </div>
 
         {loading ? (
-          <div className="text-center text-ink-900/50 py-16">{L('Loading vehicles…', 'वाहन लोड हो रहे हैं…')}</div>
+          <div className="text-center text-ink-900/60 py-16">{L('Loading vehicles…', 'वाहन लोड हो रहे हैं…')}</div>
         ) : vehicles.length === 0 ? (
           <div className="card p-6 text-center max-w-xl mx-auto">
             <div className="font-display text-xl font-bold mb-1">{L(`No ${wantLabel} listed here yet`, `अभी कोई ${wantLabel} सूचीबद्ध नहीं है`)}</div>
@@ -219,7 +219,7 @@ export default function BrowseVehicles() {
                     {v.estimate ? (
                       <>
                         <div className="font-display text-xl font-extrabold text-leaf-700">≈ {money(v.estimate.low)} – {money(v.estimate.high)}</div>
-                        <div className="text-[11px] text-ink-900/45">
+                        <div className="text-[11px] text-ink-900/60">
                           {v.estimate.own ? L('Based on the owner\'s rate for your trip', 'आपकी यात्रा के लिए मालिक की दर के आधार पर') : L('Indicative for your trip', 'आपकी यात्रा के लिए अनुमान')}
                         </div>
                       </>

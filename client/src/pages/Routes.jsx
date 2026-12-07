@@ -87,7 +87,7 @@ export default function RoutesHub() {
                     <td className="px-4 py-3 text-gray-800 font-medium">{fromFare(km)}</td>
                     <td className="px-4 py-3 text-right">
                       <button onClick={bookAirport}
-                        className="bg-brand-500 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-brand-600">
+                        className="bg-brand-600 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-brand-700">
                         {L('Book', 'बुक करें')}
                       </button>
                     </td>
@@ -128,7 +128,7 @@ export default function RoutesHub() {
                         <td className="px-4 py-3 text-gray-800 font-medium">{fromFare(d.km)}</td>
                         <td className="px-4 py-3 text-right">
                           <button onClick={() => book(d.name)}
-                            className="bg-brand-500 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-brand-600">
+                            className="bg-brand-600 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-brand-700">
                             {L('Book', 'बुक करें')}
                           </button>
                         </td>
@@ -141,7 +141,7 @@ export default function RoutesHub() {
           );
         })}
 
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-500">
           {L('Fares are indicative and include a driver — each owner sets their own rate and the driver confirms the final fare. Round-trip is roughly double the one-way distance. Tolls, parking and border fees (for Nepal) are extra where applicable.',
              'किराया अनुमानित है और ड्राइवर सहित है। हर मालिक अपनी दर तय करता है और ड्राइवर अंतिम किराया बताता है। राउंड-ट्रिप में दूरी लगभग दोगुनी होती है। टोल, पार्किंग और (नेपाल के लिए) सीमा शुल्क जहाँ लागू हों, अलग से लगते हैं।')}
         </p>

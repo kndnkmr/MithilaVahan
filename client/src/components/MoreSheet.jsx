@@ -60,7 +60,7 @@ export default function MoreSheet({ open, onClose }) {
         {/* Quick actions */}
         <div className={`px-4 pt-1 pb-3 grid gap-2 ${isInstalled || !WHATSAPP_NUMBER ? 'grid-cols-2' : 'grid-cols-3'}`}>
           <button type="button" onClick={go(() => shareApp(user, 'more'))}
-            className="flex flex-col items-center gap-1.5 rounded-2xl bg-brand-500 text-white px-2 py-3 text-xs font-semibold shadow-soft active:scale-[0.97] transition">
+            className="flex flex-col items-center gap-1.5 rounded-2xl bg-brand-600 text-white px-2 py-3 text-xs font-semibold shadow-soft active:scale-[0.97] transition">
             <Icon name="share" className="w-6 h-6" />{L('Share', 'शेयर')}
           </button>
           {!isInstalled && (

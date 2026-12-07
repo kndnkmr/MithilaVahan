@@ -191,7 +191,7 @@ export default function Enquire() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium mb-1">{L(S.city)}</label>
-            <select value={form.city} onChange={set('city')} className="input">
+            <select aria-label={L(S.city)} value={form.city} onChange={set('city')} className="input">
               <option value="">{L(S.selectCity)}</option>
               {cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
             </select>
@@ -211,7 +211,7 @@ export default function Enquire() {
         <button disabled={saving} className="btn-primary w-full">
           {saving ? L(S.sending) : L(S.send)}
         </button>
-        <p className="text-xs text-gray-400 text-center">{L(S.noAccount)}</p>
+        <p className="text-xs text-gray-500 text-center">{L(S.noAccount)}</p>
       </form>
 
       {/* What's included */}

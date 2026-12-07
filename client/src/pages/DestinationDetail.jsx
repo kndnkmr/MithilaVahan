@@ -100,7 +100,7 @@ export default function DestinationDetail() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="text-xs text-gray-500 mt-2">
             {L('Indicative only, includes driver. Each owner sets their own rate; the driver confirms the final fare.', 'सिर्फ़ अनुमान, ड्राइवर सहित। हर मालिक अपनी दर तय करता है; अंतिम किराया ड्राइवर तय करता है।')}
           </p>
         </section>

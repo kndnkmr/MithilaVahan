@@ -63,12 +63,12 @@ export default function AnnouncementsTab() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <select className="input" value={form.severity} onChange={set('severity')}>
+          <select aria-label="Severity" className="input" value={form.severity} onChange={set('severity')}>
             <option value="info">Info (orange)</option>
             <option value="success">Good news (green)</option>
             <option value="warning">Warning (yellow)</option>
           </select>
-          <select className="input" value={form.audience} onChange={set('audience')}>
+          <select aria-label="Who sees it" className="input" value={form.audience} onChange={set('audience')}>
             <option value="all">Everyone</option>
             <option value="guest">Visitors not logged in</option>
             <option value="rider">Riders</option>
@@ -91,7 +91,7 @@ export default function AnnouncementsTab() {
               <div className="flex-1 min-w-0">
                 <div className="text-sm">{a.message.en}</div>
                 {a.message.hi && <div className="text-sm text-gray-500">{a.message.hi}</div>}
-                <div className="text-xs text-gray-400 mt-1">
+                <div className="text-xs text-gray-500 mt-1">
                   {a.audience} · {a.severity}
                   {a.startsAt ? ` · from ${new Date(a.startsAt).toLocaleString('en-IN')}` : ''}
                   {a.endsAt ? ` · until ${new Date(a.endsAt).toLocaleString('en-IN')}` : ''}

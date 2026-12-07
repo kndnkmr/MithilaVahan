@@ -13,7 +13,7 @@ export default function FilterBar({ q, onQ, placeholder = 'Search', chips = [], 
         />
         {q && (
           <button type="button" onClick={() => onQ('')} aria-label="Clear search"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-900/40 hover:text-ink-900 text-lg leading-none">×</button>
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-900/60 hover:text-ink-900 text-lg leading-none">×</button>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -24,7 +24,7 @@ export default function FilterBar({ q, onQ, placeholder = 'Search', chips = [], 
             onClick={() => onChip(c.key)}
             aria-pressed={chip === c.key}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition ${
-              chip === c.key ? 'bg-brand-500 text-white' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400'
+              chip === c.key ? 'bg-brand-600 text-white' : 'bg-white border border-ink-900/10 text-ink-900/65 hover:border-brand-400'
             }`}
           >
             {c.label}
@@ -32,7 +32,7 @@ export default function FilterBar({ q, onQ, placeholder = 'Search', chips = [], 
           </button>
         ))}
         {total != null && shown !== total && (
-          <span className="text-xs text-ink-900/45 ml-1">Showing {shown} of {total}</span>
+          <span className="text-xs text-ink-900/60 ml-1">Showing {shown} of {total}</span>
         )}
       </div>
     </div>

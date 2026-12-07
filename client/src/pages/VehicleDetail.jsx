@@ -96,7 +96,7 @@ export default function VehicleDetail() {
       {/* Details */}
       <div className="mt-5">
         <div className="flex items-center gap-2">
-          <h1 className="font-display text-3xl font-extrabold">{vehicle.model} <span className="text-ink-900/40 text-xl font-semibold">· {vehicleTypeLabel(vehicle.type, lang)}</span></h1>
+          <h1 className="font-display text-3xl font-extrabold">{vehicle.model} <span className="text-ink-900/60 text-xl font-semibold">· {vehicleTypeLabel(vehicle.type, lang)}</span></h1>
         </div>
         <div className="text-gray-500 mt-1">{vehicle.city} · {vehicle.capacity} {capUnit}</div>
         <div className="flex flex-wrap gap-1.5 mt-2">
@@ -116,7 +116,7 @@ export default function VehicleDetail() {
           {vehicle.owner?.ratingCount > 0 ? (
             <div className="text-sm text-gray-500"><Stars value={vehicle.owner.ratingAvg} /> {vehicle.owner.ratingAvg} ({vehicle.owner.ratingCount})</div>
           ) : (
-            <div className="text-sm text-gray-400">{L('New on MithilaVahan', 'MithilaVahan पर नए')}</div>
+            <div className="text-sm text-gray-500">{L('New on MithilaVahan', 'MithilaVahan पर नए')}</div>
           )}
           {vehicle.owner?.isOnline && <div className="text-xs text-green-600 mt-1">● {L('Online now', 'अभी ऑनलाइन')}</div>}
         </div>

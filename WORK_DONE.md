@@ -360,3 +360,8 @@ Now:
 - Hindi added to: vehicle detail (also shows class/features and links to the driver), driver profile (new "Book Ravi" button), shared trip page (English and Hindi together, since the person opening it has not picked a language), Support, Places to explore, each destination page (headings, fares table, FAQ, buttons) and the install page. Still English: blog article text, destination descriptions and the legal pages (Terms, Privacy, Refund, About).
 - Backup restore is now tested for real (`server/tests/restore.e2e.test.js`): snapshot an in-memory database, encrypt it like the nightly job, restore it with `scripts/restore-backup.js` into a new database, and check documents, ids and dates match; a second restore into the same database is refused.
 - Indexes added for open requests by city, a rider's and a driver's own trips, and the public vehicle list. Trip lists are capped at the latest 100.
+
+## Accessibility (batch 16)
+Checked 23 pages (guest and logged-in rider) with axe-core (WCAG 2 A/AA). Before: low text contrast on most pages, unlabeled dropdowns and password boxes. Now 0 issues on all 23.
+- Button orange: `brand-600` darkened to #b0521a and primary buttons use it (white text now 5.2:1, was 3:1). Light grey text moved to darker shades. WhatsApp-green buttons use #0F7A41.
+- Every dropdown and password box has a label for screen readers.

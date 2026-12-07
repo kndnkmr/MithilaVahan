@@ -101,7 +101,7 @@ export default function Support() {
                   {c.adminResponse}
                 </div>
               )}
-              <div className="text-xs text-gray-400 mt-2">
+              <div className="text-xs text-gray-500 mt-2">
                 {new Date(c.createdAt).toLocaleString('en-IN')}
               </div>
             </div>

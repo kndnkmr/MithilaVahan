@@ -50,7 +50,7 @@ export function ConfirmModal({
   const confirmClass =
     variant === 'danger'
       ? 'bg-red-600 hover:bg-red-700'
-      : 'bg-brand-500 hover:bg-brand-600';
+      : 'bg-brand-600 hover:bg-brand-700';
   return (
     <ModalWrapper open={open} onClose={onCancel}>
       <div className="p-6">
@@ -152,7 +152,7 @@ export function PromptModal({
             {cancelText}
           </button>
           <button type="submit"
-            className="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 transition">
+            className="px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition">
             {submitText}
           </button>
         </div>

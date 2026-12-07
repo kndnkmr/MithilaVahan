@@ -50,7 +50,7 @@ export default function Refer() {
             href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:brightness-95 transition"
+            className="inline-flex items-center gap-2 bg-[#0F7A41] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:brightness-95 transition"
           >{L('Share on WhatsApp', 'WhatsApp पर शेयर करें')}</a>
           <button onClick={() => copy(link, 'Link')} className="btn-outline !py-2 !px-4 text-sm">{L('Copy link', 'लिंक कॉपी करें')}</button>
         </div>

@@ -140,7 +140,7 @@ export default function TripCard({ trip, role, onAction }) {
                 ? t('modeAirport')
                 : t('modeTrip')}
             </div>
-            <div className="text-xs text-ink-900/50">{trip.city}</div>
+            <div className="text-xs text-ink-900/60">{trip.city}</div>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
@@ -166,7 +166,7 @@ export default function TripCard({ trip, role, onAction }) {
         </div>
         <div className="flex-1 min-w-0 space-y-3">
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-ink-900/40 font-semibold">{t('pickup')}</div>
+            <div className="text-[11px] uppercase tracking-wider text-ink-900/60 font-semibold">{t('pickup')}</div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-medium text-ink-900">{trip.pickup?.address}</span>
               {navLink(trip.pickup || {}) && (
@@ -178,15 +178,15 @@ export default function TripCard({ trip, role, onAction }) {
           <div>
             {trip.mode === 'outstation' ? (
               <>
-                <div className="text-[11px] uppercase tracking-wider text-ink-900/40 font-semibold">{t('toLabel')}</div>
+                <div className="text-[11px] uppercase tracking-wider text-ink-900/60 font-semibold">{t('toLabel')}</div>
                 <div className="font-medium text-ink-900">
                   {trip.destination}{' '}
-                  <span className="text-ink-900/45 font-normal">({trip.tripType === 'round-trip' ? t('roundTrip') : t('oneWay')})</span>
+                  <span className="text-ink-900/60 font-normal">({trip.tripType === 'round-trip' ? t('roundTrip') : t('oneWay')})</span>
                 </div>
               </>
             ) : trip.mode === 'trip' && trip.drop?.address ? (
               <>
-                <div className="text-[11px] uppercase tracking-wider text-ink-900/40 font-semibold">{t('drop')}</div>
+                <div className="text-[11px] uppercase tracking-wider text-ink-900/60 font-semibold">{t('drop')}</div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium text-ink-900">{trip.drop.address}</span>
                   {navLink(trip.drop || {}) && (
@@ -197,15 +197,15 @@ export default function TripCard({ trip, role, onAction }) {
               </>
             ) : (
               <>
-                <div className="text-[11px] uppercase tracking-wider text-ink-900/40 font-semibold">{t('drop')}</div>
-                <div className="text-ink-900/50">{trip.mode === 'airport' && trip.airportName ? trip.airportName : '—'}</div>
+                <div className="text-[11px] uppercase tracking-wider text-ink-900/60 font-semibold">{t('drop')}</div>
+                <div className="text-ink-900/60">{trip.mode === 'airport' && trip.airportName ? trip.airportName : '—'}</div>
               </>
             )}
           </div>
         </div>
         {(trip.status === 'completed' && trip.finalFare > 0) || trip.estimatedFare > 0 ? (
           <div className="text-right shrink-0">
-            <div className="text-[11px] uppercase tracking-wider text-ink-900/40 font-semibold">
+            <div className="text-[11px] uppercase tracking-wider text-ink-900/60 font-semibold">
               {trip.status === 'completed' && trip.finalFare > 0 ? t('fareLabel') : t('estimateLabel')}
             </div>
             <div className="font-display text-2xl font-extrabold text-brand-600 leading-tight">
@@ -248,7 +248,7 @@ export default function TripCard({ trip, role, onAction }) {
                   className="w-32 h-32 object-contain border rounded-md" />
               )}
               {!trip.driver?.upiNumber && !trip.driver?.upiId && !trip.driver?.qrImage && (
-                <div className="text-gray-400 text-xs">
+                <div className="text-gray-500 text-xs">
                   {t('noUpiDetails')}
                 </div>
               )}
@@ -267,7 +267,7 @@ export default function TripCard({ trip, role, onAction }) {
                 className="bg-leaf-600 text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-leaf-700 active:scale-[0.98] transition">{t('paymentReceived')}</button>
             )}
             {trip.paymentStatus === 'pending' && role === 'driver' && (
-              <span className="text-gray-400 text-xs">{t('awaitingPayment')}</span>
+              <span className="text-gray-500 text-xs">{t('awaitingPayment')}</span>
             )}
             {trip.paymentStatus === 'paid' && (
               <span className="text-green-700 text-xs">{t('paymentConfirmed')}</span>
@@ -301,7 +301,7 @@ export default function TripCard({ trip, role, onAction }) {
                         <Stars value={other.ratingAvg} /> {other.ratingAvg} ({other.ratingCount})
                       </>
                     ) : (
-                      <span className="text-gray-400">{t('newDriver')}</span>
+                      <span className="text-gray-500">{t('newDriver')}</span>
                     )}
                     {trip.vehicle?.model && <> · {trip.vehicle.model}</>}
                     {trip.vehicle?.registrationNumber && <> · {trip.vehicle.registrationNumber}</>}
@@ -339,8 +339,8 @@ export default function TripCard({ trip, role, onAction }) {
               </button>
               {showReviews && (
                 <div className="mt-1 space-y-1">
-                  {reviews === null && <div className="text-xs text-gray-400">{t('loadingDots')}</div>}
-                  {reviews?.length === 0 && <div className="text-xs text-gray-400">{t('noWrittenReviews')}</div>}
+                  {reviews === null && <div className="text-xs text-gray-500">{t('loadingDots')}</div>}
+                  {reviews?.length === 0 && <div className="text-xs text-gray-500">{t('noWrittenReviews')}</div>}
                   {reviews?.map((r, i) => (
                     <div key={i} className="text-xs bg-gray-50 rounded p-2">
                       <Stars value={r.rating} /> <span className="text-gray-600">{r.review}</span>
@@ -377,7 +377,7 @@ export default function TripCard({ trip, role, onAction }) {
               className="border border-brand-500 text-brand-700 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-brand-50 transition">{t('rateDriver')}</button>
           )}
           {role === 'rider' && trip.rating && (
-            <span className="text-sm text-gray-400">{t('youRated')} ★ {trip.rating}</span>
+            <span className="text-sm text-gray-500">{t('youRated')} ★ {trip.rating}</span>
           )}
         </div>
       )}

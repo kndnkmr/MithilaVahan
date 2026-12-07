@@ -35,7 +35,7 @@ export default function FunnelTab() {
                 <div className="h-2 rounded-full bg-ink-900/[0.07] mt-2 overflow-hidden">
                   <div className="h-full bg-brand-500 rounded-full" style={{ width: `${max > 0 ? Math.max(2, Math.min(100, (s.count / max) * 100)) : 0}%` }} />
                 </div>
-                {s.pctOfPrev !== null && <div className="text-xs text-ink-900/50 mt-1">{s.pctOfPrev}% of the step above</div>}
+                {s.pctOfPrev !== null && <div className="text-xs text-ink-900/60 mt-1">{s.pctOfPrev}% of the step above</div>}
               </div>
             ))}
           </div>
@@ -47,7 +47,7 @@ export default function FunnelTab() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-ink-900/45">Opening the booking form also includes people who came straight to it, so that step can be higher than the one above it.</p>
+          <p className="text-xs text-ink-900/60">Opening the booking form also includes people who came straight to it, so that step can be higher than the one above it.</p>
         </>
       )}
     </div>

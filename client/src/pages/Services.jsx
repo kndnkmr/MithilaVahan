@@ -114,7 +114,7 @@ export default function Services() {
                 className={`mt-4 self-start text-sm font-medium px-4 py-2 rounded-lg transition ${
                   s.cta === CTA_ENQUIRE
                     ? 'border border-brand-500 text-brand-600 hover:bg-brand-50'
-                    : 'bg-brand-500 text-white hover:bg-brand-600'
+                    : 'bg-brand-600 text-white hover:bg-brand-700'
                 }`}
               >
                 {L(s.cta)} →
@@ -144,7 +144,7 @@ export default function Services() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {STEPS.map(([n, title, desc]) => (
             <div key={n} className="text-center">
-              <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold">{n}</div>
+              <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold">{n}</div>
               <h3 className="font-semibold mb-1">{L(title)}</h3>
               <p className="text-gray-600 text-sm">{L(desc)}</p>
             </div>

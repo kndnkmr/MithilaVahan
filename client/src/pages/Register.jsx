@@ -61,7 +61,7 @@ export default function Register() {
               type="button"
               onClick={() => setForm((f) => ({ ...f, role: r }))}
               className={`flex-1 py-2.5 text-sm capitalize transition ${
-                form.role === r ? 'bg-brand-500 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
+                form.role === r ? 'bg-brand-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
               }`}
             >
               {r === 'rider' ? t('rider') : t('driverOwner')}
@@ -78,7 +78,7 @@ export default function Register() {
           type="email" value={form.email} onChange={set('email')}
           placeholder="Email (optional)" className="input"
         />
-        <select value={form.city} onChange={set('city')} className="input" required>
+        <select aria-label={t("city")} value={form.city} onChange={set('city')} className="input" required>
           <option value="">Select your city</option>
           {cities.map((c) => (
             <option key={c._id} value={c.name}>{c.name}</option>

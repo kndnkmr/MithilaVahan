@@ -75,7 +75,7 @@ ${phone ? `<p><b>${phone}</b></p>` : ''}<p class="s">कोई कमीशन �
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-ink-900/45 mt-1.5">
+          <p className="text-[11px] text-ink-900/60 mt-1.5">
             {L(`Total profile visits so far: ${stats.viewsTotal}. Your own visits are not counted.`, `अब तक कुल विज़िट: ${stats.viewsTotal}। आपकी अपनी विज़िट नहीं गिनी जातीं।`)}
           </p>
         </div>
@@ -89,7 +89,7 @@ ${phone ? `<p><b>${phone}</b></p>` : ''}<p class="s">कोई कमीशन �
           <button onClick={() => copy(tagged('driver_copy'), L('Link', 'लिंक'))} className="btn-outline !py-2 !px-4 text-sm">{L('Copy link', 'लिंक कॉपी करें')}</button>
           <button onClick={() => copy(`${text} ${tagged('driver_copy')}`, L('Message', 'संदेश'))} className="btn-outline !py-2 !px-4 text-sm">{L('Copy message', 'संदेश कॉपी करें')}</button>
         </div>
-        <p className="text-xs text-ink-900/50 mt-3">{L('Instagram or Facebook: copy the message and paste it into your post or story.', 'Instagram या Facebook: संदेश कॉपी करके पोस्ट या स्टोरी में डालें।')}</p>
+        <p className="text-xs text-ink-900/60 mt-3">{L('Instagram or Facebook: copy the message and paste it into your post or story.', 'Instagram या Facebook: संदेश कॉपी करके पोस्ट या स्टोरी में डालें।')}</p>
       </div>
       <div className={`${card} text-center`}>
         <div className="inline-block bg-white p-3 rounded-2xl border border-ink-900/10">
@@ -102,7 +102,7 @@ ${phone ? `<p><b>${phone}</b></p>` : ''}<p class="s">कोई कमीशन �
         </div>
       </div>
       {WHATSAPP_NUMBER && (
-        <p className="text-xs text-ink-900/50">{L('Customers who book through your link choose you directly. Anything not working? Message us on WhatsApp.', 'आपके लिंक से बुक करने वाले ग्राहक सीधे आपको चुनते हैं। कोई दिक्कत हो तो WhatsApp करें।')}</p>
+        <p className="text-xs text-ink-900/60">{L('Customers who book through your link choose you directly. Anything not working? Message us on WhatsApp.', 'आपके लिंक से बुक करने वाले ग्राहक सीधे आपको चुनते हैं। कोई दिक्कत हो तो WhatsApp करें।')}</p>
       )}
     </div>
   );

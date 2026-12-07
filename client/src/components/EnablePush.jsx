@@ -67,7 +67,7 @@ export default function EnablePush() {
           <button
             onClick={enable}
             disabled={busy}
-            className="bg-brand-500 text-white px-3 py-1 rounded-md text-xs font-medium disabled:opacity-60"
+            className="bg-brand-600 text-white px-3 py-1 rounded-md text-xs font-medium disabled:opacity-60"
           >
             {busy ? 'Enabling…' : 'Enable'}
           </button>

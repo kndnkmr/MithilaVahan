@@ -27,7 +27,7 @@ export default function BlogList() {
               )}
             </div>
             <div className="p-4 flex flex-col flex-1">
-              <div className="text-xs text-gray-400 mb-1">{p.readTime} read</div>
+              <div className="text-xs text-gray-500 mb-1">{p.readTime} read</div>
               <div className="font-semibold leading-snug">{p.title}</div>
               <p className="text-sm text-gray-600 mt-1 flex-1">{p.description}</p>
               <span className="text-brand-600 text-sm font-medium mt-3">Read more →</span>

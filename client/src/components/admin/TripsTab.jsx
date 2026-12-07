@@ -14,10 +14,10 @@ const STATUS = {
 const digits = (p) => String(p || '').replace(/\D/g, '').slice(-10);
 
 function Person({ role, u }) {
-  if (!u) return <div className="text-sm text-ink-900/40">{role}: none yet</div>;
+  if (!u) return <div className="text-sm text-ink-900/60">{role}: none yet</div>;
   return (
     <div className="text-sm">
-      <span className="text-ink-900/40">{role}:</span> {u.name}{' '}
+      <span className="text-ink-900/60">{role}:</span> {u.name}{' '}
       <a href={`tel:${u.phone}`} className="text-brand-600">{u.phone}</a>{' '}
       <a href={`https://wa.me/91${digits(u.whatsappNumber || u.phone)}`} target="_blank" rel="noreferrer" className="text-leaf-600">WhatsApp</a>
     </div>
@@ -110,11 +110,11 @@ export default function TripsTab() {
               Delete {ids.length} selected
             </button>
           )}
-          <span className="text-xs text-ink-900/45">Trips with a driver on the road must be cancelled first.</span>
+          <span className="text-xs text-ink-900/60">Trips with a driver on the road must be cancelled first.</span>
         </div>
       )}
       {!trips ? <LoadingBlock /> : trips.length === 0 ? (
-        <p className="text-sm text-ink-900/50">No trips found.</p>
+        <p className="text-sm text-ink-900/60">No trips found.</p>
       ) : (
         <div className="space-y-3">
           {trips.map((t) => (
@@ -124,13 +124,13 @@ export default function TripsTab() {
                   <input type="checkbox" aria-label="Select trip" className="w-4 h-4 accent-[#e07a2f] shrink-0" checked={!!sel[t._id]}
                     onChange={(e) => setSel((x) => ({ ...x, [t._id]: e.target.checked }))} />
                 )}
-                <div className="font-semibold capitalize flex-1 min-w-0">{t.vehicleType} · {t.mode} <span className="text-ink-900/40 font-normal normal-case">· {t.city}</span></div>
+                <div className="font-semibold capitalize flex-1 min-w-0">{t.vehicleType} · {t.mode} <span className="text-ink-900/60 font-normal normal-case">· {t.city}</span></div>
                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS[t.status]}`}><span className="capitalize">{t.status}</span>{t.assignedBy === 'admin' ? ' · assigned by admin' : ''}</span>
               </div>
               <div className="text-sm mt-1">
                 {t.pickup?.address}{t.drop?.address ? ` → ${t.drop.address}` : t.destination ? ` → ${t.destination}` : ''}
               </div>
-              <div className="text-xs text-ink-900/45 mb-2">
+              <div className="text-xs text-ink-900/60 mb-2">
                 {new Date(t.scheduledAt || t.createdAt).toLocaleString('en-IN')}
                 {t.status === 'completed' && t.finalFare ? ` · ₹${t.finalFare}` : t.estimatedFare ? ` · est. ₹${t.estimatedFare}` : ''}
                 {t.cancellationReason ? ` · ${t.cancellationReason}` : ''}

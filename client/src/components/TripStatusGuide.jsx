@@ -60,7 +60,7 @@ export default function TripStatusGuide({ status, role }) {
     <div className="bg-paper-100 border border-brand-100 rounded-xl p-3 mb-3 text-sm">
       <div className="font-display font-bold text-brand-800 text-base leading-tight">{g.title}</div>
       <div className="text-ink-900/65 mt-0.5">{g.body}</div>
-      <div className="text-ink-900/45 text-xs mt-1">{g.hi}</div>
+      <div className="text-ink-900/60 text-xs mt-1">{g.hi}</div>
     </div>
   );
 }

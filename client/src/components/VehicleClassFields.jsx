@@ -8,7 +8,7 @@ export default function VehicleClassFields({ type, category, features = [], onCh
       {type === 'car' && (
         <div>
           <label className="block text-xs font-semibold mb-1 text-ink-900/55">Car class</label>
-          <select className="input" value={category || ''} onChange={(e) => onChange({ category: e.target.value, features })}>
+          <select aria-label="Car class" className="input" value={category || ''} onChange={(e) => onChange({ category: e.target.value, features })}>
             <option value="">Not sure / let the app guess</option>
             {CAR_CLASSES.map((c) => <option key={c.key} value={c.key}>{c.en}</option>)}
           </select>

@@ -59,15 +59,15 @@ export default function OnboardingChecklist({ user, vehicles, onGoToTab }) {
               {s.done ? <Icon name="check" className="w-4 h-4" strokeWidth={3} /> : i + 1}
             </span>
             <div className="flex-1">
-              <div className={`text-sm font-medium ${s.done ? 'text-ink-900/40 line-through' : 'text-ink-900'}`}>
+              <div className={`text-sm font-medium ${s.done ? 'text-ink-900/60 line-through' : 'text-ink-900'}`}>
                 {s.label}
               </div>
-              <div className="text-xs text-ink-900/45">{s.hint}</div>
+              <div className="text-xs text-ink-900/60">{s.hint}</div>
             </div>
             {!s.done && s.tab && (
               <button
                 onClick={() => onGoToTab(s.tab)}
-                className="shrink-0 inline-flex items-center gap-1 rounded-full bg-brand-500 text-white text-xs font-semibold px-3 py-1.5 hover:bg-brand-600 transition"
+                className="shrink-0 inline-flex items-center gap-1 rounded-full bg-brand-600 text-white text-xs font-semibold px-3 py-1.5 hover:bg-brand-700 transition"
               >
                 {L('obDoThis')} <Icon name="arrow" className="w-3.5 h-3.5" />
               </button>

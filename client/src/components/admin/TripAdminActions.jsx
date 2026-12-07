@@ -54,7 +54,7 @@ function AssignModal({ trip, onClose, onDone }) {
                 <div className="font-semibold">{d.name}</div>
                 <div className="flex items-center gap-1.5 text-xs">
                   {fits && <span className="rounded-full bg-leaf-50 text-leaf-700 px-2 py-0.5 font-semibold">has {data.vehicleType}</span>}
-                  <span className={`inline-flex items-center gap-1 ${d.isOnline ? 'text-leaf-600' : 'text-ink-900/40'}`}>
+                  <span className={`inline-flex items-center gap-1 ${d.isOnline ? 'text-leaf-600' : 'text-ink-900/60'}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${d.isOnline ? 'bg-leaf-500' : 'bg-ink-900/30'}`} />{d.isOnline ? 'online' : 'offline'}
                   </span>
                 </div>
@@ -67,13 +67,13 @@ function AssignModal({ trip, onClose, onDone }) {
       {chosen && chosen.vehicles.length > 0 && (
         <div className="mt-3">
           <label className="block text-sm font-semibold mb-1.5">Vehicle (optional)</label>
-          <select className="input" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
+          <select aria-label="Vehicle (optional)" className="input" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
             <option value="">Driver chooses later</option>
             {chosen.vehicles.map((v) => <option key={v._id} value={v._id}>{v.type} · {v.model} · {v.registrationNumber}</option>)}
           </select>
         </div>
       )}
-      <p className="text-xs text-ink-900/45 mt-3">The rider and the driver are notified. Call the driver to confirm they can take it.</p>
+      <p className="text-xs text-ink-900/60 mt-3">The rider and the driver are notified. Call the driver to confirm they can take it.</p>
       <div className="flex justify-end gap-2 mt-4">
         <button onClick={onClose} className="btn-outline !py-2 !px-4 text-sm">Close</button>
         <button onClick={assign} disabled={!driverId || busy} className="btn-primary !py-2 !px-4 text-sm">{busy ? 'Assigning…' : 'Assign driver'}</button>

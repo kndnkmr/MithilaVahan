@@ -20,13 +20,13 @@ export default function DeletedAccountsTab() {
       <p className="text-sm text-ink-900/60 mb-2">
         Accounts deleted by their owners. Their details are removed {data.retentionDays} days after deletion. Restore only if the person asks.
       </p>
-      {data.users.length === 0 && <p className="text-sm text-ink-900/50">No deleted accounts right now.</p>}
+      {data.users.length === 0 && <p className="text-sm text-ink-900/60">No deleted accounts right now.</p>}
       {data.users.map((u) => {
         const left = Math.max(0, data.retentionDays - Math.floor((Date.now() - new Date(u.deletedAt).getTime()) / 86400000));
         return (
           <div key={u._id} className="card p-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="font-semibold">{u.name} <span className="text-ink-900/40 text-sm font-normal capitalize">· {u.role}</span></div>
+              <div className="font-semibold">{u.name} <span className="text-ink-900/60 text-sm font-normal capitalize">· {u.role}</span></div>
               <div className="text-sm text-ink-900/55">{u.phone} · deleted {new Date(u.deletedAt).toLocaleDateString('en-IN')} · {left} days left</div>
             </div>
             <button onClick={() => restore(u)} className="btn-outline !py-1.5 !px-3 text-sm shrink-0">Restore</button>

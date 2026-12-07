@@ -14,7 +14,7 @@ export default function AdminNav({ tab, onSelect, counts = {} }) {
     <nav aria-label="Admin sections" className="card p-3 sm:p-4 mb-5 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-4">
       {GROUPS.map((g) => (
         <div key={g.label}>
-          <div className="flex items-center gap-1.5 px-1 mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-900/40">
+          <div className="flex items-center gap-1.5 px-1 mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-900/60">
             <Icon name={g.icon} className="w-3.5 h-3.5" /> {g.label}
           </div>
           <div className="flex flex-col gap-1">

@@ -141,11 +141,11 @@ export default function Home() {
                 </div>
                 <div className="flex-1">
                   <div className="font-display font-bold leading-tight">Darbhanga</div>
-                  <div className="text-xs text-ink-900/50 my-1.5">140 km · ~3.5 {L('hrs', 'घंटे')}</div>
+                  <div className="text-xs text-ink-900/60 my-1.5">140 km · ~3.5 {L('hrs', 'घंटे')}</div>
                   <div className="font-display font-bold leading-tight">Patna</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[11px] text-ink-900/50">{L('from', 'शुरू')}</div>
+                  <div className="text-[11px] text-ink-900/60">{L('from', 'शुरू')}</div>
                   <div className="font-display font-extrabold text-2xl text-brand-600">{fromFare(140)}</div>
                 </div>
               </div>
@@ -154,7 +154,7 @@ export default function Home() {
               <span className="grid place-items-center w-9 h-9 rounded-full bg-leaf-50 text-leaf-600"><Icon name="check" className="w-5 h-5" /></span>
               <div className="leading-tight">
                 <div className="text-sm font-bold">{L('Driver verified', 'ड्राइवर सत्यापित')}</div>
-                <div className="text-xs text-ink-900/50">{L('Documents checked', 'दस्तावेज़ जाँचे गए')}</div>
+                <div className="text-xs text-ink-900/60">{L('Documents checked', 'दस्तावेज़ जाँचे गए')}</div>
               </div>
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function Home() {
       {/* ============ POPULAR SEARCHES ============ */}
       <section className="bg-paper-100">
         <div className="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-ink-900/50 mr-1">{L('Popular:', 'लोकप्रिय:')}</span>
+          <span className="text-sm font-semibold text-ink-900/60 mr-1">{L('Popular:', 'लोकप्रिय:')}</span>
           {[
             ['plane', L('Airport cab', 'एयरपोर्ट कैब'), '/book?mode=airport'],
             ['plane', L('Muzaffarpur → Airport', 'मुजफ्फरपुर → एयरपोर्ट'), '/book?mode=airport&airportDir=drop&airportName=Darbhanga%20Airport%20(DBR)'],
@@ -201,10 +201,10 @@ export default function Home() {
               </div>
               <div className="p-4 sm:p-5 flex items-end justify-between gap-2">
                 <div>
-                  <div className="font-display text-xl font-bold leading-tight">{v.en} <span className="text-ink-900/40 text-base font-medium">· {v.hi}</span></div>
+                  <div className="font-display text-xl font-bold leading-tight">{v.en} <span className="text-ink-900/60 text-base font-medium">· {v.hi}</span></div>
                   <div className="text-sm text-ink-900/55 mt-0.5">{L(v.bestEn, v.bestHi)}</div>
                 </div>
-                <span className="shrink-0 grid place-items-center w-9 h-9 rounded-full bg-brand-50 text-brand-600 group-hover:bg-brand-500 group-hover:text-white transition">
+                <span className="shrink-0 grid place-items-center w-9 h-9 rounded-full bg-brand-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition">
                   <Icon name="arrow" className="w-4 h-4" />
                 </span>
               </div>
@@ -212,7 +212,7 @@ export default function Home() {
           ))}
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-ink-900/50 mr-1">{L('More vehicles:', 'और वाहन:')}</span>
+          <span className="text-sm font-semibold text-ink-900/60 mr-1">{L('More vehicles:', 'और वाहन:')}</span>
           {MORE_VEHICLES.map((v) => (
             <button key={v.key} onClick={() => go(`/vehicles?type=${v.key}`)} className="chip">{L(v.en, v.hi)}</button>
           ))}
@@ -306,7 +306,7 @@ export default function Home() {
             ['sparkles', L('Luxury cars', 'लक्ज़री कारें'), L('SUVs and premium sedans', 'SUV और प्रीमियम सेडान'), '/vehicles?tag=luxury'],
           ].map(([icon, title, sub, to]) => (
             <Link key={title} to={to} className="group card card-hover p-5 flex flex-col">
-              <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 grid place-items-center group-hover:bg-brand-500 group-hover:text-white transition">
+              <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 grid place-items-center group-hover:bg-brand-600 group-hover:text-white transition">
                 <Icon name={icon} className="w-6 h-6" />
               </span>
               <div className="font-display text-lg font-bold mt-3 leading-tight">{title}</div>
@@ -419,7 +419,7 @@ export default function Home() {
                     className="w-full flex justify-between items-center gap-3 px-5 py-4 text-left font-semibold"
                   >
                     <span>{q}</span>
-                    <span className={`shrink-0 grid place-items-center w-7 h-7 rounded-full transition ${open ? 'bg-brand-500 text-white rotate-180' : 'bg-brand-50 text-brand-600'}`}>
+                    <span className={`shrink-0 grid place-items-center w-7 h-7 rounded-full transition ${open ? 'bg-brand-600 text-white rotate-180' : 'bg-brand-50 text-brand-600'}`}>
                       <Icon name="chevron" className="w-4 h-4" />
                     </span>
                   </button>

@@ -12,7 +12,7 @@ export default {
           300: '#eba66a',
           400: '#e68f48',
           500: '#e07a2f',
-          600: '#c9611b',
+          600: '#b0521a', // darkened from #c9611b so white text and orange text pass contrast (WCAG AA)
           700: '#a54d14',
           800: '#7e3a10',
           900: '#5a2a0c',

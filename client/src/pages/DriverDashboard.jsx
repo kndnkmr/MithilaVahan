@@ -426,7 +426,7 @@ function ProfileTab({ user, updateUser, cities }) {
           <div className={`h-full rounded-full transition-all ${strength === 100 ? 'bg-green-500' : 'bg-brand-500'}`} style={{ width: `${strength}%` }} />
         </div>
         {strength < 100 && (
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-gray-500 mt-1">
             Missing / बाकी: {strengthItems.filter(([, ok]) => !ok).map(([n]) => n).join(', ')}
           </p>
         )}
@@ -438,11 +438,11 @@ function ProfileTab({ user, updateUser, cities }) {
         <h3 className="font-medium">{L('yourDetails')}</h3>
         <p className="text-sm text-gray-500 mb-3">{L('yourDetailsSub')}</p>
         <label className="block text-sm font-medium mb-1">{L('city')}</label>
-        <select value={city} onChange={(e) => setCity(e.target.value)} className="input mb-1" required>
+        <select aria-label={L('city')} value={city} onChange={(e) => setCity(e.target.value)} className="input mb-1" required>
           <option value="">{L('selectYourCity')}</option>
           {cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mb-3">Where you drive. / आप कहाँ चलाते हैं।</p>
+        <p className="text-xs text-gray-500 mb-3">Where you drive. / आप कहाँ चलाते हैं।</p>
         <label className="block text-sm font-medium mb-1">{L('whatsappNumber')}</label>
         <input
           type="tel" inputMode="numeric" maxLength={10}
@@ -451,7 +451,7 @@ function ProfileTab({ user, updateUser, cities }) {
           placeholder="98765 43210"
           className="input"
         />
-        <p className="text-xs text-gray-400 mt-1">Riders reach you here on WhatsApp. / यात्री यहाँ WhatsApp पर संपर्क करेंगे।</p>
+        <p className="text-xs text-gray-500 mt-1">Riders reach you here on WhatsApp. / यात्री यहाँ WhatsApp पर संपर्क करेंगे।</p>
 
         <label className="block text-sm font-medium mb-1 mt-3">{L('emailOptional')}</label>
         <input
@@ -461,7 +461,7 @@ function ProfileTab({ user, updateUser, cities }) {
           placeholder="you@example.com"
           className="input"
         />
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-500 mt-1">
           {L('emailHint')}
         </p>
       </div>
@@ -471,7 +471,7 @@ function ProfileTab({ user, updateUser, cities }) {
         <p className="text-sm text-gray-500 mb-1">
           {L('documentsSub')}
         </p>
-        <p className="text-xs text-gray-400 mb-3">
+        <p className="text-xs text-gray-500 mb-3">
           हर कागज़ की साफ़ फ़ोटो खींचकर अपलोड करें। अप्रूवल के लिए ज़रूरी है।
         </p>
         <div className="space-y-3">
@@ -485,7 +485,7 @@ function ProfileTab({ user, updateUser, cities }) {
               )}
               <div className="flex-1">
                 <div className="text-sm font-medium">{label}</div>
-                <div className="text-xs text-gray-400">{hint}</div>
+                <div className="text-xs text-gray-500">{hint}</div>
                 <label className="text-brand-600 text-sm font-medium cursor-pointer">
                   {uploading === key ? L('uploading') : docs[key] ? L('replacePhoto') : L('uploadPhoto')}
                   <input type="file" accept="image/*" className="hidden"
@@ -558,7 +558,7 @@ function PaymentTab({ user, updateUser }) {
           type="tel" inputMode="numeric" maxLength={10}
           value={upiNumber} onChange={(e) => setUpiNumber(e.target.value)}
           placeholder="98765 43210" className="input" />
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-500 mt-1">
           The mobile number where you receive UPI payments (PhonePe/GPay/Paytm).
           <span className="block">आप जिस मोबाइल नंबर पर UPI पैसे लेते हैं।</span>
         </p>
@@ -568,7 +568,7 @@ function PaymentTab({ user, updateUser }) {
         <label className="block text-sm font-medium mb-1">{L('upiIdField')}</label>
         <input value={upiId} onChange={(e) => setUpiId(e.target.value)}
           placeholder="yourname@okhdfcbank" className="input" />
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-500 mt-1">
           Only if you know it — otherwise the UPI number above is enough. / नहीं पता तो छोड़ दें।
         </p>
       </div>
@@ -582,7 +582,7 @@ function PaymentTab({ user, updateUser }) {
           {uploading ? L('uploading') : qrImage ? L('replaceQr') : L('uploadQr')}
           <input type="file" accept="image/*" className="hidden" onChange={onQr} disabled={uploading} />
         </label>
-        <p className="text-xs text-gray-400 mt-1">{L('qrScanHint')}</p>
+        <p className="text-xs text-gray-500 mt-1">{L('qrScanHint')}</p>
       </div>
       <button disabled={saving || uploading} className="btn-primary text-sm">
         {saving ? L('saving') : L('save')}
@@ -763,30 +763,30 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-sm font-medium mb-1">{L('vehicleType')}</label>
-            <select value={form.type} onChange={set('type')} className="input capitalize">
+            <select aria-label={L('vehicleType')} value={form.type} onChange={set('type')} className="input capitalize">
               {VEHICLE_TYPES.map((vtype) => <option key={vtype} value={vtype}>{vtype}</option>)}
             </select>
-            <p className="text-xs text-gray-400 mt-1">What kind of vehicle is it? / गाड़ी किस प्रकार की है?</p>
+            <p className="text-xs text-gray-500 mt-1">What kind of vehicle is it? / गाड़ी किस प्रकार की है?</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('city')}</label>
-            <select value={form.city} onChange={set('city')} className="input" required>
+            <select aria-label={L('city')} value={form.city} onChange={set('city')} className="input" required>
               <option value="">{L('selectCityShort')}</option>
               {cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
             </select>
-            <p className="text-xs text-gray-400 mt-1">Where you drive most. / आप कहाँ चलाते हैं।</p>
+            <p className="text-xs text-gray-500 mt-1">Where you drive most. / आप कहाँ चलाते हैं।</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('vehicleModel')}</label>
             <input value={form.model} onChange={set('model')} placeholder="Maruti Swift"
               className="input" required />
-            <p className="text-xs text-gray-400 mt-1">The vehicle’s name/model. / गाड़ी का नाम।</p>
+            <p className="text-xs text-gray-500 mt-1">The vehicle’s name/model. / गाड़ी का नाम।</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('registrationNo')}</label>
             <input value={form.registrationNumber} onChange={set('registrationNumber')} placeholder="BR06 AB 1234"
               className="input" required />
-            <p className="text-xs text-gray-400 mt-1">Number plate — on your RC book. / नंबर प्लेट (RC बुक पर)।</p>
+            <p className="text-xs text-gray-500 mt-1">Number plate — on your RC book. / नंबर प्लेट (RC बुक पर)।</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">
@@ -794,25 +794,25 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
             </label>
             <input type="number" min={1} value={form.capacity} onChange={set('capacity')}
               className="input" />
-            <p className="text-xs text-gray-400 mt-1">How many passengers can sit. / कितने यात्री बैठ सकते हैं।</p>
+            <p className="text-xs text-gray-500 mt-1">How many passengers can sit. / कितने यात्री बैठ सकते हैं।</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('baseFareField')}</label>
             <input type="number" min={0} value={form.baseFare} onChange={set('baseFare')}
               className="input" />
-            <p className="text-xs text-gray-400 mt-1">Minimum/pickup charge. / न्यूनतम शुल्क।</p>
+            <p className="text-xs text-gray-500 mt-1">Minimum/pickup charge. / न्यूनतम शुल्क।</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('perKmField')}</label>
             <input type="number" min={0} value={form.perKmRate} onChange={set('perKmRate')}
               className="input" />
-            <p className="text-xs text-gray-400 mt-1">Rate for each km. / प्रति किलोमीटर दर।</p>
+            <p className="text-xs text-gray-500 mt-1">Rate for each km. / प्रति किलोमीटर दर।</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('perDayField')}</label>
             <input type="number" min={0} value={form.perDayRate} onChange={set('perDayRate')}
               className="input" />
-            <p className="text-xs text-gray-400 mt-1">Full-day hire rate. / पूरे दिन का किराया।</p>
+            <p className="text-xs text-gray-500 mt-1">Full-day hire rate. / पूरे दिन का किराया।</p>
           </div>
         </div>
 
@@ -846,12 +846,12 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
                 </button>
               </div>
             ))}
-            <label className="w-20 h-20 border-2 border-dashed rounded-md flex items-center justify-center cursor-pointer text-gray-400 hover:border-brand-400">
+            <label className="w-20 h-20 border-2 border-dashed rounded-md flex items-center justify-center cursor-pointer text-gray-500 hover:border-brand-400">
               {uploading ? '…' : '＋'}
               <input type="file" accept="image/*" multiple className="hidden" onChange={onPhotos} disabled={uploading} />
             </label>
           </div>
-          <p className="text-xs text-gray-400">{L('photosHint')}</p>
+          <p className="text-xs text-gray-500">{L('photosHint')}</p>
         </div>
 
         <button disabled={saving || uploading} className="btn-primary text-sm">

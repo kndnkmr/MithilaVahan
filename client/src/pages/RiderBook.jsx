@@ -321,7 +321,7 @@ export default function RiderBook() {
           <button
             type="button"
             onClick={() => { setSelectedVehicle(null); navigate('/book'); }}
-            className="text-gray-400 text-sm hover:text-red-600"
+            className="text-gray-500 text-sm hover:text-red-600"
           >
             Change
           </button>
@@ -332,7 +332,7 @@ export default function RiderBook() {
         {/* City */}
         <div>
           <label className="block text-sm font-semibold text-ink-900 mb-1.5">{t('city')}</label>
-          <select value={form.city} onChange={set('city')} className="input" required>
+          <select aria-label={t('city')} value={form.city} onChange={set('city')} className="input" required>
             <option value="">{t('selectCity')}</option>
             {cities.map((c) => (
               <option key={c._id} value={c.name}>{c.name}</option>
@@ -356,13 +356,13 @@ export default function RiderBook() {
                 onClick={() => setForm((f) => ({ ...f, mode: val }))}
                 className={`rounded-xl border py-3 px-1 text-center transition flex flex-col items-center gap-0.5 ${
                   form.mode === val
-                    ? 'bg-brand-500 text-white border-brand-500 shadow-[0_8px_18px_-8px_rgba(201,97,27,.8)]'
+                    ? 'bg-brand-600 text-white border-brand-600 shadow-[0_8px_18px_-8px_rgba(201,97,27,.8)]'
                     : 'bg-white text-ink-900/70 border-ink-900/15 hover:border-brand-400 hover:text-brand-700'
                 }`}
               >
                 <Icon name={icon} className="w-5 h-5 mb-0.5" />
                 <div className="text-sm font-semibold leading-tight">{label}</div>
-                <div className={`text-[11px] leading-tight ${form.mode === val ? 'text-brand-50' : 'text-ink-900/40'}`}>{sub}</div>
+                <div className={`text-[11px] leading-tight ${form.mode === val ? 'text-white/90' : 'text-ink-900/60'}`}>{sub}</div>
               </button>
             ))}
           </div>
@@ -381,7 +381,7 @@ export default function RiderBook() {
                   role="radio"
                   aria-checked={on}
                   onClick={() => setForm((f) => ({ ...f, vehicleType: vt }))}
-                  className={`rounded-xl border px-1.5 pt-2 pb-1.5 transition ${on ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/25 text-brand-600' : 'border-ink-900/15 bg-white text-ink-900/40 hover:border-brand-400'}`}
+                  className={`rounded-xl border px-1.5 pt-2 pb-1.5 transition ${on ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/25 text-brand-600' : 'border-ink-900/15 bg-white text-ink-900/60 hover:border-brand-400'}`}
                 >
                   <VehicleArt type={vt} />
                   <div className={`text-xs font-semibold capitalize mt-0.5 ${on ? 'text-brand-700' : 'text-ink-900/70'}`}>{vt}</div>
@@ -406,7 +406,7 @@ export default function RiderBook() {
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, airportDirection: val }))}
                     className={`flex-1 py-2 text-sm ${
-                      form.airportDirection === val ? 'bg-brand-500 text-white' : 'bg-white text-gray-600'
+                      form.airportDirection === val ? 'bg-brand-600 text-white' : 'bg-white text-gray-600'
                     }`}
                   >
                     {label}
@@ -416,10 +416,10 @@ export default function RiderBook() {
             </div>
             <div>
               <label className="block text-sm font-semibold text-ink-900 mb-1.5">{t('airportField')}</label>
-              <select value={form.airportName} onChange={set('airportName')} className="input">
+              <select aria-label={t('airportField')} value={form.airportName} onChange={set('airportName')} className="input">
                 {AIRPORTS.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
-              <p className="text-xs text-ink-900/45 mt-1">
+              <p className="text-xs text-ink-900/60 mt-1">
                 {form.airportDirection === 'drop'
                   ? 'We’ll drop you at this airport. / हम आपको इस एयरपोर्ट पर छोड़ेंगे।'
                   : 'We’ll pick you up from this airport. / हम आपको इस एयरपोर्ट से लेंगे।'}
@@ -448,7 +448,7 @@ export default function RiderBook() {
           <input value={form.pickup} onChange={set('pickup')} placeholder="e.g. Tower Chowk, Darbhanga"
             className="input" required />
           {pickupCoords && (
-            <p className="text-xs text-ink-900/45 mt-1">
+            <p className="text-xs text-ink-900/60 mt-1">
               📍 {t('locationSet')}
             </p>
           )}
@@ -474,10 +474,10 @@ export default function RiderBook() {
                 className="input" />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-ink-900 mb-1.5">{t('approxDistanceKm')} <span className="text-gray-400 font-normal">({t('optional')})</span></label>
+              <label className="block text-sm font-semibold text-ink-900 mb-1.5">{t('approxDistanceKm')} <span className="text-gray-500 font-normal">({t('optional')})</span></label>
               <input type="number" min={0} value={form.distanceKm} onChange={set('distanceKm')}
                 placeholder="e.g. 6" className="input" />
-              <p className="text-xs text-ink-900/45 mt-1">
+              <p className="text-xs text-ink-900/60 mt-1">
                 {pickupCoords && dropCoords
                   ? 'Auto-estimated from your locations — you can adjust. Final fare confirmed by driver.'
                   : 'Add distance (or Maps links above) to see an instant fare estimate.'}
@@ -507,11 +507,11 @@ export default function RiderBook() {
                     className="rounded-md border bg-white py-2 text-center hover:border-brand-400"
                   >
                     <div className="text-sm font-semibold">{hrs}</div>
-                    <div className="text-[11px] text-gray-400">{km}</div>
+                    <div className="text-[11px] text-gray-500">{km}</div>
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-xs text-gray-500 mt-2">
                 Tap a package to add it to your notes, or set full days below. The driver confirms
                 the final fare. / पैकेज चुनें या नीचे दिन तय करें।
               </p>
@@ -546,7 +546,7 @@ export default function RiderBook() {
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, tripType: val }))}
                     className={`flex-1 py-2 text-sm ${
-                      form.tripType === val ? 'bg-brand-500 text-white' : 'bg-white text-gray-600'
+                      form.tripType === val ? 'bg-brand-600 text-white' : 'bg-white text-gray-600'
                     }`}
                   >
                     {label}
@@ -554,7 +554,7 @@ export default function RiderBook() {
                 ))}
               </div>
               {form.tripType === 'round-trip' && (
-                <p className="text-xs text-ink-900/45 mt-1">
+                <p className="text-xs text-ink-900/60 mt-1">
                   Driver waits at the destination and brings you back.
                 </p>
               )}
@@ -565,7 +565,7 @@ export default function RiderBook() {
               <input type="number" min={0} value={form.distanceKm} onChange={set('distanceKm')}
                 placeholder="e.g. 130"
                 className="input" />
-              <p className="text-xs text-ink-900/45 mt-1">
+              <p className="text-xs text-ink-900/60 mt-1">
                 Add distance for an instant estimate — the driver confirms the final fare.
               </p>
             </div>
@@ -594,7 +594,7 @@ export default function RiderBook() {
                       scheduledAt: isLater ? f.scheduledAt || defaultSchedule() : '',
                     }))
                   }
-                  className={`flex-1 py-2 text-sm ${active ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}
+                  className={`flex-1 py-2 text-sm ${active ? 'bg-brand-600 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}
                 >
                   {label}
                 </button>
@@ -605,7 +605,7 @@ export default function RiderBook() {
             <>
               <input type="datetime-local" value={form.scheduledAt} onChange={set('scheduledAt')}
                 min={defaultSchedule().slice(0, 16)} className="input" />
-              <p className="text-xs text-ink-900/45 mt-1">
+              <p className="text-xs text-ink-900/60 mt-1">
                 Book ahead for flights, trains & outstation trips. / फ्लाइट, ट्रेन व आउटस्टेशन के लिए पहले से बुक करें।
               </p>
             </>
@@ -637,7 +637,7 @@ export default function RiderBook() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-ink-900/45 mt-1">Final fare is confirmed by the driver.</p>
+            <p className="text-xs text-ink-900/60 mt-1">Final fare is confirmed by the driver.</p>
           </div>
         )}
 

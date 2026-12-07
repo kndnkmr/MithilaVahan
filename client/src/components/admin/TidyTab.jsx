@@ -130,18 +130,18 @@ function TestData({ onDone }) {
               <label key={u._id} className="flex items-center gap-3 rounded-xl border border-ink-900/10 p-2.5 cursor-pointer hover:border-brand-300">
                 <input type="checkbox" className="w-4 h-4 accent-[#e07a2f]" checked={!!picked[u._id]} onChange={(e) => setPicked((p) => ({ ...p, [u._id]: e.target.checked }))} />
                 <span className="font-medium">{u.name}</span>
-                <span className="text-xs text-ink-900/45">{u.phone} · {u.role}{u.isDeleted ? ' · deleted' : ''}</span>
+                <span className="text-xs text-ink-900/60">{u.phone} · {u.role}{u.isDeleted ? ' · deleted' : ''}</span>
               </label>
             ))}
             {data.enquiries.length > 0 && (
               <label className="flex items-center gap-3 rounded-xl border border-ink-900/10 p-2.5 cursor-pointer hover:border-brand-300">
                 <input type="checkbox" className="w-4 h-4 accent-[#e07a2f]" checked={withEnq} onChange={(e) => setWithEnq(e.target.checked)} />
                 <span className="font-medium">{data.enquiries.length} test enquiry{data.enquiries.length === 1 ? '' : 'ies'}</span>
-                <span className="text-xs text-ink-900/45">{data.enquiries.map((e) => e.name).slice(0, 3).join(', ')}</span>
+                <span className="text-xs text-ink-900/60">{data.enquiries.map((e) => e.name).slice(0, 3).join(', ')}</span>
               </label>
             )}
           </div>
-          <p className="text-xs text-ink-900/45 mt-2">These accounts own {data.tripCount} trip(s) and {data.vehicleCount} vehicle(s) in total.</p>
+          <p className="text-xs text-ink-900/60 mt-2">These accounts own {data.tripCount} trip(s) and {data.vehicleCount} vehicle(s) in total.</p>
           <button disabled={busy || (ids.length === 0 && !(withEnq && data.enquiries.length))} onClick={() => setConfirm(true)}
             className="mt-3 inline-flex items-center rounded-xl bg-red-600 text-white text-sm font-semibold px-4 py-2 hover:bg-red-700 active:scale-[0.98] transition disabled:opacity-50">
             {busy ? 'Removing…' : 'Remove selected test data'}

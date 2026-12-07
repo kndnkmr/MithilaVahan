@@ -43,14 +43,14 @@ export default function EmergencyContact({ user }) {
         <span className="font-semibold inline-flex items-center gap-2 flex-wrap">
           <span className="grid place-items-center w-8 h-8 rounded-lg bg-red-50 text-red-500"><Icon name="alert" className="w-4 h-4" /></span> Emergency contact{' '}
           {hasContact ? (
-            <span className="text-gray-400 font-normal">
+            <span className="text-gray-500 font-normal">
               — {user.emergencyContactName || user.emergencyContactPhone}
             </span>
           ) : (
-            <span className="text-red-500 font-normal">— not set</span>
+            <span className="text-red-700 font-normal">— not set</span>
           )}
         </span>
-        <span className="text-gray-400">{open ? '▲' : '▼'}</span>
+        <span className="text-gray-500">{open ? '▲' : '▼'}</span>
       </button>
 
       {open && (
@@ -75,7 +75,7 @@ export default function EmergencyContact({ user }) {
           />
           <button
             disabled={saving}
-            className="bg-brand-500 text-white text-sm px-4 py-1.5 rounded-md disabled:opacity-60"
+            className="bg-brand-600 text-white text-sm px-4 py-1.5 rounded-md disabled:opacity-60"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>

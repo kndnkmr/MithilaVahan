@@ -31,7 +31,7 @@ function Person({ id, onBack, onChanged }) {
       <div className="card p-4">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <div className="font-display text-xl font-bold">{u.name} <span className="text-sm font-medium text-ink-900/45 capitalize">· {u.role}{isDriver && u.driverStatus ? ` · ${u.driverStatus}` : ''}</span></div>
+            <div className="font-display text-xl font-bold">{u.name} <span className="text-sm font-medium text-ink-900/60 capitalize">· {u.role}{isDriver && u.driverStatus ? ` · ${u.driverStatus}` : ''}</span></div>
             <div className="text-sm text-ink-900/60">{u.phone}{u.email ? ` · ${u.email}` : ''} · joined {date(u.createdAt)}</div>
             <div className="flex gap-2 mt-1.5">
               {u.isSuspended && <span className="text-xs font-semibold bg-red-100 text-red-700 rounded-full px-2 py-0.5">Suspended</span>}
@@ -55,7 +55,7 @@ function Person({ id, onBack, onChanged }) {
               </>
             )}
           </div>
-          <p className="text-xs text-ink-900/45">The login phone number cannot be changed here.</p>
+          <p className="text-xs text-ink-900/60">The login phone number cannot be changed here.</p>
           <button disabled={busy} className="btn-primary !py-2 !px-4 text-sm">{busy ? 'Saving…' : 'Save'}</button>
         </form>
       )}
@@ -67,7 +67,7 @@ function Person({ id, onBack, onChanged }) {
       )}
       <div className="card p-4">
         <div className="font-semibold mb-1.5">Recent trips</div>
-        {d.trips.length === 0 && <div className="text-sm text-ink-900/50">None yet.</div>}
+        {d.trips.length === 0 && <div className="text-sm text-ink-900/60">None yet.</div>}
         {d.trips.map((t) => (
           <div key={t._id} className="text-sm py-1.5 border-t first:border-t-0 border-ink-900/[0.07]">
             <span className="font-medium capitalize">{t.mode} · {t.vehicleType}</span> · {t.status} · {date(t.createdAt)}
@@ -97,12 +97,12 @@ export default function FindPersonTab() {
   return (
     <div className="space-y-3">
       <input className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type a name, phone number, email or city" />
-      {users === null && <p className="text-sm text-ink-900/50">Type at least 2 characters. You will see their trips, vehicles and enquiries, and can fix their details.</p>}
-      {users && users.length === 0 && <p className="text-sm text-ink-900/50">No one found.</p>}
+      {users === null && <p className="text-sm text-ink-900/60">Type at least 2 characters. You will see their trips, vehicles and enquiries, and can fix their details.</p>}
+      {users && users.length === 0 && <p className="text-sm text-ink-900/60">No one found.</p>}
       {users && users.map((u) => (
         <button key={u._id} onClick={() => setOpenId(u._id)} className="card card-hover p-3 w-full text-left flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="font-semibold truncate">{u.name} <span className="text-sm font-normal text-ink-900/45 capitalize">· {u.role}{u.role === 'driver' && u.driverStatus ? ` · ${u.driverStatus}` : ''}</span></div>
+            <div className="font-semibold truncate">{u.name} <span className="text-sm font-normal text-ink-900/60 capitalize">· {u.role}{u.role === 'driver' && u.driverStatus ? ` · ${u.driverStatus}` : ''}</span></div>
             <div className="text-sm text-ink-900/55 truncate">{u.phone}{u.city ? ` · ${u.city}` : ''}</div>
           </div>
           {(u.isSuspended || u.isDeleted) && <span className="shrink-0 text-xs font-semibold bg-red-100 text-red-700 rounded-full px-2 py-0.5">{u.isDeleted ? 'Deleted' : 'Suspended'}</span>}

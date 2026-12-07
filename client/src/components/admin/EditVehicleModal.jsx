@@ -37,7 +37,7 @@ export default function EditVehicleModal({ vehicle, onClose, onDone }) {
       {vehicle && f && (
         <form onSubmit={save} className="p-5 space-y-3">
           <h3 className="font-display text-xl font-bold capitalize">Edit {vehicle.type} · {vehicle.model}</h3>
-          <p className="text-xs text-ink-900/50">Owner: {vehicle.owner?.name}. Changes show to riders straight away; the approval status stays as it is.</p>
+          <p className="text-xs text-ink-900/60">Owner: {vehicle.owner?.name}. Changes show to riders straight away; the approval status stays as it is.</p>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Model"><input className="input" value={f.model} onChange={set('model')} required /></Field>
             <Field label="Registration no."><input className="input uppercase" value={f.registrationNumber} onChange={set('registrationNumber')} required /></Field>

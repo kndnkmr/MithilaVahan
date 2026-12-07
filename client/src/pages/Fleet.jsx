@@ -48,9 +48,9 @@ export default function Fleet() {
               <div className="-mx-5 -mt-5 mb-4 px-6 pt-6 pb-1 bg-gradient-to-b from-brand-100/70 to-white rounded-t-2xl text-brand-500"><VehicleArt type={f.art || f.type} /></div>
               <h3 className="font-display font-bold text-xl mb-2">{B(f.name)}</h3>
               <dl className="text-sm text-gray-600 space-y-1 flex-1">
-                <div className="flex gap-2"><dt className="text-gray-400 w-20">{L('Seats', 'सीटें')}</dt><dd>{B(f.seats)}</dd></div>
-                <div className="flex gap-2"><dt className="text-gray-400 w-20">{L('Luggage', 'सामान')}</dt><dd>{B(f.luggage)}</dd></div>
-                <div className="flex gap-2"><dt className="text-gray-400 w-20">{L('Best for', 'किसके लिए')}</dt><dd>{B(f.bestFor)}</dd></div>
+                <div className="flex gap-2"><dt className="text-gray-500 w-20">{L('Seats', 'सीटें')}</dt><dd>{B(f.seats)}</dd></div>
+                <div className="flex gap-2"><dt className="text-gray-500 w-20">{L('Luggage', 'सामान')}</dt><dd>{B(f.luggage)}</dd></div>
+                <div className="flex gap-2"><dt className="text-gray-500 w-20">{L('Best for', 'किसके लिए')}</dt><dd>{B(f.bestFor)}</dd></div>
               </dl>
               <button
                 onClick={() => navigate(f.tag === 'luxury' ? '/vehicles?tag=luxury' : `/book?type=${f.type}`)}
@@ -62,7 +62,7 @@ export default function Fleet() {
           ))}
         </div>
 
-        <p className="text-xs text-gray-400 mt-6">
+        <p className="text-xs text-gray-500 mt-6">
           {L('Availability depends on what local owners have listed in your city. Seats and luggage are typical figures and can vary by the specific vehicle.',
              'उपलब्धता इस पर निर्भर है कि आपके शहर में स्थानीय मालिकों ने क्या जोड़ा है। सीटें और सामान सामान्य अनुमान हैं, गाड़ी के अनुसार बदल सकते हैं।')}
         </p>

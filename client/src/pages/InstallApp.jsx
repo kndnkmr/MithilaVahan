@@ -74,9 +74,9 @@ export default function InstallApp() {
 
   const enc = encodeURIComponent(`${SHARE_TEXT} ${SITE}`);
   const shareLinks = [
-    ['WhatsApp', `https://wa.me/?text=${enc}`, 'bg-green-500'],
+    ['WhatsApp', `https://wa.me/?text=${enc}`, 'bg-green-700'],
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE)}`, 'bg-blue-600'],
-    ['Telegram', `https://t.me/share/url?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(SHARE_TEXT)}`, 'bg-sky-500'],
+    ['Telegram', `https://t.me/share/url?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(SHARE_TEXT)}`, 'bg-sky-700'],
     ['X', `https://twitter.com/intent/tweet?text=${enc}`, 'bg-black'],
     ['Email', `mailto:?subject=${encodeURIComponent('MithilaVahan')}&body=${enc}`, 'bg-gray-500'],
   ];
@@ -95,7 +95,7 @@ export default function InstallApp() {
           <div className="text-green-700 font-medium">✓ {L('App is installed on this device.', 'इस फ़ोन पर ऐप इंस्टॉल है।')}</div>
         ) : (
           <>
-            <button onClick={install} className="bg-brand-500 text-white px-6 py-3 rounded-lg font-semibold w-full sm:w-auto">
+            <button onClick={install} className="bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold w-full sm:w-auto">
               📲 {L('Install app', 'ऐप इंस्टॉल करें')}
             </button>
             <div className="mt-4 text-sm text-gray-600 space-y-2">
@@ -122,7 +122,7 @@ export default function InstallApp() {
           <button onClick={copyLink} className="border px-4 py-2 rounded-md text-sm">{L('Copy link', 'लिंक कॉपी करें')}</button>
           <button onClick={copyMessage} className="border px-4 py-2 rounded-md text-sm">{L('Copy message', 'संदेश कॉपी करें')}</button>
         </div>
-        <p className="text-xs text-gray-400 mt-3 break-all">{SITE}</p>
+        <p className="text-xs text-gray-500 mt-3 break-all">{SITE}</p>
       </div>
     </div>
   );

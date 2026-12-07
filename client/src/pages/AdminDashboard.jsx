@@ -313,7 +313,7 @@ export default function AdminDashboard() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="font-medium">
-                        {d.name} <span className="text-gray-400 text-sm">· {d.city || 'no city'}</span>
+                        {d.name} <span className="text-gray-500 text-sm">· {d.city || 'no city'}</span>
                       </div>
                       <a href={`tel:${d.phone}`} className="text-sm text-brand-600 hover:underline">{d.phone}</a>
                       {d.setup && (
@@ -341,14 +341,14 @@ export default function AdminDashboard() {
                     <div className="mt-3 border-t pt-3 space-y-3 text-sm">
                       {/* Contact & payment */}
                       <div className="grid grid-cols-2 gap-2">
-                        <div><span className="text-gray-400">Phone:</span> <a href={`tel:${d.phone}`} className="text-brand-600">{d.phone}</a></div>
+                        <div><span className="text-gray-500">Phone:</span> <a href={`tel:${d.phone}`} className="text-brand-600">{d.phone}</a></div>
                         {d.whatsappNumber && (
-                          <div><span className="text-gray-400">WhatsApp:</span>{' '}
+                          <div><span className="text-gray-500">WhatsApp:</span>{' '}
                             <a href={`https://wa.me/91${String(d.whatsappNumber).replace(/\D/g,'').slice(-10)}`} target="_blank" rel="noreferrer" className="text-green-600">{d.whatsappNumber}</a>
                           </div>
                         )}
-                        {d.upiNumber && <div><span className="text-gray-400">UPI no:</span> {d.upiNumber}</div>}
-                        {d.upiId && <div><span className="text-gray-400">UPI ID:</span> {d.upiId}</div>}
+                        {d.upiNumber && <div><span className="text-gray-500">UPI no:</span> {d.upiNumber}</div>}
+                        {d.upiId && <div><span className="text-gray-500">UPI ID:</span> {d.upiId}</div>}
                       </div>
 
                       {/* Documents */}
@@ -384,7 +384,7 @@ export default function AdminDashboard() {
                       <div>
                         <div className="font-medium mb-1">Vehicles ({d.vehicles?.length || 0})</div>
                         {(d.vehicles || []).length === 0 ? (
-                          <div className="text-gray-400 text-xs">No vehicle added yet.</div>
+                          <div className="text-gray-500 text-xs">No vehicle added yet.</div>
                         ) : (
                           <div className="space-y-2">
                             {d.vehicles.map((v) => (
@@ -455,7 +455,7 @@ export default function AdminDashboard() {
                       onClick={() => setSuspendTarget(d)}
                       className={`text-xs px-3 py-1.5 rounded-lg ${
                         d.isSuspended
-                          ? 'bg-brand-500 text-white hover:bg-brand-600'
+                          ? 'bg-brand-600 text-white hover:bg-brand-700'
                           : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
                       }`}
                     >
@@ -502,7 +502,7 @@ export default function AdminDashboard() {
                 onClick={() => setSuspendTarget(r)}
                 className={`text-xs px-3 py-1.5 rounded-lg shrink-0 ${
                   r.isSuspended
-                    ? 'bg-brand-500 text-white hover:bg-brand-600'
+                    ? 'bg-brand-600 text-white hover:bg-brand-700'
                     : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
                 }`}
               >
@@ -535,7 +535,7 @@ export default function AdminDashboard() {
                 <div className="text-sm text-gray-500">
                   {v.registrationNumber} · {v.city} · owner: {v.owner?.name}
                 </div>
-                <div className="text-xs text-gray-400">
+                <div className="text-xs text-gray-500">
                   {v.category ? `${v.category} · ` : ''}{v.perKmRate ? `₹${v.perKmRate}/km` : 'no rate set'}{v.isActive === false ? ' · hidden' : ''}{v.photos?.length ? ` · ${v.photos.length} photo${v.photos.length > 1 ? 's' : ''}` : ' · no photo'}
                 </div>
               </div>
@@ -587,7 +587,7 @@ export default function AdminDashboard() {
               )}
               <div className="mt-2 flex flex-wrap gap-2">
                 <button onClick={() => setRespondTo(c)}
-                  className="bg-brand-500 text-white text-xs px-3 py-1 rounded">Respond & resolve</button>
+                  className="bg-brand-600 text-white text-xs px-3 py-1 rounded">Respond & resolve</button>
                 {c.status !== 'in-progress' && (
                   <button onClick={() => setComplaintStatus(c._id, 'in-progress')}
                     className="border text-xs px-3 py-1 rounded">Mark in-progress</button>
@@ -615,7 +615,7 @@ export default function AdminDashboard() {
               <div className="flex items-center justify-between gap-2">
                 <div className="font-medium capitalize">
                   {en.type} enquiry
-                  {en.city ? <span className="text-gray-400 font-normal"> · {en.city}</span> : null}
+                  {en.city ? <span className="text-gray-500 font-normal"> · {en.city}</span> : null}
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${
                   en.status === 'closed' ? 'bg-gray-200 text-gray-600'
@@ -626,7 +626,7 @@ export default function AdminDashboard() {
               <div className="text-sm text-gray-500">
                 {en.name} ·{' '}
                 <a href={`tel:${en.phone}`} className="text-brand-600">{en.phone}</a>
-                {en.date ? <span className="text-gray-400"> · {en.date}</span> : null}
+                {en.date ? <span className="text-gray-500"> · {en.date}</span> : null}
               </div>
               <p className="text-sm text-gray-700 mt-1 whitespace-pre-wrap">{en.details}</p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -648,7 +648,7 @@ export default function AdminDashboard() {
                 <button onClick={() => setDelTarget({ kind: 'enquiry', id: en._id, label: `${en.name}'s enquiry` })}
                   className="border border-red-200 text-red-600 text-xs px-3 py-1 rounded hover:bg-red-50">Delete</button>
               </div>
-              <div className="text-xs text-gray-400 mt-2">
+              <div className="text-xs text-gray-500 mt-2">
                 {new Date(en.createdAt).toLocaleString('en-IN')}
               </div>
             </div>
@@ -708,7 +708,7 @@ export default function AdminDashboard() {
                           className="border rounded px-2 py-1 w-28" />
                       </td>
                       <td className="py-1 pr-2">
-                        <select value={r.vehicleType} onChange={(e) => updateFareRow(i, 'vehicleType', e.target.value)}
+                        <select aria-label="Vehicle type" value={r.vehicleType} onChange={(e) => updateFareRow(i, 'vehicleType', e.target.value)}
                           className="border rounded px-2 py-1">
                           {['car', 'auto', 'tempo', 'bus', 'truck', 'bike'].map((t) => <option key={t} value={t}>{t}</option>)}
                         </select>

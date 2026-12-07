@@ -111,7 +111,7 @@ export default function DriverProfile() {
                     )}
                   </div>
                   <div className="p-3">
-                    <div className="font-medium">{v.model} <span className="text-ink-900/45">· {vehicleTypeLabel(v.type, lang)}</span></div>
+                    <div className="font-medium">{v.model} <span className="text-ink-900/60">· {vehicleTypeLabel(v.type, lang)}</span></div>
                     <div className="text-sm text-gray-500">{v.city} · {v.capacity} {L('seats', 'सीट')}</div>
                   </div>
                 </button>
@@ -129,7 +129,7 @@ export default function DriverProfile() {
                 <div key={i} className="card p-4">
                   <Stars value={r.rating} />
                   <p className="text-gray-700 text-sm mt-1">“{r.review}”</p>
-                  <div className="text-xs text-gray-400 mt-1">
+                  <div className="text-xs text-gray-500 mt-1">
                     {r.at ? new Date(r.at).toLocaleDateString('en-IN') : ''}
                   </div>
                 </div>

@@ -28,7 +28,7 @@ function SlowHint() {
   }, []);
   if (!show) return null;
   return (
-    <p className="text-center text-xs text-gray-400 mt-4">
+    <p className="text-center text-xs text-gray-500 mt-4">
       Taking a little longer than usual — starting up the server. This is quick after the first load.
     </p>
   );

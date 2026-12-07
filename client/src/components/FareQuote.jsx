@@ -56,7 +56,7 @@ export default function FareQuote() {
 
       {/* Quick route presets */}
       <div className="flex flex-wrap gap-2 mb-3">
-        <span className="text-xs text-ink-900/45 self-center">{label.hint}</span>
+        <span className="text-xs text-ink-900/60 self-center">{label.hint}</span>
         {PRESETS.map(([name, km]) => (
           <button
             key={name}
@@ -72,7 +72,7 @@ export default function FareQuote() {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-semibold mb-1 text-ink-900/55">{label.vehicle}</label>
-          <select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className="input capitalize">
+          <select aria-label={label.vehicle} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className="input capitalize">
             {VEHICLE_TYPES.map((t) => <option key={t} value={t} className="capitalize">{t}</option>)}
           </select>
         </div>
@@ -86,7 +86,7 @@ export default function FareQuote() {
       <div className="flex rounded-xl border border-ink-900/15 overflow-hidden mt-3">
         {[['one-way', label.oneway], ['round-trip', label.round]].map(([val, lbl]) => (
           <button key={val} type="button" onClick={() => setTripType(val)}
-            className={`flex-1 py-2 text-sm font-medium transition ${tripType === val ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
+            className={`flex-1 py-2 text-sm font-medium transition ${tripType === val ? 'bg-brand-600 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
             {lbl}
           </button>
         ))}

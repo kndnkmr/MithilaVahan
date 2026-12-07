@@ -20,11 +20,11 @@ const ago = (ts) => {
 };
 
 function Person({ role, u }) {
-  if (!u) return <div className="text-sm text-gray-400">{role}: none yet</div>;
+  if (!u) return <div className="text-sm text-gray-500">{role}: none yet</div>;
   const num = digits(u.whatsappNumber || u.phone);
   return (
     <div className="text-sm">
-      <span className="text-gray-400">{role}:</span> {u.name}{' '}
+      <span className="text-gray-500">{role}:</span> {u.name}{' '}
       <a href={`tel:${u.phone}`} className="text-brand-600">{u.phone}</a>{' '}
       <a href={`https://wa.me/91${num}`} target="_blank" rel="noreferrer" className="text-green-600">WhatsApp</a>
     </div>
@@ -60,12 +60,12 @@ export default function NeedsHelpTab({ onCount }) {
             {rules.map((r) => (
               <span key={r.key} className={`text-xs px-2 py-0.5 rounded-full ${TONE[r.severity]}`}>{r.label.en} · {r.label.hi}</span>
             ))}
-            <span className="text-xs text-gray-400 ml-auto">{ago(since)} ago</span>
+            <span className="text-xs text-gray-500 ml-auto">{ago(since)} ago</span>
           </div>
           <div className="font-medium text-sm">
             {trip.pickup?.address}{trip.drop?.address ? ` → ${trip.drop.address}` : trip.destination ? ` → ${trip.destination}` : ''}
           </div>
-          <div className="text-xs text-gray-400 mb-2 capitalize">
+          <div className="text-xs text-gray-500 mb-2 capitalize">
             {trip.city} · {trip.mode} · {trip.vehicleType} · {trip.status}
             {trip.scheduledAt ? ` · for ${new Date(trip.scheduledAt).toLocaleString('en-IN')}` : ''}
           </div>
@@ -80,7 +80,7 @@ export default function NeedsHelpTab({ onCount }) {
               </button>
             ))}
           </div>
-          <p className="text-xs text-gray-400 mt-1">{rules.map((r) => r.hint.en).join(' ')}</p>
+          <p className="text-xs text-gray-500 mt-1">{rules.map((r) => r.hint.en).join(' ')}</p>
         </div>
       ))}
     </div>

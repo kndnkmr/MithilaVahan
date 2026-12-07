@@ -112,7 +112,7 @@ export default function Account() {
             {user.role === 'driver' && <li>{L('Your vehicles are hidden from riders right away.', 'आपकी गाड़ियाँ यात्रियों से तुरंत छिप जाती हैं।')}</li>}
           </ul>
           <label className="block text-sm font-semibold mt-4 mb-1.5">{L('Enter your password to confirm', 'पुष्टि के लिए पासवर्ड डालें')}</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="current-password" />
+          <input type="password" aria-label={L('Enter your password to confirm', 'पुष्टि के लिए पासवर्ड डालें')} value={password} onChange={(e) => setPassword(e.target.value)} className="input" autoComplete="current-password" />
           <button
             disabled={!password}
             onClick={() => setConfirming(true)}

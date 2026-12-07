@@ -6,7 +6,7 @@ const TONES = {
   white: 'bg-white',
   warm: 'bg-paper-200/70',
   dark: 'bg-ink-900 text-white',
-  brand: 'bg-brand-500 text-white',
+  brand: 'bg-brand-600 text-white',
 };
 
 export function Section({ tone = 'paper', className = '', inner = 'max-w-6xl', children, ...rest }) {

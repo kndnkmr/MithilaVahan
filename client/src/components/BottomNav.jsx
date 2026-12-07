@@ -41,7 +41,7 @@ export default function BottomNav() {
           <Link
             key={to}
             to={to}
-            className={`flex-1 flex flex-col items-center py-2 text-[11px] font-medium transition ${active ? 'text-brand-700' : 'text-ink-900/50'}`}
+            className={`flex-1 flex flex-col items-center py-2 text-[11px] font-medium transition ${active ? 'text-brand-700' : 'text-ink-900/60'}`}
           >
             <span className={`grid place-items-center w-11 h-7 rounded-full transition ${active ? 'bg-brand-100' : ''}`}>
               <Icon name={icon} className="w-5 h-5" />
@@ -54,7 +54,7 @@ export default function BottomNav() {
         type="button"
         onClick={() => setMoreOpen(true)}
         aria-haspopup="dialog"
-        className="flex-1 flex flex-col items-center py-2 text-[11px] font-medium text-ink-900/50 transition"
+        className="flex-1 flex flex-col items-center py-2 text-[11px] font-medium text-ink-900/60 transition"
       >
         <span className="grid place-items-center w-11 h-7 rounded-full"><Icon name="menu" className="w-5 h-5" /></span>
         <span className="mt-0.5">{L('More', 'और')}</span>

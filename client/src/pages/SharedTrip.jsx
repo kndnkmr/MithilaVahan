@@ -70,7 +70,7 @@ export default function SharedTrip() {
           {trip.driverName && (
             <div>
               Driver / ड्राइवर: {trip.driverName}
-              {trip.driverRating > 0 && <span className="text-gray-400"> · ★ {trip.driverRating}</span>}
+              {trip.driverRating > 0 && <span className="text-gray-500"> · ★ {trip.driverRating}</span>}
             </div>
           )}
           {trip.pickup && <div>Pickup / पिकअप: {trip.pickup}</div>}
@@ -82,7 +82,7 @@ export default function SharedTrip() {
         <LiveTripMap driver={trip.driverLocation || null} pickup={trip.pickupCoordinates || null} />
       )}
 
-      <p className="text-center text-xs text-gray-400 mt-4">
+      <p className="text-center text-xs text-gray-500 mt-4">
         Shared for safety. This page shows only trip status and live location.<br />सुरक्षा के लिए साझा किया गया। इस पेज पर सिर्फ़ ट्रिप की स्थिति और लाइव लोकेशन है।
       </p>
     </div>

@@ -62,7 +62,7 @@ export default function ForDrivers() {
           </ol>
           <div className="text-center mt-8">
             <Link to="/register?role=driver" className="btn-primary inline-block">{L('Register as a driver', 'ड्राइवर के रूप में रजिस्टर करें')}</Link>
-            <p className="text-xs text-gray-400 mt-3">
+            <p className="text-xs text-gray-500 mt-3">
               {L('Questions? ', 'सवाल? ')}<Link to="/contact" className="text-brand-600 underline">{L('Contact us', 'हमसे संपर्क करें')}</Link>
             </p>
           </div>

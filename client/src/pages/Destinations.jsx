@@ -47,7 +47,7 @@ export default function Destinations() {
                       <Link to={`/destinations/${d.slug}`} className="font-display font-bold text-xl hover:text-brand-600">
                         {L('Darbhanga', 'दरभंगा')} → {d.name}
                       </Link>
-                      <div className="text-gray-400 text-sm mb-2">{d.km} km · {d.time}</div>
+                      <div className="text-gray-500 text-sm mb-2">{d.km} km · {d.time}</div>
                       <p className="text-gray-600 text-sm flex-1">{d.desc}</p>
                       <div className="mt-4 flex gap-2">
                         <button
@@ -71,7 +71,7 @@ export default function Destinations() {
           );
         })}
 
-        <p className="text-xs text-gray-400 text-center">
+        <p className="text-xs text-gray-500 text-center">
           {L('Distances and times are approximate (by road, from Darbhanga) and shown as a guide. The driver confirms the route and final fare.', 'दूरी और समय अनुमानित हैं (दरभंगा से सड़क मार्ग)। रास्ता और अंतिम किराया ड्राइवर तय करता है।')}
         </p>
       </div>

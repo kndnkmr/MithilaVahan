@@ -78,7 +78,7 @@ export default function HeroBookingWidget() {
             <div className="flex rounded-xl border border-ink-900/15 overflow-hidden">
               {[['one-way', L('One-way', 'वन-वे')], ['round-trip', L('Round-trip', 'राउंड-ट्रिप')]].map(([v, lbl]) => (
                 <button key={v} type="button" onClick={() => setTripType(v)}
-                  className={`flex-1 py-2 text-sm font-medium transition ${tripType === v ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
+                  className={`flex-1 py-2 text-sm font-medium transition ${tripType === v ? 'bg-brand-600 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
                   {lbl}
                 </button>
               ))}
@@ -91,12 +91,12 @@ export default function HeroBookingWidget() {
             <div className="flex rounded-xl border border-ink-900/15 overflow-hidden">
               {[['drop', L('To airport', 'एयरपोर्ट तक')], ['pickup', L('From airport', 'एयरपोर्ट से')]].map(([v, lbl]) => (
                 <button key={v} type="button" onClick={() => setAirportDir(v)}
-                  className={`flex-1 py-2 text-sm font-medium transition ${airportDir === v ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
+                  className={`flex-1 py-2 text-sm font-medium transition ${airportDir === v ? 'bg-brand-600 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>
                   {lbl}
                 </button>
               ))}
             </div>
-            <select value={airportName} onChange={(e) => setAirportName(e.target.value)} className="input">
+            <select aria-label="Airport" value={airportName} onChange={(e) => setAirportName(e.target.value)} className="input">
               {AIRPORTS.map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </>
@@ -109,7 +109,7 @@ export default function HeroBookingWidget() {
         <button onClick={search} className="btn-primary w-full text-base py-3">
           <Icon name="search" className="w-5 h-5" /> {L('Search & book', 'खोजें व बुक करें')}
         </button>
-        <p className="text-xs text-ink-900/45 text-center">
+        <p className="text-xs text-ink-900/60 text-center">
           {L('You’ll see an instant fare estimate before you confirm.', 'पुष्टि से पहले तुरंत किराया अनुमान दिखेगा।')}
         </p>
       </div>

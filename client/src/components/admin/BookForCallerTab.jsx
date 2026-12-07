@@ -57,10 +57,10 @@ export default function BookForCallerTab({ onChanged }) {
           </div>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          <a href={`https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-xl bg-[#25D366] text-white text-sm font-semibold px-4 py-2">Send on WhatsApp</a>
+          <a href={`https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-xl bg-[#0F7A41] text-white text-sm font-semibold px-4 py-2">Send on WhatsApp</a>
           <button onClick={() => { setResult(null); setF(EMPTY); }} className="btn-outline !py-2 !px-4 text-sm">Book another</button>
         </div>
-        <p className="text-xs text-ink-900/45 mt-3">The trip is now open to drivers. Find it in Needs help or Trips to assign a driver.</p>
+        <p className="text-xs text-ink-900/60 mt-3">The trip is now open to drivers. Find it in Needs help or Trips to assign a driver.</p>
       </div>
     );
   }
@@ -74,27 +74,27 @@ export default function BookForCallerTab({ onChanged }) {
       <div className="grid sm:grid-cols-2 gap-3">
         <div><label className="block text-sm font-semibold mb-1">Caller's mobile</label>
           <input className="input" inputMode="numeric" maxLength={10} value={f.phone} onChange={set('phone')} placeholder="10-digit mobile" required /></div>
-        <div><label className="block text-sm font-semibold mb-1">Name <span className="text-ink-900/40 font-normal">(needed for a new caller)</span></label>
+        <div><label className="block text-sm font-semibold mb-1">Name <span className="text-ink-900/60 font-normal">(needed for a new caller)</span></label>
           <input className="input" value={f.name} onChange={set('name')} /></div>
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
         <div><label className="block text-sm font-semibold mb-1">City</label>
-          <select className="input" value={f.city} onChange={set('city')} required>
+          <select aria-label="City" className="input" value={f.city} onChange={set('city')} required>
             <option value="">Select city</option>{cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
           </select></div>
         <div><label className="block text-sm font-semibold mb-1">Vehicle</label>
-          <select className="input capitalize" value={f.vehicleType} onChange={set('vehicleType')}>{TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
+          <select aria-label="Vehicle type" className="input capitalize" value={f.vehicleType} onChange={set('vehicleType')}>{TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
       </div>
       <div className="flex rounded-xl border border-ink-900/15 overflow-hidden">
         {MODES.map(([v, l]) => (
           <button key={v} type="button" onClick={() => setF((x) => ({ ...x, mode: v }))}
-            className={`flex-1 py-2 text-sm font-medium transition ${f.mode === v ? 'bg-brand-500 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>{l}</button>
+            className={`flex-1 py-2 text-sm font-medium transition ${f.mode === v ? 'bg-brand-600 text-white' : 'bg-white text-ink-900/60 hover:bg-brand-50'}`}>{l}</button>
         ))}
       </div>
       {f.mode === 'airport' && (
         <div className="grid sm:grid-cols-2 gap-3">
-          <select className="input" value={f.airportDirection} onChange={set('airportDirection')}><option value="drop">Going to the airport</option><option value="pickup">Coming from the airport</option></select>
-          <select className="input" value={f.airportName} onChange={set('airportName')}>{AIRPORTS.map((a) => <option key={a}>{a}</option>)}</select>
+          <select aria-label="Airport direction" className="input" value={f.airportDirection} onChange={set('airportDirection')}><option value="drop">Going to the airport</option><option value="pickup">Coming from the airport</option></select>
+          <select aria-label="Airport" className="input" value={f.airportName} onChange={set('airportName')}>{AIRPORTS.map((a) => <option key={a}>{a}</option>)}</select>
         </div>
       )}
       <div><label className="block text-sm font-semibold mb-1">Pickup address</label>
@@ -103,18 +103,18 @@ export default function BookForCallerTab({ onChanged }) {
       {f.mode === 'outstation' && (
         <div className="grid sm:grid-cols-2 gap-3">
           <input className="input" value={f.destination} onChange={set('destination')} placeholder="Destination, e.g. Patna" required />
-          <select className="input" value={f.tripType} onChange={set('tripType')}><option value="one-way">One-way</option><option value="round-trip">Round-trip</option></select>
+          <select aria-label="Trip type" className="input" value={f.tripType} onChange={set('tripType')}><option value="one-way">One-way</option><option value="round-trip">Round-trip</option></select>
         </div>
       )}
       {f.mode === 'hire' && <div><label className="block text-sm font-semibold mb-1">Number of days</label><input className="input" type="number" min={1} value={f.days} onChange={set('days')} /></div>}
       <div className="grid sm:grid-cols-2 gap-3">
-        <div><label className="block text-sm font-semibold mb-1">When <span className="text-ink-900/40 font-normal">(blank = now)</span></label>
+        <div><label className="block text-sm font-semibold mb-1">When <span className="text-ink-900/60 font-normal">(blank = now)</span></label>
           <input className="input" type="datetime-local" value={f.scheduledAt} onChange={set('scheduledAt')} /></div>
-        <div><label className="block text-sm font-semibold mb-1">Approx. distance, km <span className="text-ink-900/40 font-normal">(optional)</span></label>
+        <div><label className="block text-sm font-semibold mb-1">Approx. distance, km <span className="text-ink-900/60 font-normal">(optional)</span></label>
           <input className="input" type="number" min={0} value={f.distanceKm} onChange={set('distanceKm')} /></div>
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <select className="input" value={f.paymentMode} onChange={set('paymentMode')}><option value="cash">Pays cash</option><option value="upi">Pays by UPI</option></select>
+        <select aria-label="Payment" className="input" value={f.paymentMode} onChange={set('paymentMode')}><option value="cash">Pays cash</option><option value="upi">Pays by UPI</option></select>
         <input className="input" value={f.notes} onChange={set('notes')} placeholder="Notes for the driver (optional)" />
       </div>
       <button disabled={busy} className="btn-primary !py-3 w-full">{busy ? 'Booking…' : 'Book this ride'}</button>

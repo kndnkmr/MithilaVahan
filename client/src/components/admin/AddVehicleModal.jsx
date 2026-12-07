@@ -30,7 +30,7 @@ export default function AddVehicleModal({ driver, onClose, onDone }) {
         <form onSubmit={save} className="p-5 space-y-3">
           <h3 className="font-display text-xl font-bold">Add a vehicle for {driver.name}</h3>
           <div className="grid grid-cols-2 gap-3">
-            <select className="input capitalize" value={f.type} onChange={set('type')}>{TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+            <select aria-label="Vehicle type" className="input capitalize" value={f.type} onChange={set('type')}>{TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select>
             <input className="input" value={f.model} onChange={set('model')} placeholder="Model, e.g. Swift Dzire" required />
             <input className="input uppercase" value={f.registrationNumber} onChange={set('registrationNumber')} placeholder="Registration no." required />
             <input className="input" type="number" min={1} value={f.capacity} onChange={set('capacity')} placeholder="Seats" />
@@ -41,7 +41,7 @@ export default function AddVehicleModal({ driver, onClose, onDone }) {
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#e07a2f]" checked={f.isLuxury} onChange={set('isLuxury')} /> Premium / luxury</label>
           <VehicleClassFields type={f.type} category={f.category} features={f.features} onChange={(c) => setF((x) => ({ ...x, ...c }))} />
-          <p className="text-xs text-ink-900/45">It is approved immediately and shows to riders. The driver can add photos later.</p>
+          <p className="text-xs text-ink-900/60">It is approved immediately and shows to riders. The driver can add photos later.</p>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="btn-outline !py-2 !px-4 text-sm">Cancel</button>
             <button disabled={busy} className="btn-primary !py-2 !px-4 text-sm">{busy ? 'Adding…' : 'Add vehicle'}</button>

@@ -61,6 +61,7 @@ export default function Login() {
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
+              aria-label={t('password')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="input pr-11"
