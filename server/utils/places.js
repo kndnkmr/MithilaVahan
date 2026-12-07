@@ -55,9 +55,25 @@ function km([a1, o1], [a2, o2]) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+// GET a JSON url with Node's https module (works on every Node version; global fetch is missing before Node 18).
+function httpsJson(url, { signal, headers } = {}) {
+  const https = require('https');
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { body += c; if (body.length > 2e6) req.destroy(new Error('too big')); });
+      res.on('end', () => resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, json: async () => JSON.parse(body) }));
+    });
+    req.on('error', reject);
+    if (signal) signal.addEventListener('abort', () => req.destroy(new Error('timeout')));
+  });
+}
+let warned = false;
+
 const cache = new Map(); // key -> { at, items }
 const CACHE_MS = 24 * 3600 * 1000;
-async function photon(q, city, fetchImpl = globalThis.fetch) {
+async function photon(q, city, fetchImpl = httpsJson) {
   const key = `${norm(q)}|${city || ''}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.items;
@@ -73,7 +89,8 @@ async function photon(q, city, fetchImpl = globalThis.fetch) {
     if (cache.size > 2000) cache.delete(cache.keys().next().value);
     cache.set(key, { at: Date.now(), items });
     return items;
-  } catch (_) {
+  } catch (err) {
+    if (!warned) { warned = true; console.error('[places] map search failed:', err.message); }
     return []; // slow or down: the local list still answers
   } finally {
     clearTimeout(t);
