@@ -1,11 +1,12 @@
 import { Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { lazyPage } from './services/lazyPage';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import ScrollToTop from './components/ScrollToTop';
+import ErrorBoundary from './components/ErrorBoundary';
 import Analytics from './components/Analytics';
 import SessionExpired from './components/SessionExpired';
 import WhatsAppHelp from './components/WhatsAppHelp';
@@ -58,6 +59,7 @@ function Protected({ children, roles }) {
 }
 
 export default function App() {
+  const location = useLocation();
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
@@ -67,6 +69,7 @@ export default function App() {
       <AnnouncementBanner />
       <EnablePush />
       <main className="flex-1 pb-16 md:pb-0">
+        <ErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<LoadingBlock />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -161,6 +164,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
       <BottomNav />

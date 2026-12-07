@@ -355,3 +355,4 @@ Now:
 ## Abuse limits (batch 15)
 - One rider can have at most 3 requests waiting for a driver and 10 requests in 24 hours (`server/utils/tripLimits.js`, answers 429 with an English + Hindi message). Adjust `MAX_OPEN` / `MAX_PER_DAY` there.
 - Enquiries: 6 per hour per connection. Complaints: 8 per hour per connection.
+- Error boundary (`client/src/components/ErrorBoundary.jsx`): a crash on one page shows "Something went wrong" (EN/HI) with Reload, Go home and WhatsApp, instead of a blank screen. Moving to another page clears it. Checked in a browser by making a page file fail to download.
