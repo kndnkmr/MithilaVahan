@@ -392,6 +392,6 @@ The blog used generic stock photos (often not the place) and tours used emoji. N
 ## Place suggestions while typing (batch 19)
 Pickup, drop and destination boxes (booking form, and Admin → Book for caller) suggest places after 2 letters.
 - Our own list of well-known places answers at once (`server/data/places.js`: stations, airports, DMCH, SKMCH, chowks, universities, Laheriasarai, Lalbagh, Motijheel...). Coordinates come from OpenStreetMap where the place is mapped; unmapped ones (Tower Chowk, Lalbagh...) are suggested by name only. Add a place = one line.
-- Then OpenStreetMap search via Photon (free, `photon.komoot.io`), through our server (`GET /api/places`, cached 24 h, 90 requests/min per visitor). Pickup/drop map results: India only, within 80 km of the chosen city. Destination also offers the outstation towns.
+- Our list comes from `GET /api/places` (90 requests/min per visitor). Then OpenStreetMap search via Photon (free, `photon.komoot.io`) straight from the browser (`client/src/services/mapSearch.js`): Photon refuses connections from Render, so the server cannot proxy it. CSP allows it; the privacy page mentions it. Pickup/drop map results: India only, within 80 km of the chosen city. Destination also offers the outstation towns.
 - Picking a place with coordinates sets the map point: in-city distance and the fare estimate fill in automatically, and nearby-driver alerts work. Picking a known outstation town fills its road distance.
 - Typing a full address by hand still works. Keyboard (up/down/enter/escape) and screen readers supported.

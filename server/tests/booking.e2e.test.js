@@ -195,3 +195,11 @@ test('a registration number can be listed only once, however it is typed', async
   const fresh = await api('POST', '/vehicles', { token: d.body.token, body: { type: 'auto', model: 'Bajaj RE', registrationNumber: 'BR07 ZZ 0001', capacity: 3, city: 'Darbhanga' } });
   assert.equal(fresh.status, 201);
 });
+
+test('place suggestions endpoint answers from our list', async () => {
+  const r = await api('GET', '/places?q=dmch&city=Darbhanga');
+  assert.equal(r.status, 200);
+  assert.match(r.body.places[0].label, /DMCH/);
+  const towns = await api('GET', '/places?q=sita&kind=town');
+  assert.ok(towns.body.places.some((p) => p.name === 'Sitamarhi'));
+});

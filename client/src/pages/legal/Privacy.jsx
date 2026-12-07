@@ -16,6 +16,7 @@ export default function Privacy() {
         t('Trip details: pickup/drop, destination, timing, and status.', 'ट्रिप की जानकारी: पिकअप/ड्रॉप, गंतव्य, समय और स्थिति।'),
         t('Location: your device location (only when you allow it) to find nearby drivers and enable live tracking during a trip.', 'लोकेशन: आपके फ़ोन की लोकेशन (सिर्फ़ आपकी अनुमति से), पास के ड्राइवर ढूँढने और यात्रा के दौरान लाइव ट्रैकिंग के लिए।'),
         t('Emergency contact: if you add one, it is used only for the SOS feature.', 'आपातकालीन संपर्क: अगर आप जोड़ें, तो सिर्फ़ SOS के लिए उपयोग होता है।'),
+        t('When you type a pickup or drop place, the letters you type are sent to OpenStreetMap search (Photon by komoot) to suggest places. Nothing else about you is sent.', 'पिकअप या ड्रॉप लिखते समय आपके लिखे अक्षर जगह सुझाने के लिए OpenStreetMap खोज (komoot का Photon) को भेजे जाते हैं। आपके बारे में और कुछ नहीं भेजा जाता।'),
         t('Anonymous page counts (how many people open Find a ride, the booking form or Tours), with no personal details.', 'गुमनाम गिनती (कितने लोग गाड़ी खोजें, बुकिंग फ़ॉर्म या टूर खोलते हैं), बिना किसी निजी जानकारी के।'),
       ]} />
       <H2>{t('How we use it', 'हम इसका उपयोग कैसे करते हैं')}</H2>

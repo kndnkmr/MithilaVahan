@@ -4,6 +4,7 @@
 //   <PlaceInput value={v} onChange={setV} onPick={(s) => setCoords(s.lat ? [s.lng, s.lat] : null)} city="Darbhanga" />
 import { useEffect, useId, useRef, useState } from 'react';
 import { placesAPI } from '../services/api';
+import { mapSearch } from '../services/mapSearch';
 import { useLang } from '../services/i18n';
 import Icon from '../ui/Icon';
 
@@ -24,14 +25,19 @@ export default function PlaceInput({ value, onChange, onPick, city, kind, placeh
     const ctrl = new AbortController();
     setLoading(true);
     // Our own list answers at once; the map search (slower) follows and adds to it.
-    let full = false; // once the full answer is in, a late local-only answer must not replace it
-    const show = (list) => { if (list.length) { setItems(list); setActive(-1); setOpen(true); } };
+    // Our own list (from our server) answers at once; the map search (slower, straight from the browser) adds to it.
+    let local = [];
+    let map = [];
+    const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const show = () => {
+      const seen = new Set(local.map((s) => norm(s.name)));
+      const list = [...local, ...map.filter((m) => !seen.has(norm(m.name)))].slice(0, 8);
+      setItems(list); setActive(-1); setOpen(list.length > 0);
+    };
     const t = setTimeout(() => {
-      placesAPI.suggest(q, { city, kind, local: true, signal: ctrl.signal }).then((r) => { if (!full) show(r.data.places || []); }).catch(() => {});
-      placesAPI.suggest(q, { city, kind, signal: ctrl.signal })
-        .then((r) => { full = true; const list = r.data.places || []; show(list); if (!list.length) setItems([]); })
-        .catch(() => {})
-        .finally(() => setLoading(false));
+      const a = placesAPI.suggest(q, { city, kind, signal: ctrl.signal }).then((r) => { local = r.data.places || []; show(); }).catch(() => {});
+      const b = mapSearch(q, { city, town: kind === 'town', signal: ctrl.signal }).then((m) => { map = m; show(); });
+      Promise.allSettled([a, b]).finally(() => setLoading(false));
     }, 200);
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [value, city, kind]);
