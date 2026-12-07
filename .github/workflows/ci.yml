@@ -1,0 +1,43 @@
+# Runs the automated checks on every push to main and on pull requests.
+# If this goes red, something broke: open the run on GitHub to see which test failed.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - run: node --test tests/
+        working-directory: server
+      - name: Dependency check (fails on high or critical problems)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: server
+
+  client:
+    name: Client tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+        working-directory: client
+      # The build runs the client tests first (prebuild), then builds and pre-renders the pages.
+      - run: npm run build
+        working-directory: client
