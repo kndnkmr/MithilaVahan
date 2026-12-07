@@ -309,3 +309,5 @@ Full end-to-end verification against the **live** app passed:
 - Share everywhere: header icon, footer, account menu, blog, destination, vehicle and driver pages, Account "Invite friends". Links carry `utm_source=share`, plus `?ref=CODE` when logged in (`client/src/services/share.js`).
 - Mobile bottom bar has a "More" tab (sheet with all pages, Share, Install app, WhatsApp help, language, login/account).
 - Account page has a notifications on/off switch.
+- iPhone Safari users see a dismissible "Add to Home Screen" tip above the bottom bar (`IosInstallHint.jsx`, hidden 14 days after closing).
+- The fare estimate widget has a "Share this fare" button (WhatsApp / phone share sheet).

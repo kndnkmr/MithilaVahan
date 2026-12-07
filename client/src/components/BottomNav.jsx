@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import MoreSheet from './MoreSheet';
+import IosInstallHint from './IosInstallHint';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
 import Icon from '../ui/Icon';
@@ -58,6 +59,7 @@ export default function BottomNav() {
         <span className="grid place-items-center w-11 h-7 rounded-full"><Icon name="menu" className="w-5 h-5" /></span>
         <span className="mt-0.5">{L('More', 'और')}</span>
       </button>
+      <IosInstallHint />
       <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
     </nav>
   );

@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { tripAPI } from '../services/api';
 import { useLang } from '../services/i18n';
 import Icon from '../ui/Icon';
+import { shareLink, SITE_URL } from '../services/share';
 
 const VEHICLE_TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
 
@@ -40,6 +41,11 @@ export default function FareQuote() {
     return () => { active = false; };
   }, [vehicleType, tripType, distanceKm]);
 
+  const shareFare = () => {
+    const range = `₹${estimate.low.toLocaleString('en-IN')} – ₹${estimate.high.toLocaleString('en-IN')}`;
+    const text = `MithilaVahan: ${vehicleType} ${tripType}, ${distanceKm} km, approx. ${range}. Indicative; the driver confirms the final fare.`;
+    return shareLink({ title: 'MithilaVahan fare', text, url: `${SITE_URL}/fares?utm_source=share&utm_medium=fare`, from: 'fare' });
+  };
   const label = lang === 'hi'
     ? { title: 'किराया अनुमान लगाएँ', vehicle: 'वाहन', dist: 'दूरी (किमी, एक तरफ़)', oneway: 'वन-वे', round: 'राउंड-ट्रिप', book: 'बुक करें', hint: 'त्वरित रूट:' }
     : { title: 'Estimate your fare', vehicle: 'Vehicle', dist: 'Distance (km, one-way)', oneway: 'One-way', round: 'Round-trip', book: 'Book now', hint: 'Quick routes:' };
@@ -97,6 +103,11 @@ export default function FareQuote() {
         </div>
       )}
 
+      {estimate && estimate.high > 0 && (
+        <button type="button" className="btn-outline w-full mt-3" onClick={shareFare}>
+          <Icon name="share" className="w-4 h-4" /> {lang === 'hi' ? 'यह किराया शेयर करें' : 'Share this fare'}
+        </button>
+      )}
       <button
         onClick={() => navigate('/book?mode=outstation')}
         className="btn-primary w-full mt-3"
