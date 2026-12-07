@@ -9,6 +9,9 @@ const { sendEmail, shell, row, SITE } = require('./email');
 const { sendPushToUser } = require('./push');
 const { emitToUser } = require('../socket');
 const { contactButtons } = require('./queryAlerts');
+const { emitNewTripToCity } = require('../socket');
+const { forDrivers } = require('./tripPrivacy');
+const Trip = require('../models/Trip');
 
 const MAX_DRIVER_PUSHES = 15;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -86,13 +89,14 @@ async function matchingDriverIds(trip) {
 }
 
 // Called once after a trip is created. `nearestIds`: drivers the nearest-driver step already pinged.
-async function notifyNewTrip({ trip, rider, vehicle, nearestIds = [] }) {
+async function notifyNewTrip({ trip, rider, vehicle, nearestIds = [], held = false }) {
   try { await notifyAdmins(trip, rider, vehicle); } catch (err) { console.error('[trip-alert:admin]', err.message); }
   try {
     const ownerId = vehicle && vehicle.owner && (vehicle.owner._id || vehicle.owner);
-    const { owner, drivers } = pickRecipients({ ownerId, nearestIds, matchingIds: await matchingDriverIds(trip) });
+    // While a request is held for its vehicle's owner, other drivers are not told about it yet.
+    const { owner, drivers } = pickRecipients({ ownerId, nearestIds, matchingIds: held ? [] : await matchingDriverIds(trip) });
     if (owner) {
-      emitToUser(owner, 'trip:nearby', trip);
+      emitToUser(owner, 'trip:nearby', forDrivers(trip));
       Promise.resolve(sendPushToUser(owner, ownerPush(trip, vehicle))).catch(() => {});
     }
     for (const id of drivers) Promise.resolve(sendPushToUser(id, driverPush(trip))).catch(() => {});
@@ -103,4 +107,15 @@ async function notifyNewTrip({ trip, rider, vehicle, nearestIds = [] }) {
   }
 }
 
-module.exports = { tripLine, pickRecipients, adminAlert, ownerPush, driverPush, notifyNewTrip, MAX_DRIVER_PUSHES };
+// 15 minutes after a held request: if nobody took it, open it to every matching driver.
+async function releaseHeldTrip(tripId) {
+  const trip = await Trip.findById(tripId).populate('rider', 'name').populate('vehicle', 'owner model');
+  if (!trip || trip.status !== 'requested') return false;
+  emitNewTripToCity(trip.city, forDrivers(trip));
+  const ownerId = trip.vehicle && trip.vehicle.owner;
+  const { drivers } = pickRecipients({ ownerId, matchingIds: await matchingDriverIds(trip) });
+  for (const id of drivers) Promise.resolve(sendPushToUser(id, driverPush(trip))).catch(() => {});
+  return true;
+}
+
+module.exports = { releaseHeldTrip, tripLine, pickRecipients, adminAlert, ownerPush, driverPush, notifyNewTrip, MAX_DRIVER_PUSHES };

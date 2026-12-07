@@ -338,3 +338,10 @@ Now (`server/utils/tripAlerts.js`, called from `requestTrip`):
 - **Vehicle owner:** if the rider picked a specific vehicle, its owner gets a push at once, online or not.
 - **Drivers:** approved, online drivers in the city who own a listed vehicle of the requested type get a push (up to 15, nearest-driver pings are not repeated).
 Pushes open the driver dashboard. People must have allowed notifications (Account → Notifications).
+
+## Rider privacy and vehicle hold (batch 13)
+Found: every online driver in a city got every request with the rider's phone, WhatsApp number and share link, over the live broadcast and the "available" list, before accepting. A request for one named vehicle could be taken by any driver, and drivers saw requests for vehicle types they cannot serve.
+Now:
+- Before accepting, drivers see the rider's first name only (`server/utils/tripPrivacy.js`). Phone and WhatsApp appear after accepting, as before.
+- A request that names one vehicle is held for that vehicle's owner for 15 minutes (only the owner is pushed and can accept). After 15 minutes it opens to every matching driver, by live broadcast and push. If the server restarts during the hold, the request still shows in drivers' lists once the hold ends; only the push is lost.
+- The available list only shows vehicle types the driver has an approved vehicle for (a driver with none yet sees all).

@@ -10,13 +10,14 @@ const { estimateFare } = require('../utils/fare');
 const { emitNewTripToCity, emitToUser } = require('../socket');
 const { sendPushToUser } = require('../utils/push');
 const { findNearestDrivers } = require('../utils/dispatch');
+const { forDrivers, isReservedAgainst, reservedMinutesLeft, RESERVE_MS } = require('../utils/tripPrivacy');
 
 // Populate helper so both parties always get readable data.
 // The driver's upiId/qrImage are included so a UPI rider can see how to pay.
 const POPULATE = [
   { path: 'rider', select: 'name phone whatsappNumber' },
   { path: 'driver', select: 'name phone whatsappNumber ratingAvg ratingCount upiId upiNumber qrImage' },
-  { path: 'vehicle', select: 'type model registrationNumber capacity photos' },
+  { path: 'vehicle', select: 'type model registrationNumber capacity photos owner' },
 ];
 
 // POST /api/trips  (rider requests a trip)
@@ -91,7 +92,9 @@ async function requestTrip(req, res) {
     // --- Dispatch ---
     // 1) City-wide broadcast: any online driver in the city sees it in their
     //    available list (this is the reliable fallback + keeps the list fresh).
-    emitNewTripToCity(city, populated);
+    // A request that names one vehicle is held for its owner for 15 minutes, then opened to everyone.
+    const held = !!vehicle;
+    if (!held) emitNewTripToCity(city, forDrivers(populated));
 
     // 2) Nearest-driver targeting: if we have real pickup coordinates, find the
     //    closest online approved drivers and give them a direct, prioritized
@@ -100,13 +103,13 @@ async function requestTrip(req, res) {
     let notified = 0;
     let nearestIds = [];
     try {
-      const nearest = await findNearestDrivers({
+      const nearest = held ? [] : await findNearestDrivers({
         city,
         coordinates: trip.pickup?.coordinates,
       });
       nearestIds = nearest.map((d) => d._id);
       for (const driver of nearest) {
-        emitToUser(String(driver._id), 'trip:nearby', populated);
+        emitToUser(String(driver._id), 'trip:nearby', forDrivers(populated));
         sendPushToUser(driver._id, {
           title: 'New trip request nearby',
           body: `${vehicleType} pickup at ${trip.pickup.address}. Tap to accept.`,
@@ -119,7 +122,8 @@ async function requestTrip(req, res) {
     }
 
     // Tell the admin, the chosen vehicle's owner, and matching online drivers (push, even if their app is closed).
-    require('../utils/tripAlerts').notifyNewTrip({ trip: populated, rider: req.user, vehicle, nearestIds }).catch(() => {});
+    require('../utils/tripAlerts').notifyNewTrip({ trip: populated, rider: req.user, vehicle, nearestIds, held }).catch(() => {});
+    if (held) setTimeout(() => require('../utils/tripAlerts').releaseHeldTrip(trip._id).catch(() => {}), RESERVE_MS + 2000).unref();
     res.status(201).json({
       message: 'Trip requested — finding a driver',
       trip: populated,
@@ -140,10 +144,13 @@ async function availableTrips(req, res) {
   if (!req.user.isOnline) {
     return res.json({ trips: [] });
   }
-  const trips = await Trip.find({
-    status: 'requested',
-    city: req.user.city,
-  }).populate(POPULATE).sort({ createdAt: -1 });
+  // Only show requests for vehicle types this driver can serve (if they have no approved vehicle yet, show all).
+  const myTypes = await Vehicle.distinct('type', { owner: req.user._id, approvalStatus: 'approved', isActive: true });
+  const filter = { status: 'requested', city: req.user.city };
+  if (myTypes.length) filter.vehicleType = { $in: myTypes };
+  const found = await Trip.find(filter).populate(POPULATE).sort({ createdAt: -1 });
+  // Hide requests held for another vehicle's owner, and the rider's phone number until the trip is accepted.
+  const trips = found.filter((t) => !isReservedAgainst(t, req.user._id)).map(forDrivers);
   res.json({ trips });
 }
 
@@ -172,6 +179,10 @@ async function acceptTrip(req, res) {
     const vehicle = vehicleId ? await Vehicle.findById(vehicleId) : null;
     if (vehicleId && (!vehicle || String(vehicle.owner) !== String(req.user._id))) {
       return res.status(400).json({ message: 'Invalid vehicle selection' });
+    }
+    const asked = await Trip.findById(req.params.id).populate('vehicle', 'owner');
+    if (asked && asked.status === 'requested' && isReservedAgainst(asked, req.user._id)) {
+      return res.status(409).json({ message: `The rider chose another driver's vehicle. It opens to everyone in about ${reservedMinutesLeft(asked)} min.` });
     }
 
     // Atomic claim: only succeeds if still 'requested' (prevents two drivers grabbing it).
