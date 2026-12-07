@@ -11,6 +11,7 @@ import useAutoDraft from '../services/useAutoDraft';
 import { loadDraft, clearDraft, DRAFT_TTL } from '../services/drafts';
 import Icon from '../ui/Icon';
 import VehicleArt from '../ui/VehicleArt';
+import { countEvent } from '../services/track';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 
@@ -57,6 +58,7 @@ export default function RiderBook() {
   const [cities, setCities] = useState([]);
   // The specific vehicle the rider picked from Browse (if any).
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  useEffect(() => { if (!authLoading) countEvent('book_view', { once: true, user }); }, [authLoading]); // eslint-disable-line react-hooks/exhaustive-deps
   const [form, setForm] = useState({
     city: preCity || user?.city || '',
     mode: preMode,

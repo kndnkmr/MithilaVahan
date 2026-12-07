@@ -5,6 +5,8 @@ import { tripAPI } from '../services/api';
 import { useLang } from '../services/i18n';
 import { TOURS } from '../data/tours';
 import { bookingLink } from '../data/ride';
+import { countEvent } from '../services/track';
+import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
 import Icon from '../ui/Icon';
@@ -13,7 +15,9 @@ export default function Tours() {
   const lang = useLang();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [ranges, setRanges] = useState({});
+  useEffect(() => { if (!authLoading) countEvent('tour_view', { once: true, user }); }, [authLoading]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // The estimate API takes one-way distance and doubles it for a round trip, so ask for half.
     TOURS.forEach((t) => {
@@ -22,9 +26,9 @@ export default function Tours() {
         .catch(() => {});
     });
   }, []);
-  const plan = (t) => navigate(bookingLink({
+  const plan = (t) => { countEvent('tour_plan', { user }); navigate(bookingLink({
     type: 'car', plan: { mode: 'outstation' }, to: t.to, km: t.km / 2, tripType: 'round-trip', note: `Tour: ${t.en}`,
-  }));
+  })); };
   return (
     <div>
       <SEO path="/tours" />

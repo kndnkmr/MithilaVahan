@@ -3,8 +3,8 @@
 import Icon from '../../ui/Icon';
 
 export const GROUPS = [
-  { label: 'Operations', icon: 'route', items: [['help', 'Needs help'], ['trips', 'Trips'], ['book', 'Book for caller']] },
-  { label: 'People', icon: 'users', items: [['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles']] },
+  { label: 'Operations', icon: 'route', items: [['help', 'Needs help'], ['trips', 'Trips'], ['book', 'Book for caller'], ['funnel', 'Funnel']] },
+  { label: 'People', icon: 'users', items: [['drivers', 'Drivers'], ['riders', 'Riders'], ['vehicles', 'Vehicles'], ['person', 'Find person']] },
   { label: 'Inbox', icon: 'receipt', items: [['enquiries', 'Enquiries'], ['complaints', 'Complaints']] },
   { label: 'Manage', icon: 'wrench', items: [['announcements', 'Announcements'], ['tidy', 'Tidy up'], ['deleted', 'Deleted accounts'], ['settings', 'Settings']] },
 ];

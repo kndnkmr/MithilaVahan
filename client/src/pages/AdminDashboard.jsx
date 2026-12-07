@@ -9,6 +9,9 @@ import BackupsCard from '../components/admin/BackupsCard';
 import AdminNav from '../components/admin/AdminNav';
 import FilterBar from '../components/admin/FilterBar';
 import TidyTab from '../components/admin/TidyTab';
+import FunnelTab from '../components/admin/FunnelTab';
+import FindPersonTab from '../components/admin/FindPersonTab';
+import EditVehicleModal from '../components/admin/EditVehicleModal';
 import BookForCallerTab from '../components/admin/BookForCallerTab';
 import AddVehicleModal from '../components/admin/AddVehicleModal';
 import TripsTab from '../components/admin/TripsTab';
@@ -17,6 +20,7 @@ import AnnouncementsTab from '../components/admin/AnnouncementsTab';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState('drivers');
+  const [editingVehicle, setEditingVehicle] = useState(null);
   const [helpCount, setHelpCount] = useState(0);
   const [stats, setStats] = useState(null);
   const [drivers, setDrivers] = useState([]);
@@ -293,6 +297,8 @@ export default function AdminDashboard() {
       {tab === 'book' && <BookForCallerTab onChanged={() => { loadStats(); loadRiders(); }} />}
       {tab === 'tidy' && <TidyTab onChanged={() => { loadStats(); loadDrivers(); loadRiders(); loadVehicles(); loadEnquiries(); loadComplaints(); }} />}
       {tab === 'announcements' && <AnnouncementsTab />}
+      {tab === 'funnel' && <FunnelTab />}
+      {tab === 'person' && <FindPersonTab />}
       {tab === 'deleted' && <DeletedAccountsTab />}
       {tab === 'drivers' && (
         <div className="space-y-2">
@@ -529,9 +535,13 @@ export default function AdminDashboard() {
                 <div className="text-sm text-gray-500">
                   {v.registrationNumber} · {v.city} · owner: {v.owner?.name}
                 </div>
+                <div className="text-xs text-gray-400">
+                  {v.category ? `${v.category} · ` : ''}{v.perKmRate ? `₹${v.perKmRate}/km` : 'no rate set'}{v.isActive === false ? ' · hidden' : ''}{v.photos?.length ? ` · ${v.photos.length} photo${v.photos.length > 1 ? 's' : ''}` : ' · no photo'}
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <StatusBadge status={v.approvalStatus} />
+                <button onClick={() => setEditingVehicle(v)} className="border text-xs px-2 py-1 rounded">Edit</button>
                 {v.approvalStatus !== 'approved' && (
                   <button onClick={() => setVehicleStatus(v._id, 'approved')}
                     className="bg-green-600 text-white text-xs px-2 py-1 rounded">Approve</button>
@@ -543,6 +553,7 @@ export default function AdminDashboard() {
               </div>
             </div>
           ))}
+          <EditVehicleModal vehicle={editingVehicle} onClose={() => setEditingVehicle(null)} onDone={() => { setEditingVehicle(null); loadVehicles(); }} />
           {vehicles.length === 0 && <p className="text-gray-500 text-sm">No vehicles yet.</p>}
           {vehicles.length > 0 && visibleVehicles.length === 0 && <p className="text-gray-500 text-sm">No vehicles match this filter.</p>}
         </div>

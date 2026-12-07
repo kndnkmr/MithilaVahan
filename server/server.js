@@ -63,6 +63,7 @@ app.use('/api/drivers', require('./routes/driver'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/announcements', require('./routes/announcement'));
 app.use('/api/push', require('./routes/push'));
+app.use('/api/events', require('./routes/events'));
 
 // --- Health check ---
 app.get('/api/health', (req, res) => {

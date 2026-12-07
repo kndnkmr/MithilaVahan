@@ -324,3 +324,9 @@ Full end-to-end verification against the **live** app passed:
 - Fixed: guests tapping Book on a vehicle, destination, route or home tile were sent to Register and lost their choice. They now open the booking form, and login happens at submit.
 - `/book` accepts `km`, `days` and `note` in the link.
 - Public vehicle list and detail no longer return the owner's phone or WhatsApp number (nothing in the app used them). Contact details still reach the rider through the trip after a driver accepts.
+
+## Admin tools and funnel (batch 11)
+- **Edit vehicle** (Admin → Vehicles → Edit): model, registration, city, seats, rates, class, features, luxury, listed/hidden, remove photos. Approval status is untouched. Checks in `server/utils/adminEdits.js`.
+- **Find person** (Admin → People): search by name, phone, email or city; see trips, vehicles, enquiries, complaints; edit name, city, and a driver's WhatsApp, UPI number and UPI ID on their behalf. Login phone, role and status cannot be changed there.
+- **Funnel** (Admin → Operations): Opened Find a ride → chose a car or sent a request → opened the booking form → trip requests made, for today, 7 or 30 days, plus Tours and sign-ups. Anonymous daily counts only (`DailyCount`, `POST /api/events`, allow-listed names, rate limited, admins not counted). Trip requests and sign-ups come from the database.
+- Client tests for the booking link, car classes and tours (`client/tests/ride.test.mjs`).

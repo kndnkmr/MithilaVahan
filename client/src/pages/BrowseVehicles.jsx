@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
 import { DESTINATIONS } from '../data/destinations';
 import { MAIN_TYPES, MORE_TYPES, CAR_CLASSES, FEATURES, PLANS, bookingLink, classLabel } from '../data/ride';
+import { countEvent } from '../services/track';
 import SEO from '../components/SEO';
 import VerifiedBadge from '../components/VerifiedBadge';
 import PageHero from '../ui/PageHero';
@@ -22,7 +23,7 @@ const chip = (on) => `shrink-0 inline-flex items-center gap-1.5 rounded-full bor
   on ? 'bg-ink-900 text-white border-ink-900' : 'bg-white text-ink-900/70 border-ink-900/15 hover:border-brand-400 hover:text-brand-700'}`;
 
 export default function BrowseVehicles() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const lang = useLang();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
   const navigate = useNavigate();
@@ -47,6 +48,7 @@ export default function BrowseVehicles() {
   // Distance behind the price: from the chosen place for outstation, else what the rider typed (or a sensible default).
   const tripKm = plan?.mode === 'outstation' ? (dest?.km || 0) : plan?.askKm ? Number(km) || plan.defaultKm : 0;
 
+  useEffect(() => { if (!authLoading) countEvent('find_view', { once: true, user }); }, [authLoading]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { cityAPI.list().then((r) => setCities(r.data.cities)).catch(() => {}); }, []);
   useEffect(() => {
     setLoading(true);
@@ -176,7 +178,7 @@ export default function BrowseVehicles() {
             <p className="text-ink-900/60 text-sm mb-4">
               {L('Send a request instead. Nearby drivers see it and the first one to accept confirms your fare.', 'इसके बजाय रिक्वेस्ट भेजें। पास के ड्राइवर इसे देखते हैं और पहला स्वीकार करने वाला किराया तय करता है।')}
             </p>
-            <button onClick={() => navigate(requestLink)} className="btn-primary">{L(`Request a ${wantLabel}`, `${wantLabel} के लिए रिक्वेस्ट करें`)} <Icon name="arrow" className="w-4 h-4" /></button>
+            <button onClick={() => { countEvent('find_request', { user }); navigate(requestLink); }} className="btn-primary">{L(`Request a ${wantLabel}`, `${wantLabel} के लिए रिक्वेस्ट करें`)} <Icon name="arrow" className="w-4 h-4" /></button>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -229,7 +231,7 @@ export default function BrowseVehicles() {
                       </div>
                     )}
                   </div>
-                  <button onClick={() => navigate(link(v))} className="btn-primary mt-4 w-full text-sm">
+                  <button onClick={() => { countEvent('find_book', { user }); navigate(link(v)); }} className="btn-primary mt-4 w-full text-sm">
                     {L('Book this vehicle', 'यह गाड़ी बुक करें')}
                   </button>
                 </div>
@@ -240,7 +242,7 @@ export default function BrowseVehicles() {
         {!loading && vehicles.length > 0 && (
           <p className="text-center text-sm text-ink-900/55 mt-8">
             {L('Not what you want?', 'जो चाहिए वह नहीं मिला?')}{' '}
-            <button onClick={() => navigate(requestLink)} className="text-brand-700 font-semibold hover:underline">{L('Send a request to nearby drivers', 'पास के ड्राइवरों को रिक्वेस्ट भेजें')}</button>
+            <button onClick={() => { countEvent('find_request', { user }); navigate(requestLink); }} className="text-brand-700 font-semibold hover:underline">{L('Send a request to nearby drivers', 'पास के ड्राइवरों को रिक्वेस्ट भेजें')}</button>
           </p>
         )}
       </div>

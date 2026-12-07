@@ -154,6 +154,14 @@ export const adminAPI = {
   deleteAnnouncement: (id) => api.delete(`/admin/announcements/${id}`),
   enquiries: (params) => api.get('/admin/enquiries', { params }),
   updateEnquiry: (id, data) => api.put(`/admin/enquiries/${id}`, data),
+  editVehicle: (id, data) => api.put(`/admin/vehicles/${id}`, data),
+  searchUsers: (q) => api.get('/admin/users/search', { params: { q } }),
+  userOverview: (id) => api.get(`/admin/users/${id}`),
+  editProfile: (id, data) => api.put(`/admin/users/${id}/profile`, data),
+  funnel: (days) => api.get('/admin/funnel', { params: { days } }),
 };
+
+// Anonymous counts for the admin funnel. Never throws.
+export const eventAPI = { send: (name) => api.post('/events', { name }).catch(() => {}) };
 
 export default api;

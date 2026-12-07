@@ -37,7 +37,13 @@ router.post('/backups/run', runBackupNow);
 router.get('/backups/download', backupDownload);
 router.put('/trips/:id/help-ack', ackNeedsHelp);
 
+const extras = require('../controllers/adminExtrasController');
 router.get('/vehicles', listVehicles);
+router.put('/vehicles/:id', extras.editVehicle);
+router.get('/users/search', extras.searchUsers);
+router.get('/users/:id', extras.userOverview);
+router.put('/users/:id/profile', extras.editProfile);
+router.get('/funnel', extras.getFunnel);
 router.put('/vehicles/:id/status', setVehicleStatus);
 
 router.post('/cities', addCity);
