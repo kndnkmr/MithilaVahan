@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../services/share';
 
 function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -11,7 +12,7 @@ function isIOS() {
   return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
 }
 
-const SITE = typeof window !== 'undefined' ? window.location.origin : 'https://mithila-vahan.vercel.app';
+const SITE = `${SITE_URL}/?utm_source=share&utm_medium=install_page`;
 const SHARE_TEXT =
   'Book cars, autos, tempos, buses & trucks with a driver in Darbhanga & Muzaffarpur — MithilaVahan.';
 
@@ -54,6 +55,10 @@ export default function InstallApp() {
     }
   };
 
+  const copyMessage = async () => {
+    try { await navigator.clipboard.writeText(`${SHARE_TEXT} ${SITE}`); toast.success('Message copied'); }
+    catch { toast.error('Could not copy'); }
+  };
   const nativeShare = async () => {
     if (navigator.share) {
       try {
@@ -70,6 +75,7 @@ export default function InstallApp() {
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE)}`, 'bg-blue-600'],
     ['Telegram', `https://t.me/share/url?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(SHARE_TEXT)}`, 'bg-sky-500'],
     ['X', `https://twitter.com/intent/tweet?text=${enc}`, 'bg-black'],
+    ['Email', `mailto:?subject=${encodeURIComponent('MithilaVahan')}&body=${enc}`, 'bg-gray-500'],
   ];
 
   return (
@@ -111,6 +117,7 @@ export default function InstallApp() {
         <div className="flex gap-2">
           <button onClick={nativeShare} className="border px-4 py-2 rounded-md text-sm">More…</button>
           <button onClick={copyLink} className="border px-4 py-2 rounded-md text-sm">Copy link</button>
+          <button onClick={copyMessage} className="border px-4 py-2 rounded-md text-sm">Copy message</button>
         </div>
         <p className="text-xs text-gray-400 mt-3 break-all">{SITE}</p>
       </div>

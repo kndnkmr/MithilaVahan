@@ -7,6 +7,7 @@ import { getSocket } from '../services/socket';
 import { watchCoordinates } from '../services/location';
 import TripCard from '../components/TripCard';
 import OnboardingChecklist from '../components/OnboardingChecklist';
+import PromoteMe from '../components/PromoteMe';
 import { PromptModal } from '../components/Modal';
 import VehicleArt from '../ui/VehicleArt';
 import useAutoDraft from '../services/useAutoDraft';
@@ -228,6 +229,7 @@ export default function DriverDashboard() {
           ['profile', L('tabProfile')],
           ['vehicles', L('tabVehicles')],
           ['payment', L('tabPayment')],
+          ['promote', L('tabPromote')],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -297,6 +299,7 @@ export default function DriverDashboard() {
       {tab === 'profile' && <ProfileTab user={user} updateUser={updateUser} cities={cities} />}
 
       {tab === 'payment' && <PaymentTab user={user} updateUser={updateUser} />}
+      {tab === 'promote' && <PromoteMe />}
       </div>
 
       {/* Modals */}

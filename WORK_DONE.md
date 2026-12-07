@@ -312,3 +312,5 @@ Full end-to-end verification against the **live** app passed:
 - iPhone Safari users see a dismissible "Add to Home Screen" tip above the bottom bar (`IosInstallHint.jsx`, hidden 14 days after closing).
 - The fare estimate widget has a "Share this fare" button (WhatsApp / phone share sheet).
 - "Refer & earn" renamed to "Invite friends" everywhere (no reward exists; it only counts signups). Page is now bilingual.
+- Driver dashboard has a "Promote me" tab (`components/PromoteMe.jsx`): personal link (`/d/<id>`), Share / SMS / copy link / copy message, QR code with PNG download, printable A5 card. Links carry `utm_source=driver_*` so shares are countable. Added `qrcode.react`.
+- `/install` page share row: added Email and "Copy message"; links now always use the www site with `utm_source=share`.

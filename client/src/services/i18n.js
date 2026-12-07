@@ -190,6 +190,7 @@ const DICT = {
   tabActive: { en: 'My trips', hi: 'मेरी यात्राएँ' },
   tabProfile: { en: 'Profile & Docs', hi: 'प्रोफ़ाइल व दस्तावेज़' },
   tabVehicles: { en: 'My vehicles', hi: 'मेरे वाहन' },
+  tabPromote: { en: 'Promote me', hi: 'प्रचार करें' },
   tabPayment: { en: 'Payment', hi: 'भुगतान' },
   approvalPending: { en: 'Approval pending — no requests yet.', hi: 'अनुमोदन लंबित — अभी कोई अनुरोध नहीं।' },
   offlinePrompt: { en: "You're offline. Go online to start receiving trip requests.", hi: 'आप ऑफ़लाइन हैं। यात्रा अनुरोध पाने के लिए ऑनलाइन जाएँ।' },
