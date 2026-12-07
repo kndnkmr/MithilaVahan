@@ -93,7 +93,7 @@ async function listVehicles(req, res) {
   if (q.feature) filter.features = String(q.feature);
   if (Number(q.minSeats) > 0) filter.capacity = { $gte: Number(q.minSeats) };
   let vehicles = await Vehicle.find(filter)
-    .populate('owner', 'name phone whatsappNumber ratingAvg ratingCount isOnline')
+    .populate('owner', 'name ratingAvg ratingCount isOnline')
     .sort({ createdAt: -1 });
   let out = vehicles.map((v) => ({ ...v.toObject(), category: categoryOf(v) }));
   // The class is often guessed, so filter after filling it in.
@@ -114,7 +114,7 @@ async function listVehicles(req, res) {
 async function getVehicle(req, res) {
   try {
     const vehicle = await Vehicle.findById(req.params.id)
-      .populate('owner', 'name phone whatsappNumber ratingAvg ratingCount isOnline');
+      .populate('owner', 'name ratingAvg ratingCount isOnline');
     if (!vehicle || vehicle.approvalStatus !== 'approved' || !vehicle.isActive) {
       return res.status(404).json({ message: 'Vehicle not found' });
     }

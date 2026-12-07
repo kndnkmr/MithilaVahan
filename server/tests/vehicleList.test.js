@@ -11,11 +11,12 @@ const docs = [
 ].map((d) => ({ ...d, toObject() { return { ...d }; } }));
 
 let lastFilter;
+let populated;
 const modelPath = require.resolve('../models/Vehicle');
 require.cache[modelPath] = {
   id: modelPath, filename: modelPath, loaded: true,
   exports: Object.assign(
-    { find(f) { lastFilter = f; return { populate() { return { sort: async () => docs }; } }; } },
+    { find(f) { lastFilter = f; return { populate(_p, fields) { populated = fields; return { sort: async () => docs }; } }; } },
     { VEHICLE_TYPES: ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'] }
   ),
 };
@@ -55,4 +56,9 @@ test('no estimate field when no trip is given', async () => {
 test('sorts by rating', async () => {
   const v = await call({ sort: 'rating' });
   assert.equal(v[0]._id, 'b');
+});
+
+test('the public list never asks for the owner\'s phone numbers', async () => {
+  await call({});
+  assert.equal(/phone|whatsapp/i.test(populated), false);
 });

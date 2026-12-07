@@ -323,3 +323,4 @@ Full end-to-end verification against the **live** app passed:
 - Home leads with Car, Auto, Luxury and Wedding tiles; other vehicles are a "More vehicles" row. Hero text now says "Cabs and autos".
 - Fixed: guests tapping Book on a vehicle, destination, route or home tile were sent to Register and lost their choice. They now open the booking form, and login happens at submit.
 - `/book` accepts `km`, `days` and `note` in the link.
+- Public vehicle list and detail no longer return the owner's phone or WhatsApp number (nothing in the app used them). Contact details still reach the rider through the trip after a driver accepts.
