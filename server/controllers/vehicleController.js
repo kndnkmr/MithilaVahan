@@ -46,7 +46,8 @@ async function createVehicle(req, res) {
 
     res.status(201).json({ message: 'Vehicle added — pending admin approval', vehicle });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to add vehicle', error: err.message });
+    console.error('[500] Failed to add vehicle:', err.message);
+    res.status(500).json({ message: 'Failed to add vehicle' });
   }
 }
 
@@ -77,7 +78,8 @@ async function updateVehicle(req, res) {
     await vehicle.save();
     res.json({ message: 'Vehicle updated', vehicle });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to update vehicle', error: err.message });
+    console.error('[500] Failed to update vehicle:', err.message);
+    res.status(500).json({ message: 'Failed to update vehicle' });
   }
 }
 
@@ -120,7 +122,8 @@ async function getVehicle(req, res) {
     }
     res.json({ vehicle: { ...vehicle.toObject(), category: categoryOf(vehicle) } });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load vehicle', error: err.message });
+    console.error('[500] Failed to load vehicle:', err.message);
+    res.status(500).json({ message: 'Failed to load vehicle' });
   }
 }
 

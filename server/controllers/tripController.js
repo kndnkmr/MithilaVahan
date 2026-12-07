@@ -130,7 +130,8 @@ async function requestTrip(req, res) {
       nearbyDriversNotified: notified,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to request trip', error: err.message });
+    console.error('[500] Failed to request trip:', err.message);
+    res.status(500).json({ message: 'Failed to request trip' });
   }
 }
 
@@ -213,7 +214,8 @@ async function acceptTrip(req, res) {
 
     res.json({ message: 'Trip accepted', trip });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to accept trip', error: err.message });
+    console.error('[500] Failed to accept trip:', err.message);
+    res.status(500).json({ message: 'Failed to accept trip' });
   }
 }
 
@@ -261,7 +263,8 @@ async function updateStatus(req, res) {
 
     res.json({ message: `Trip ${status}`, trip });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to update trip', error: err.message });
+    console.error('[500] Failed to update trip:', err.message);
+    res.status(500).json({ message: 'Failed to update trip' });
   }
 }
 
@@ -299,7 +302,8 @@ async function cancelTrip(req, res) {
 
     res.json({ message: 'Trip cancelled', trip });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to cancel trip', error: err.message });
+    console.error('[500] Failed to cancel trip:', err.message);
+    res.status(500).json({ message: 'Failed to cancel trip' });
   }
 }
 
@@ -339,7 +343,8 @@ async function rateTrip(req, res) {
 
     res.json({ message: 'Thanks for rating!', trip });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to rate trip', error: err.message });
+    console.error('[500] Failed to rate trip:', err.message);
+    res.status(500).json({ message: 'Failed to rate trip' });
   }
 }
 
@@ -373,7 +378,8 @@ async function claimPaid(req, res) {
 
     res.json({ message: 'Marked as paid — waiting for driver to confirm', trip });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to update payment', error: err.message });
+    console.error('[500] Failed to update payment:', err.message);
+    res.status(500).json({ message: 'Failed to update payment' });
   }
 }
 
@@ -401,7 +407,8 @@ async function confirmPayment(req, res) {
 
     res.json({ message: 'Payment confirmed', trip });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to confirm payment', error: err.message });
+    console.error('[500] Failed to confirm payment:', err.message);
+    res.status(500).json({ message: 'Failed to confirm payment' });
   }
 }
 
@@ -441,7 +448,8 @@ async function sharedTrip(req, res) {
       },
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load shared trip', error: err.message });
+    console.error('[500] Failed to load shared trip:', err.message);
+    res.status(500).json({ message: 'Failed to load shared trip' });
   }
 }
 
@@ -478,7 +486,8 @@ async function raiseSos(req, res) {
 
     res.json({ message: 'SOS raised', shareToken: trip.shareToken });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to raise SOS', error: err.message });
+    console.error('[500] Failed to raise SOS:', err.message);
+    res.status(500).json({ message: 'Failed to raise SOS' });
   }
 }
 
@@ -506,7 +515,8 @@ async function driverReviews(req, res) {
         .map((t) => ({ rating: t.rating, review: t.review, at: t.completedAt })),
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load reviews', error: err.message });
+    console.error('[500] Failed to load reviews:', err.message);
+    res.status(500).json({ message: 'Failed to load reviews' });
   }
 }
 
@@ -555,7 +565,8 @@ async function driverProfile(req, res) {
       reviews: trips.map((t) => ({ rating: t.rating, review: t.review, at: t.completedAt })),
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load driver profile', error: err.message });
+    console.error('[500] Failed to load driver profile:', err.message);
+    res.status(500).json({ message: 'Failed to load driver profile' });
   }
 }
 
@@ -590,7 +601,8 @@ async function recentReviews(req, res) {
 
     res.json({ reviews });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load reviews', error: err.message });
+    console.error('[500] Failed to load reviews:', err.message);
+    res.status(500).json({ message: 'Failed to load reviews' });
   }
 }
 

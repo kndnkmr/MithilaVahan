@@ -108,7 +108,8 @@ async function register(req, res) {
     if (err.code === 11000) {
       return res.status(400).json({ message: 'Phone or email already in use' });
     }
-    res.status(500).json({ message: 'Registration failed', error: err.message });
+    console.error('[500] Registration failed:', err.message);
+    res.status(500).json({ message: 'Registration failed' });
   }
 }
 
@@ -137,7 +138,8 @@ async function login(req, res) {
       user: publicUser(user),
     });
   } catch (err) {
-    res.status(500).json({ message: 'Login failed', error: err.message });
+    console.error('[500] Login failed:', err.message);
+    res.status(500).json({ message: 'Login failed' });
   }
 }
 

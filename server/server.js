@@ -40,7 +40,7 @@ app.use(rateLimit({
   message: { message: 'Too many requests. Please slow down and try again shortly.' },
   skip: (req) => req.path === '/api/health',
 }));
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors({ origin: require('./utils/corsOrigins').originCheck(), credentials: true }));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 // Strip "$" and "." keys so { "phone": { "$gt": "" } } can't become a Mongo operator query.

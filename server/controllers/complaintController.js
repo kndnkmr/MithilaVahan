@@ -33,7 +33,8 @@ async function fileComplaint(req, res) {
     require('../utils/queryAlerts').notifyAdminComplaint(complaint, req.user);
     res.status(201).json({ message: 'Complaint submitted. We’ll get back to you.', complaint });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to submit complaint', error: err.message });
+    console.error('[500] Failed to submit complaint:', err.message);
+    res.status(500).json({ message: 'Failed to submit complaint' });
   }
 }
 
@@ -78,7 +79,8 @@ async function updateComplaint(req, res) {
 
     res.json({ message: 'Complaint updated', complaint });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to update complaint', error: err.message });
+    console.error('[500] Failed to update complaint:', err.message);
+    res.status(500).json({ message: 'Failed to update complaint' });
   }
 }
 

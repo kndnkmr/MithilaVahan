@@ -39,7 +39,8 @@ async function createEnquiry(req, res) {
       enquiry,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to submit enquiry', error: err.message });
+    console.error('[500] Failed to submit enquiry:', err.message);
+    res.status(500).json({ message: 'Failed to submit enquiry' });
   }
 }
 
@@ -67,7 +68,8 @@ async function updateEnquiry(req, res) {
 
     res.json({ message: 'Enquiry updated', enquiry });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to update enquiry', error: err.message });
+    console.error('[500] Failed to update enquiry:', err.message);
+    res.status(500).json({ message: 'Failed to update enquiry' });
   }
 }
 

@@ -159,7 +159,8 @@ async function resetUserPassword(req, res) {
     await user.save();
     res.json({ message: 'Password reset', phone: user.phone, name: user.name, password: pw });
   } catch (err) {
-    res.status(500).json({ message: 'Could not reset password', error: err.message });
+    console.error('[500] Could not reset password:', err.message);
+    res.status(500).json({ message: 'Could not reset password' });
   }
 }
 

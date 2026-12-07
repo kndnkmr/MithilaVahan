@@ -10,7 +10,7 @@ let io = null;
 function initSocket(server) {
   const { Server } = require('socket.io');
   io = new Server(server, {
-    cors: { origin: true, credentials: true },
+    cors: { origin: require('./utils/corsOrigins').originCheck(), credentials: true },
   });
 
   // Authenticate every socket connection with the same JWT as the REST API.

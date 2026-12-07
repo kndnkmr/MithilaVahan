@@ -345,3 +345,9 @@ Now:
 - Before accepting, drivers see the rider's first name only (`server/utils/tripPrivacy.js`). Phone and WhatsApp appear after accepting, as before.
 - A request that names one vehicle is held for that vehicle's owner for 15 minutes (only the owner is pushed and can accept). After 15 minutes it opens to every matching driver, by live broadcast and push. If the server restarts during the hold, the request still shows in drivers' lists once the hold ends; only the push is lost.
 - The available list only shows vehicle types the driver has an approved vehicle for (a driver with none yet sees all).
+
+## Security hardening (batch 14)
+- Dependencies updated: server `npm audit` is clean. Client: axios 1.22, react-router-dom 6.30.6, socket.io-client 4.8.4, `ws` forced to 8.23. One react-router advisory remains (open redirect via backslash in `<Link>`/`navigate`); it is not reachable because `safeNext` already refuses `//` and backslashes (test added). Fixing it means React Router 7.
+- CORS now allows only mithilavahan.in, www.mithilavahan.in and mithilavahan.vercel.app (plus `CORS_ORIGINS` / `CLIENT_URL` env, plus localhost outside production). Same for socket.io. `server/utils/corsOrigins.js`.
+- Website headers in `client/vercel.json`: Content-Security-Policy, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy. The CSP was checked in a real browser on 11 pages with Google Analytics loading. If you add a new outside service (a new script, API or embed), add its address to the CSP or the browser will block it.
+- Server errors no longer send `err.message` to the visitor; the message is logged instead.

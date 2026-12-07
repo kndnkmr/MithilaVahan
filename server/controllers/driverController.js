@@ -73,7 +73,8 @@ async function myStats(req, res) {
       ratingCount: me?.ratingCount || 0,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load stats', error: err.message });
+    console.error('[500] Failed to load stats:', err.message);
+    res.status(500).json({ message: 'Failed to load stats' });
   }
 }
 

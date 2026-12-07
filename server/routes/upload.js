@@ -13,7 +13,8 @@ router.post('/', protect, upload.single('image'), async (req, res) => {
     const url = await uploadImage(req.file);
     res.json({ url });
   } catch (err) {
-    res.status(500).json({ message: 'Upload failed', error: err.message });
+    console.error('[500] Upload failed:', err.message);
+    res.status(500).json({ message: 'Upload failed' });
   }
 });
 
