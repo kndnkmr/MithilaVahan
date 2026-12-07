@@ -23,7 +23,7 @@ const COLS = [
       ['About us', '/about'],
       ['Contact us', '/contact'],
       ['Become a driver', '/drive'],
-      ['Refer & earn', '/refer'],
+      ['Invite friends', '/refer'],
       ['Support & Grievance', '/support'],
     ],
   },

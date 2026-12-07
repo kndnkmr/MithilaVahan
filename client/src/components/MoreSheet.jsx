@@ -88,7 +88,7 @@ export default function MoreSheet({ open, onClose }) {
         <div className="mx-4 my-1 border-t border-ink-900/10" />
         <div className="px-2 pb-3">
           {user && <Row to="/support" icon="alert">{L('Support & complaints', 'सहायता और शिकायत')}</Row>}
-          {user && <Row to="/refer" icon="gift">{L('Refer & earn', 'रेफ़र करें और कमाएँ')}</Row>}
+          {user && <Row to="/refer" icon="gift">{L('Invite friends', 'दोस्तों को बुलाएँ')}</Row>}
           <Row icon="globe" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>{lang === 'en' ? 'हिंदी में देखें' : 'View in English'}</Row>
           {user ? (
             <>

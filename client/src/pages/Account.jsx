@@ -94,7 +94,7 @@ export default function Account() {
       <div className="card p-5 mb-5 flex items-center justify-between gap-3">
         <div>
           <div className="font-display text-lg font-bold">{L('Invite friends', 'दोस्तों को बुलाएँ')}</div>
-          <div className="text-sm text-ink-900/55">{L('Share MithilaVahan. Sign-ups through your link are counted under Refer & earn.', 'MithilaVahan शेयर करें। आपके लिंक से जुड़ने वाले Refer & earn में गिने जाते हैं।')}</div>
+          <div className="text-sm text-ink-900/55">{L('Share MithilaVahan. Friends who join through your link are counted under Invite friends.', 'MithilaVahan शेयर करें। आपके लिंक से जुड़ने वाले दोस्त "दोस्तों को बुलाएँ" में गिने जाते हैं।')}</div>
         </div>
         <ShareButton app from="account" />
       </div>

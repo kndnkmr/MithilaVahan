@@ -14,13 +14,13 @@ const LINKS_BY_ROLE = {
   rider: [
     ['/book', 'Book a ride'],
     ['/trips', 'My trips'],
-    ['/refer', 'Refer & earn'],
+    ['/refer', 'Invite friends'],
     ['/support', 'Support'],
   ],
   driver: [
     ['/driver', 'Dashboard'],
     ['/trips', 'My trips'],
-    ['/refer', 'Refer & earn'],
+    ['/refer', 'Invite friends'],
     ['/support', 'Support'],
   ],
   admin: [['/admin', 'Admin panel']],

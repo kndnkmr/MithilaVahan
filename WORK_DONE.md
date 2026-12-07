@@ -311,3 +311,4 @@ Full end-to-end verification against the **live** app passed:
 - Account page has a notifications on/off switch.
 - iPhone Safari users see a dismissible "Add to Home Screen" tip above the bottom bar (`IosInstallHint.jsx`, hidden 14 days after closing).
 - The fare estimate widget has a "Share this fare" button (WhatsApp / phone share sheet).
+- "Refer & earn" renamed to "Invite friends" everywhere (no reward exists; it only counts signups). Page is now bilingual.

@@ -17,7 +17,7 @@ export async function shareLink({ title, text, url, from = 'app' }) {
 }
 
 // The link to share for the app itself. A logged-in person's link carries their referral code,
-// so friends who sign up through it are counted for them (Refer & earn).
+// so friends who sign up through it are counted for them (Invite friends).
 export function appShareUrl(user, from = 'app') {
   const base = user?.referralCode
     ? `${SITE_URL}/register?ref=${encodeURIComponent(user.referralCode)}`
