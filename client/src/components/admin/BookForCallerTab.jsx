@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminAPI, cityAPI } from '../../services/api';
+import PlaceInput from '../PlaceInput';
 
 const MODES = [['trip', 'In-city'], ['outstation', 'Outstation'], ['airport', 'Airport'], ['hire', 'Hire by day']];
 const TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
@@ -98,11 +99,11 @@ export default function BookForCallerTab({ onChanged }) {
         </div>
       )}
       <div><label className="block text-sm font-semibold mb-1">Pickup address</label>
-        <input className="input" value={f.pickup} onChange={set('pickup')} required placeholder="e.g. Tower Chowk, Darbhanga" /></div>
+        <PlaceInput value={f.pickup} onChange={(v) => setF((x) => ({ ...x, pickup: v }))} city={f.city} required placeholder="e.g. Tower Chowk, Darbhanga" ariaLabel="Pickup" /></div>
       {f.mode === 'trip' && <div><label className="block text-sm font-semibold mb-1">Drop address</label><input className="input" value={f.drop} onChange={set('drop')} /></div>}
       {f.mode === 'outstation' && (
         <div className="grid sm:grid-cols-2 gap-3">
-          <input className="input" value={f.destination} onChange={set('destination')} placeholder="Destination, e.g. Patna" required />
+          <PlaceInput value={f.destination} onChange={(v) => setF((x) => ({ ...x, destination: v }))} city={f.city} kind="town" placeholder="Destination, e.g. Patna" ariaLabel="Destination" required />
           <select aria-label="Trip type" className="input" value={f.tripType} onChange={set('tripType')}><option value="one-way">One-way</option><option value="round-trip">Round-trip</option></select>
         </div>
       )}

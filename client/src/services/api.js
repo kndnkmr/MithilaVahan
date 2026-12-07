@@ -162,6 +162,10 @@ export const adminAPI = {
 };
 
 // Anonymous counts for the admin funnel. Never throws.
+export const placesAPI = {
+  suggest: (q, { city, kind, local, signal } = {}) => api.get('/places', { params: { q, city, kind, local: local ? 1 : undefined }, signal }),
+};
+
 export const eventAPI = { send: (name) => api.post('/events', { name }).catch(() => {}) };
 
 export default api;

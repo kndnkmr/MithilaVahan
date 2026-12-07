@@ -388,3 +388,10 @@ The blog used generic stock photos (often not the place) and tours used emoji. N
 - Used on tour cards, blog list and articles, destination cards and destination pages. Credits (author, licence, link) under big photos and in a "Photo credits" fold on list pages, as the licences require.
 - Test `client/tests/photos.test.mjs`: every destination, tour and article has a photo, both files exist, and the credit is complete.
 - One listing per registration number (`server/utils/registration.js`): adding a vehicle (driver or admin) is refused if a non-rejected vehicle already has the same number, however it is typed ("BR06 EB 1116" = "br06-eb-1116"). Approving a vehicle is refused if another approved one has the same number. Existing data is unchanged: the two Tata Tiago BR06EB1116 listings still need one rejected by the admin.
+
+## Place suggestions while typing (batch 19)
+Pickup, drop and destination boxes (booking form, and Admin → Book for caller) suggest places after 2 letters.
+- Our own list of well-known places answers at once (`server/data/places.js`: stations, airports, DMCH, SKMCH, chowks, universities, Laheriasarai, Lalbagh, Motijheel...). Coordinates come from OpenStreetMap where the place is mapped; unmapped ones (Tower Chowk, Lalbagh...) are suggested by name only. Add a place = one line.
+- Then OpenStreetMap search via Photon (free, `photon.komoot.io`), through our server (`GET /api/places`, cached 24 h, 90 requests/min per visitor). Pickup/drop map results: India only, within 80 km of the chosen city. Destination also offers the outstation towns.
+- Picking a place with coordinates sets the map point: in-city distance and the fare estimate fill in automatically, and nearby-driver alerts work. Picking a known outstation town fills its road distance.
+- Typing a full address by hand still works. Keyboard (up/down/enter/escape) and screen readers supported.

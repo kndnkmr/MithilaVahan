@@ -12,6 +12,8 @@ import { loadDraft, clearDraft, DRAFT_TTL } from '../services/drafts';
 import Icon from '../ui/Icon';
 import VehicleArt from '../ui/VehicleArt';
 import { countEvent } from '../services/track';
+import PlaceInput from '../components/PlaceInput';
+import { DESTINATIONS } from '../data/destinations';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 
@@ -207,6 +209,19 @@ export default function RiderBook() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickupCoords, dropCoords, form.mode]);
 
+  // Outstation to a town we know: fill the road distance so the fare estimate shows (the rider can change it).
+  const autoKm = useRef('');
+  useEffect(() => {
+    if (form.mode !== 'outstation') return;
+    const name = String(form.destination || '').split(',')[0].trim().toLowerCase();
+    const d = DESTINATIONS.find((x) => x.name.toLowerCase() === name);
+    if (!d) return;
+    if (!form.distanceKm || form.distanceKm === autoKm.current) {
+      autoKm.current = String(d.km);
+      setForm((f) => ({ ...f, distanceKm: String(d.km) }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.destination, form.mode]);
   const submit = async (e) => {
     e.preventDefault();
     if (!form.city || !form.pickup) {
@@ -445,8 +460,9 @@ export default function RiderBook() {
               {locating ? `📍 ${t('locating')}` : pickupCoords ? `📍 ${t('locationOn')}` : `📍 ${t('useMyLocation')}`}
             </button>
           </div>
-          <input value={form.pickup} onChange={set('pickup')} placeholder="e.g. Tower Chowk, Darbhanga"
-            className="input" required />
+          <PlaceInput value={form.pickup} onChange={(v) => setForm((f) => ({ ...f, pickup: v }))}
+            onPick={(s) => setPickupCoords(s && s.lat != null ? [s.lng, s.lat] : null)}
+            city={form.city} placeholder="e.g. Tower Chowk, Darbhanga" ariaLabel={t('pickup')} required />
           {pickupCoords && (
             <p className="text-xs text-ink-900/60 mt-1">
               📍 {t('locationSet')}
@@ -470,8 +486,9 @@ export default function RiderBook() {
                   {dropCoords ? `📍 ${t('dropSet')}` : `📍 ${t('useMyLocation')}`}
                 </button>
               </div>
-              <input value={form.drop} onChange={set('drop')} placeholder="e.g. Darbhanga Junction"
-                className="input" />
+              <PlaceInput value={form.drop} onChange={(v) => setForm((f) => ({ ...f, drop: v }))}
+                onPick={(s) => setDropCoords(s && s.lat != null ? [s.lng, s.lat] : null)}
+                city={form.city} placeholder="e.g. Darbhanga Junction" ariaLabel={t('drOp')} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-ink-900 mb-1.5">{t('approxDistanceKm')} <span className="text-gray-500 font-normal">({t('optional')})</span></label>
@@ -529,9 +546,8 @@ export default function RiderBook() {
           <>
             <div>
               <label className="block text-sm font-semibold text-ink-900 mb-1.5">Destination (where to?)</label>
-              <input value={form.destination} onChange={set('destination')}
-                placeholder="e.g. Patna, Kathmandu, Sitamarhi"
-                className="input" required />
+              <PlaceInput value={form.destination} onChange={(v) => setForm((f) => ({ ...f, destination: v }))}
+                city={form.city} kind="town" placeholder="e.g. Patna, Kathmandu, Sitamarhi" ariaLabel="Destination" required />
             </div>
 
             <div>
