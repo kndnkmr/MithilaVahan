@@ -47,7 +47,7 @@ const DICT = {
 
   // home
   heroTitle: { en: 'Rent vehicles & book rides across Mithilanchal', hi: 'मिथिलांचल में वाहन किराए पर लें और सवारी बुक करें' },
-  heroSub: { en: 'Cars, autos, tempos, buses and trucks — with a driver. Live tracking, verified drivers, pay directly — no commission.', hi: 'कार, ऑटो, टेम्पो, बस और ट्रक — ड्राइवर के साथ। लाइव ट्रैकिंग, सत्यापित ड्राइवर, सीधे भुगतान — कोई कमीशन नहीं।' },
+  heroSub: { en: 'Cabs and autos with a driver, plus tempos, buses and trucks when you need them. Live tracking, verified drivers, pay directly — no commission.', hi: 'ड्राइवर के साथ कैब और ऑटो, और ज़रूरत पर टेम्पो, बस और ट्रक। लाइव ट्रैकिंग, सत्यापित ड्राइवर, सीधे भुगतान — कोई कमीशन नहीं।' },
   getStarted: { en: 'Get started', hi: 'शुरू करें' },
   bookRide: { en: 'Book a ride', hi: 'सवारी बुक करें' },
   whatNeed: { en: 'What do you need?', hi: 'आपको क्या चाहिए?' },

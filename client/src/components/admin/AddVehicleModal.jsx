@@ -3,11 +3,12 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminAPI } from '../../services/api';
 import { ModalWrapper } from '../Modal';
+import VehicleClassFields from '../VehicleClassFields';
 
 const TYPES = ['car', 'auto', 'tempo', 'bus', 'truck', 'bike'];
 
 export default function AddVehicleModal({ driver, onClose, onDone }) {
-  const [f, setF] = useState({ type: 'car', model: '', registrationNumber: '', capacity: 4, city: driver?.city || '', perKmRate: '', perDayRate: '', baseFare: '', isLuxury: false });
+  const [f, setF] = useState({ type: 'car', model: '', registrationNumber: '', capacity: 4, city: driver?.city || '', perKmRate: '', perDayRate: '', baseFare: '', isLuxury: false, category: '', features: [] });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const save = async (e) => {
@@ -39,6 +40,7 @@ export default function AddVehicleModal({ driver, onClose, onDone }) {
             <input className="input" type="number" min={0} value={f.baseFare} onChange={set('baseFare')} placeholder="₹ base fare" />
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#e07a2f]" checked={f.isLuxury} onChange={set('isLuxury')} /> Premium / luxury</label>
+          <VehicleClassFields type={f.type} category={f.category} features={f.features} onChange={(c) => setF((x) => ({ ...x, ...c }))} />
           <p className="text-xs text-ink-900/45">It is approved immediately and shows to riders. The driver can add photos later.</p>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="btn-outline !py-2 !px-4 text-sm">Cancel</button>

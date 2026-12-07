@@ -2,6 +2,7 @@
 
 const Vehicle = require('../models/Vehicle');
 const { VEHICLE_TYPES } = require('../models/Vehicle');
+const { cleanClass, categoryOf, vehicleEstimate } = require('../utils/vehicleClass');
 
 // POST /api/vehicles  (driver adds a vehicle)
 async function createVehicle(req, res) {
@@ -32,6 +33,7 @@ async function createVehicle(req, res) {
       supportsTrip: supportsTrip !== false,
       supportsHire: supportsHire !== false,
       isLuxury: !!isLuxury,
+      ...cleanClass(req.body, type),
       // new listings await admin approval
       approvalStatus: 'pending',
     });
@@ -68,6 +70,7 @@ async function updateVehicle(req, res) {
     for (const key of allowed) {
       if (req.body[key] !== undefined) vehicle[key] = req.body[key];
     }
+    Object.assign(vehicle, cleanClass(req.body, vehicle.type));
     // Editing a vehicle sends it back for re-approval (owner-edited, not admin).
     if (req.user.role !== 'admin') vehicle.approvalStatus = 'pending';
 
@@ -79,18 +82,32 @@ async function updateVehicle(req, res) {
 }
 
 // GET /api/vehicles  (public — riders browse approved, active vehicles)
-// Filters: ?city= &type=
+// Filters: ?city= &type= &luxury=true &category=sedan &feature=decorated &minSeats=6
+// Optional trip: ?mode= &km= &tripType= &days= adds an "estimate" to each vehicle. ?sort=price|rating
 async function listVehicles(req, res) {
+  const q = req.query;
   const filter = { approvalStatus: 'approved', isActive: true };
-  if (req.query.city) filter.city = req.query.city;
-  if (req.query.type) filter.type = req.query.type;
-  if (req.query.luxury === 'true') filter.isLuxury = true;
-
-  const vehicles = await Vehicle.find(filter)
+  if (q.city) filter.city = String(q.city);
+  if (q.type) filter.type = String(q.type);
+  if (q.luxury === 'true') filter.isLuxury = true;
+  if (q.feature) filter.features = String(q.feature);
+  if (Number(q.minSeats) > 0) filter.capacity = { $gte: Number(q.minSeats) };
+  let vehicles = await Vehicle.find(filter)
     .populate('owner', 'name phone whatsappNumber ratingAvg ratingCount isOnline')
     .sort({ createdAt: -1 });
-
-  res.json({ vehicles });
+  let out = vehicles.map((v) => ({ ...v.toObject(), category: categoryOf(v) }));
+  // The class is often guessed, so filter after filling it in.
+  if (q.category) out = out.filter((v) => v.category === String(q.category));
+  const mode = ['trip', 'hire', 'outstation', 'airport'].includes(q.mode) ? q.mode : 'outstation';
+  const trip = { mode, km: Number(q.km) || 0, days: Math.max(1, Number(q.days) || 1), tripType: q.tripType === 'round-trip' ? 'round-trip' : 'one-way' };
+  if (trip.km > 0 || mode === 'hire') out = out.map((v) => ({ ...v, estimate: vehicleEstimate(v, trip) }));
+  if (q.sort === 'price') {
+    const mid = (v) => (v.estimate ? (v.estimate.low + v.estimate.high) / 2 : Infinity);
+    out.sort((a, b) => mid(a) - mid(b));
+  } else if (q.sort === 'rating') {
+    out.sort((a, b) => (b.owner?.ratingAvg || 0) - (a.owner?.ratingAvg || 0));
+  }
+  res.json({ vehicles: out });
 }
 
 // GET /api/vehicles/:id  (public — a single approved vehicle for the detail page)
@@ -101,7 +118,7 @@ async function getVehicle(req, res) {
     if (!vehicle || vehicle.approvalStatus !== 'approved' || !vehicle.isActive) {
       return res.status(404).json({ message: 'Vehicle not found' });
     }
-    res.json({ vehicle });
+    res.json({ vehicle: { ...vehicle.toObject(), category: categoryOf(vehicle) } });
   } catch (err) {
     res.status(500).json({ message: 'Failed to load vehicle', error: err.message });
   }

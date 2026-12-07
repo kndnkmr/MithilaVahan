@@ -30,6 +30,7 @@ export default function MoreSheet({ open, onClose }) {
     ['/fleet', 'sparkles', L('Our fleet', 'हमारी गाड़ियाँ')],
     ['/fares', 'rupee', L('Fares', 'किराया')],
     ['/destinations', 'map', L('Places to explore', 'घूमने की जगहें')],
+    ['/tours', 'compass', L('Tours', 'टूर')],
     ['/blog', 'list', L('Travel blog', 'ट्रैवल ब्लॉग')],
     ['/how-it-works', 'search', L('How it works', 'कैसे काम करता है')],
     ['/drive', 'users', L('Drive with us', 'ड्राइवर बनें')],

@@ -38,6 +38,9 @@ const vehicleSchema = new mongoose.Schema(
 
     // Premium/luxury vehicle (owner-marked) — surfaced under the "luxury" filter.
     isLuxury: { type: Boolean, default: false },
+    // Car class (cars only) and extras. Empty category means "not set"; the list guesses it from the model.
+    category: { type: String, enum: ['', 'hatchback', 'sedan', 'suv', 'muv'], default: '' },
+    features: { type: [String], default: [] }, // ac, carrier, decorated (wedding-ready)
 
     // Admin approves a listing before it appears to riders
     approvalStatus: {

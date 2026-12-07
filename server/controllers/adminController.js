@@ -393,7 +393,7 @@ async function addVehicleForDriver(req, res) {
   const vehicle = await Vehicle.create({
     owner: driver._id, type, model: String(model).trim(), registrationNumber: String(registrationNumber).trim(),
     capacity: Number(capacity) || 1, city, perKmRate: Number(perKmRate) || 0, perDayRate: Number(perDayRate) || 0,
-    baseFare: Number(baseFare) || 0, isLuxury: !!isLuxury, approvalStatus: 'approved',
+    baseFare: Number(baseFare) || 0, isLuxury: !!isLuxury, ...require('../utils/vehicleClass').cleanClass(req.body, type), approvalStatus: 'approved',
   });
   res.status(201).json({ message: `Vehicle added for ${driver.name} and approved`, vehicle });
 }

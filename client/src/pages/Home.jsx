@@ -26,6 +26,14 @@ const VEHICLES = [
   { key: 'bike', en: 'Bike', hi: 'बाइक', bestEn: 'Quick solo rides', bestHi: 'अकेले की तेज़ सवारी', tint: 'from-violet-100 to-white', art: 'text-violet-600' },
 ];
 
+// Main tiles lead with cars and autos. Everything else sits under "More vehicles".
+const MAIN_TILES = [
+  { ...VEHICLES.find((v) => v.key === 'car'), to: '/vehicles?type=car', bestEn: 'Hatchback, sedan, SUV · city and outstation', bestHi: 'हैचबैक, सेडान, SUV · शहर और आउटस्टेशन' },
+  { ...VEHICLES.find((v) => v.key === 'auto'), to: '/vehicles?type=auto' },
+  { ...VEHICLES.find((v) => v.key === 'car'), key: 'luxury', en: 'Luxury', hi: 'लक्ज़री', bestEn: 'SUVs and premium sedans', bestHi: 'SUV और प्रीमियम सेडान', tint: 'from-amber-100 to-white', art: 'text-amber-500', to: '/vehicles?tag=luxury' },
+  { ...VEHICLES.find((v) => v.key === 'car'), key: 'wedding', en: 'Wedding', hi: 'शादी', bestEn: 'Decorated cars and buses', bestHi: 'सजी हुई कार और बस', tint: 'from-rose-100 to-white', art: 'text-rose-500', to: '/vehicles?plan=wedding' },
+];
+const MORE_VEHICLES = VEHICLES.filter((v) => !['car', 'auto'].includes(v.key));
 // Indicative price guide. Mirrors the /fares page; admin fareGuide (server settings) overrides it.
 const PRICE_GUIDE = [
   ['Hatchback', 'WagonR, Alto or similar', '₹10/km', '₹2,200'],
@@ -60,8 +68,7 @@ export default function Home() {
   }, []);
 
   const go = (path) => {
-    if (user?.role === 'rider') navigate(path);
-    else if (!user) navigate('/register');
+    navigate(path); // guests can fill the form; login happens when they submit
   };
 
   const routes = ROUTE_NAMES.map((n) => DESTINATIONS.find((d) => d.name === n)).filter(Boolean);
@@ -163,7 +170,7 @@ export default function Home() {
             ['plane', L('Airport cab', 'एयरपोर्ट कैब'), '/book?mode=airport'],
             ['plane', L('Muzaffarpur → Airport', 'मुजफ्फरपुर → एयरपोर्ट'), '/book?mode=airport&airportDir=drop&airportName=Darbhanga%20Airport%20(DBR)'],
             ['sparkles', L('Luxury car', 'लक्ज़री कार'), '/vehicles?tag=luxury'],
-            ['heart', L('Wedding car', 'शादी की कार'), '/enquire?type=wedding'],
+            ['heart', L('Wedding car', 'शादी की कार'), '/vehicles?plan=wedding'],
             ['route', L('Darbhanga → Patna', 'दरभंगा → पटना'), '/destinations/patna'],
           ].map(([icon, label, path]) => (
             <button key={label} onClick={() => navigate(path)} className="chip">
@@ -180,11 +187,11 @@ export default function Home() {
           title={t('whatNeed')}
           sub={<>{t('tapVehicle')} · <Link to="/vehicles" className="text-brand-700 font-semibold hover:underline">{L('Browse listed vehicles with photos', 'फ़ोटो सहित सूचीबद्ध वाहन देखें')} →</Link></>}
         />
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
-          {VEHICLES.map((v) => (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+          {MAIN_TILES.map((v) => (
             <button
               key={v.key}
-              onClick={() => go(`/book?type=${v.key}`)}
+              onClick={() => go(v.to)}
               className="group card card-hover overflow-hidden text-left"
             >
               <div className={`bg-gradient-to-b ${v.tint} px-5 pt-6 pb-2`}>
@@ -204,8 +211,15 @@ export default function Home() {
             </button>
           ))}
         </div>
-      </Section>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-ink-900/50 mr-1">{L('More vehicles:', 'और वाहन:')}</span>
+          {MORE_VEHICLES.map((v) => (
+            <button key={v.key} onClick={() => go(`/vehicles?type=${v.key}`)} className="chip">{L(v.en, v.hi)}</button>
+          ))}
+          <Link to="/tours" className="chip"><Icon name="compass" className="w-4 h-4 text-brand-600" /> {L('Tours', 'टूर')}</Link>
+        </div>
 
+      </Section>
       {/* ============ HOW IT WORKS ============ */}
       <Section tone="white">
         <SectionHead

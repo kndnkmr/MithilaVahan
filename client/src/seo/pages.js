@@ -36,6 +36,8 @@ export const STATIC_PAGES = [
     description: 'Book a ride in four steps, or list your vehicle and start earning. How MithilaVahan works for riders and drivers.' },
   { path: '/fleet', title: 'Our Fleet — Cars, SUVs, Tempo Traveller, Bus & Trucks', priority: 0.7, prerender: true,
     description: 'Choose the right vehicle for your trip in Darbhanga & Muzaffarpur — cars, SUVs, autos, tempo travellers, buses and goods trucks, each with seats, luggage and best-for guidance.' },
+  { path: '/tours', title: 'Tour Packages from Darbhanga: Sita Trail, Bodh Gaya, Janakpur, Kathmandu', priority: 0.8, prerender: true,
+    description: 'Pilgrimage and heritage tours from Darbhanga by car with a local driver: Sitamarhi, Madhubani, Vaishali, Janakpur, Bodh Gaya, Deoghar and Kathmandu. See the price range and plan your tour.' },
   { path: '/fares', title: 'Fares & pricing', priority: 0.7, prerender: true,
     description: 'Simple, transparent, no commission — here’s exactly how MithilaVahan fares are worked out, with indicative per-km rates by vehicle.' },
   { path: '/vehicles', title: 'Browse Vehicles for Rent in Darbhanga & Muzaffarpur', priority: 0.7, prerender: false,

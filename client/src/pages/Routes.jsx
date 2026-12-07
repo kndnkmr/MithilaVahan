@@ -38,13 +38,13 @@ export default function RoutesHub() {
 
   const book = (name) => {
     const path = `/book?mode=outstation&to=${encodeURIComponent(name)}`;
-    navigate(user?.role === 'rider' ? path : '/register');
+    navigate(path);
   };
 
   // Airport transfer booking (to Darbhanga Airport by default).
   const bookAirport = () => {
     const path = '/book?mode=airport&airportDir=drop&airportName=' + encodeURIComponent('Darbhanga Airport (DBR)');
-    navigate(user?.role === 'rider' ? path : '/register');
+    navigate(path);
   };
 
   return (

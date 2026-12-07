@@ -32,7 +32,7 @@ export default function DestinationDetail() {
 
   const book = () => {
     const path = `/book?mode=outstation&to=${encodeURIComponent(dest.name)}`;
-    navigate(user?.role === 'rider' ? path : '/register');
+    navigate(path);
   };
 
   // Approx fares at this distance for each class (one-way).

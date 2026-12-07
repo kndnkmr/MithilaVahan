@@ -315,3 +315,11 @@ Full end-to-end verification against the **live** app passed:
 - Driver dashboard has a "Promote me" tab (`components/PromoteMe.jsx`): personal link (`/d/<id>`), Share / SMS / copy link / copy message, QR code with PNG download, printable A5 card. Links carry `utm_source=driver_*` so shares are countable. Added `qrcode.react`.
 - `/install` page share row: added Email and "Copy message"; links now always use the www site with `utm_source=share`.
 - Driver "Promote me" stats strip: profile visits this month (plus total), requests naming the driver's vehicles, trips completed and fares collected this month. Visits are counted once per visitor per 30 minutes, never for the driver themself (`utils/profileViews.js`, `GET /api/drivers/me/stats`, `?count=1` on the profile call). Counts are monthly in India time.
+
+## Find a ride (cars and autos first)
+- `/vehicles` is now "Find a ride": pick a plan (City, Airport, Outstation, Full-day hire, Wedding, or Tours), then Car / Auto (tempo, bus, truck, bike under "More vehicles"), then a car class (Hatchback, Sedan, SUV, 7-seater, Luxury). Each car shows a price range for the rider's trip, and results sort by price or rating. If nothing matches, "Request a ..." opens the booking form with the preference in the notes.
+- Vehicles have `category` (cars only) and `features` (ac, carrier, decorated = wedding-ready). Drivers and admin set them in the vehicle forms. When unset, the class is guessed from the model name (`server/utils/vehicleClass.js`). Prices use the owner's own rates, else class rates; a luxury car with no rate shows "Price on request".
+- `/tours`: 7 ready-made tours (`client/src/data/tours.js`) with a price range only, from the same estimate as the fare widget.
+- Home leads with Car, Auto, Luxury and Wedding tiles; other vehicles are a "More vehicles" row. Hero text now says "Cabs and autos".
+- Fixed: guests tapping Book on a vehicle, destination, route or home tile were sent to Register and lost their choice. They now open the booking form, and login happens at submit.
+- `/book` accepts `km`, `days` and `note` in the link.

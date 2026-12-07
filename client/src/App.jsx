@@ -44,6 +44,7 @@ const Enquire = lazyPage(() => import('./pages/Enquire'));
 const RoutesHub = lazyPage(() => import('./pages/Routes'));
 const Fares = lazyPage(() => import('./pages/Fares'));
 const Fleet = lazyPage(() => import('./pages/Fleet'));
+const Tours = lazyPage(() => import('./pages/Tours'));
 const Contact = lazyPage(() => import('./pages/Contact'));
 const DriverProfile = lazyPage(() => import('./pages/DriverProfile'));
 
@@ -85,6 +86,7 @@ export default function App() {
           <Route path="/routes" element={<RoutesHub />} />
           <Route path="/fares" element={<Fares />} />
           <Route path="/fleet" element={<Fleet />} />
+          <Route path="/tours" element={<Tours />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/d/:id" element={<DriverProfile />} />
           <Route path="/destinations" element={<Destinations />} />

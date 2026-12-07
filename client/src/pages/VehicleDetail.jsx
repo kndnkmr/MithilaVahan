@@ -55,7 +55,7 @@ export default function VehicleDetail() {
 
   const book = () => {
     const path = `/book?vehicleId=${vehicle._id}&type=${vehicle.type}&city=${encodeURIComponent(vehicle.city)}`;
-    navigate(user?.role === 'rider' ? path : '/register');
+    navigate(path);
   };
 
   const capUnit = vehicle.type === 'truck' || vehicle.type === 'tempo' ? 'capacity' : 'seats';

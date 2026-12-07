@@ -14,6 +14,7 @@ const COLS = [
       ['Our fleet', '/fleet'],
       ['Fares & pricing', '/fares'],
       ['Places to explore', '/destinations'],
+      ['Tours', '/tours'],
       ['Travel blog', '/blog'],
     ],
   },

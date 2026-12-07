@@ -14,8 +14,7 @@ export default function Destinations() {
 
   const book = (name) => {
     const path = `/book?mode=outstation&to=${encodeURIComponent(name)}`;
-    if (user?.role === 'rider') navigate(path);
-    else navigate('/register');
+    navigate(path);
   };
 
   return (

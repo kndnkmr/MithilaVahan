@@ -47,6 +47,9 @@ export default function RiderBook() {
   const preTo = searchParams.get('to') || '';
   const preVehicleId = searchParams.get('vehicleId') || '';
   const preCity = searchParams.get('city') || '';
+  const preKm = Number(searchParams.get('km')) > 0 ? String(Math.round(Number(searchParams.get('km')))) : '';
+  const preNote = (searchParams.get('note') || '').slice(0, 200);
+  const preDays = Math.min(30, Math.max(1, Number(searchParams.get('days')) || 1));
   const preTripType = searchParams.get('tripType') === 'round-trip' ? 'round-trip' : 'one-way';
   const preAirportDir = searchParams.get('airportDir') === 'pickup' ? 'pickup' : 'drop';
   const preAirportName = searchParams.get('airportName') || '';
@@ -60,14 +63,14 @@ export default function RiderBook() {
     vehicleType: preType,
     pickup: '',
     drop: '',
-    days: 1,
+    days: preDays,
     // Outstation fields
     destination: preTo,
     tripType: preTripType,
     scheduledAt: '',
-    distanceKm: '',
+    distanceKm: preKm,
     paymentMode: 'cash',
-    notes: '',
+    notes: preNote,
     // Airport fields
     airportDirection: preAirportDir, // 'drop' = to the airport, 'pickup' = from the airport
     airportName: preAirportName && AIRPORTS.includes(preAirportName) ? preAirportName : AIRPORTS[0],
@@ -94,8 +97,8 @@ export default function RiderBook() {
       const urlHasPrefill = [...searchParams.keys()].length > 0;
       const stillFuture = d.scheduledAt && new Date(d.scheduledAt).getTime() > Date.now();
       const keep = {
-        pickup: d.pickup || '', drop: d.drop || '', distanceKm: d.distanceKm || '',
-        notes: d.notes || '', paymentMode: d.paymentMode || 'cash', days: d.days || 1,
+        pickup: d.pickup || '', drop: d.drop || '', distanceKm: preKm || d.distanceKm || '',
+        notes: preNote || d.notes || '', paymentMode: d.paymentMode || 'cash', days: urlHasPrefill && searchParams.get('days') ? preDays : (d.days || 1),
         scheduledAt: stillFuture ? d.scheduledAt : '',
         ...(urlHasPrefill ? {} : {
           mode: d.mode, vehicleType: d.vehicleType, city: d.city, destination: d.destination || '',

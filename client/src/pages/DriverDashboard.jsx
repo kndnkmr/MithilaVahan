@@ -8,6 +8,7 @@ import { watchCoordinates } from '../services/location';
 import TripCard from '../components/TripCard';
 import OnboardingChecklist from '../components/OnboardingChecklist';
 import PromoteMe from '../components/PromoteMe';
+import VehicleClassFields from '../components/VehicleClassFields';
 import { PromptModal } from '../components/Modal';
 import VehicleArt from '../ui/VehicleArt';
 import useAutoDraft from '../services/useAutoDraft';
@@ -646,6 +647,7 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
   const blankForm = {
     type: 'car', model: '', registrationNumber: '', capacity: 4,
     city: defaultCity || '', perKmRate: '', perDayRate: '', baseFare: '', isLuxury: false,
+    category: '', features: [],
   };
   const [form, setForm] = useState(blankForm);
   const [photos, setPhotos] = useState([]); // uploaded image URLs
@@ -662,7 +664,7 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
       type: v.type, model: v.model || '', registrationNumber: v.registrationNumber || '',
       capacity: v.capacity || 4, city: v.city || defaultCity || '',
       perKmRate: v.perKmRate || '', perDayRate: v.perDayRate || '', baseFare: v.baseFare || '',
-      isLuxury: !!v.isLuxury,
+      isLuxury: !!v.isLuxury, category: v.category || '', features: v.features || [],
     });
     setPhotos(v.photos || []);
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -825,6 +827,8 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
           <span>{L('markLuxury')}</span>
         </label>
 
+        <VehicleClassFields type={form.type} category={form.category} features={form.features}
+          onChange={(c) => setForm((x) => ({ ...x, ...c }))} />
         {/* Vehicle photos */}
         <div>
           <label className="block text-sm font-medium mb-1">{L('vehiclePhotos')}</label>
