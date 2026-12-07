@@ -395,3 +395,10 @@ Pickup, drop and destination boxes (booking form, and Admin → Book for caller)
 - Our list comes from `GET /api/places` (90 requests/min per visitor). Then OpenStreetMap search via Photon (free, `photon.komoot.io`) straight from the browser (`client/src/services/mapSearch.js`): Photon refuses connections from Render, so the server cannot proxy it. CSP allows it; the privacy page mentions it. Pickup/drop map results: India only, within 80 km of the chosen city. Destination also offers the outstation towns.
 - Picking a place with coordinates sets the map point: in-city distance and the fare estimate fill in automatically, and nearby-driver alerts work. Picking a known outstation town fills its road distance.
 - Typing a full address by hand still works. Keyboard (up/down/enter/escape) and screen readers supported.
+
+## Language choice everywhere (batch 20)
+- First visit: a "Choose your language · अपनी भाषा चुनें" card at the top of the page (not a pop-up), हिंदी / English. Highlights Hindi when the phone is set to Hindi. After choosing, every page uses that language. (`components/LanguageChooser.jsx`)
+- Saved on the account (`User.lang`, `PUT /api/auth/language`): log in on another phone and the app opens in your language; switching while logged in saves it; a choice made before login is saved at login. (`components/LanguageSync.jsx`)
+- Account page has a Language setting; the header and More menu switch still work.
+- Hindi filled in where it was missing (checked by rendering every rider, driver and guest page in Hindi and listing leftover English): home story and FAQ, booking form (outstation fields, hints, messages), trips and trip guide (now one language, not both), emergency contact, notifications prompt, login/register, account menu, contact, routes, map labels, driver dashboard (all messages and hints; old "English / हिंदी" text now shows one language via `pickLang`), car class/features, blog titles and summaries.
+- Still English on purpose: blog article text (a note says so in Hindi), place and people names, e-mail addresses, examples like "Maruti Swift".

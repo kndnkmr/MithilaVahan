@@ -12,18 +12,18 @@ import { shareApp } from '../services/share';
 // Links shown in the dropdown, by role.
 const LINKS_BY_ROLE = {
   rider: [
-    ['/book', 'Book a ride'],
-    ['/trips', 'My trips'],
-    ['/refer', 'Invite friends'],
-    ['/support', 'Support'],
+    ['/book', 'Book a ride', 'राइड बुक करें'],
+    ['/trips', 'My trips', 'मेरी यात्राएँ'],
+    ['/refer', 'Invite friends', 'दोस्तों को बुलाएँ'],
+    ['/support', 'Support', 'सहायता'],
   ],
   driver: [
-    ['/driver', 'Dashboard'],
-    ['/trips', 'My trips'],
-    ['/refer', 'Invite friends'],
-    ['/support', 'Support'],
+    ['/driver', 'Dashboard', 'डैशबोर्ड'],
+    ['/trips', 'My trips', 'मेरी यात्राएँ'],
+    ['/refer', 'Invite friends', 'दोस्तों को बुलाएँ'],
+    ['/support', 'Support', 'सहायता'],
   ],
-  admin: [['/admin', 'Admin panel']],
+  admin: [['/admin', 'Admin panel', 'एडमिन पैनल']],
 };
 
 export default function AccountMenu() {
@@ -81,14 +81,14 @@ export default function AccountMenu() {
           </div>
 
           {/* Role links */}
-          {links.map(([to, label]) => (
+          {links.map(([to, label, labelHi]) => (
             <Link
               key={to}
               to={to}
               onClick={() => setOpen(false)}
               className="block px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
             >
-              {label}
+              {lang === 'hi' ? labelHi : label}
             </Link>
           ))}
 

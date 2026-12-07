@@ -17,6 +17,8 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import AnnouncementBanner from './components/AnnouncementBanner';
+import LanguageChooser from './components/LanguageChooser';
+import LanguageSync from './components/LanguageSync';
 import LoadingBlock from './components/LoadingBlock';
 const ForDrivers = lazyPage(() => import('./pages/ForDrivers'));
 const HowItWorks = lazyPage(() => import('./pages/HowItWorks'));
@@ -66,6 +68,8 @@ export default function App() {
       <Analytics />
       <SessionExpired />
       <Navbar />
+      <LanguageSync />
+      {!location.pathname.startsWith('/t/') && <LanguageChooser />}
       <AnnouncementBanner />
       <EnablePush />
       <main className="flex-1 pb-16 md:pb-0">

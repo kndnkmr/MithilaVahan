@@ -4,13 +4,27 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useLang } from '../services/i18n';
+import { useLang, setLang } from '../services/i18n';
 import { ConfirmModal } from '../components/Modal';
 import SEO from '../components/SEO';
 import Icon from '../ui/Icon';
 import { isPushSupported, pushPermission, subscribeToPush, unsubscribeFromPush } from '../services/push';
 import ShareButton from '../components/ShareButton';
 
+// App language: saved on this phone and on the account (components/LanguageSync.jsx).
+function Language({ L, lang }) {
+  const btn = (on) => `flex-1 rounded-xl py-2.5 font-semibold border transition ${on ? 'bg-ink-900 text-white border-ink-900' : 'bg-white text-ink-900/70 border-ink-900/15 hover:border-brand-400'}`;
+  return (
+    <div className="card p-5 mb-4">
+      <div className="font-display text-lg font-bold">{L('Language', 'भाषा')}</div>
+      <div className="text-sm text-ink-900/60 mb-3">{L('The whole app shows in this language, on any phone you log in on.', 'पूरा ऐप इसी भाषा में दिखेगा, जिस भी फ़ोन पर आप लॉगिन करें।')}</div>
+      <div className="flex gap-2 max-w-xs" role="radiogroup" aria-label={L('Language', 'भाषा')}>
+        <button type="button" role="radio" aria-checked={lang === 'hi'} onClick={() => setLang('hi')} className={btn(lang === 'hi')}>हिंदी</button>
+        <button type="button" role="radio" aria-checked={lang === 'en'} onClick={() => setLang('en')} className={btn(lang === 'en')}>English</button>
+      </div>
+    </div>
+  );
+}
 // Phone notifications (trip updates). On or off for this device.
 function Notifications({ L }) {
   const [state, setState] = useState('checking'); // checking | unsupported | blocked | off | on
@@ -89,6 +103,7 @@ export default function Account() {
         <Link to="/account/password" className="btn-outline !py-2 !px-4 text-sm shrink-0">{L('Change', 'बदलें')}</Link>
       </div>
 
+      <Language L={L} lang={lang} />
       <Notifications L={L} />
 
       <div className="card p-5 mb-5 flex items-center justify-between gap-3">

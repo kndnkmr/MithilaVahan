@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useT } from '../services/i18n';
+import { useT, useLang } from '../services/i18n';
 import PasswordToggleIcon from '../components/PasswordToggleIcon';
 import { safeNext } from '../services/nav';
 import AuthLayout from '../components/AuthLayout';
@@ -12,6 +12,8 @@ import AuthLayout from '../components/AuthLayout';
 const HOME_BY_ROLE = { rider: '/book', driver: '/driver', admin: '/admin' };
 
 export default function Login() {
+  const lang0 = useLang();
+  const L = (en, hi) => (lang0 === 'hi' ? hi : en);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -28,12 +30,12 @@ export default function Login() {
     try {
       const res = await authAPI.login({ phone, password });
       login(res.data.token, res.data.user);
-      toast.success('Welcome back!');
+      toast.success(L('Welcome back!', 'फिर से स्वागत है!'));
       // Return to where they were (mid-booking guest, or an expired session).
       if (next) navigate(next);
       else navigate(HOME_BY_ROLE[res.data.user.role] || '/');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Login failed');
+      toast.error(err.response?.data?.message || L('Login failed', 'लॉगिन नहीं हो पाया'));
     } finally {
       setLoading(false);
     }
@@ -51,7 +53,7 @@ export default function Login() {
             maxLength={10}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="10-digit mobile"
+            placeholder={L('10-digit mobile', '10 अंकों का मोबाइल नंबर')}
             className="input"
             required
           />
@@ -70,7 +72,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? L('Hide password', 'पासवर्ड छिपाएँ') : L('Show password', 'पासवर्ड दिखाएँ')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
             >
               <PasswordToggleIcon visible={showPassword} />

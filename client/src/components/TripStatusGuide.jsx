@@ -2,6 +2,7 @@
 // current status and whether a rider or driver is viewing it. Bilingual so it
 // helps local users. Keeps everyone clear on "what's happening / what to do next".
 
+import { useLang } from '../services/i18n';
 const GUIDE = {
   requested: {
     rider: {
@@ -53,14 +54,26 @@ const GUIDE = {
   },
 };
 
+const TITLE_HI = {
+  'Finding you a driver…': 'आपके लिए ड्राइवर ढूँढ रहे हैं…', 'New request': 'नई रिक्वेस्ट', 'Driver is on the way': 'ड्राइवर रास्ते में है',
+  'Head to pickup': 'पिकअप की ओर जाएँ', 'Trip in progress': 'यात्रा चल रही है', 'On the trip': 'यात्रा पर', 'Trip completed': 'यात्रा पूरी हुई',
+};
 export default function TripStatusGuide({ status, role }) {
+  const lang = useLang();
   const g = GUIDE[status]?.[role];
   if (!g) return null;
+  if (lang === 'hi') {
+    return (
+      <div className="bg-paper-100 border border-brand-100 rounded-xl p-3 mb-3 text-sm">
+        <div className="font-display font-bold text-brand-800 text-base leading-tight">{TITLE_HI[g.title] || g.title}</div>
+        <div className="text-ink-900/65 mt-0.5">{g.hi}</div>
+      </div>
+    );
+  }
   return (
     <div className="bg-paper-100 border border-brand-100 rounded-xl p-3 mb-3 text-sm">
       <div className="font-display font-bold text-brand-800 text-base leading-tight">{g.title}</div>
       <div className="text-ink-900/65 mt-0.5">{g.body}</div>
-      <div className="text-ink-900/60 text-xs mt-1">{g.hi}</div>
     </div>
   );
 }

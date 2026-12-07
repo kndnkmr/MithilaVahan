@@ -39,6 +39,7 @@ export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
   me: () => api.get('/auth/me'),
+  setLanguage: (lang) => api.put('/auth/language', { lang }),
   forgotPassword: (data) => api.post('/auth/forgot-password', data),
   resetPassword: (token, password) => api.put(`/auth/reset-password/${token}`, { password }),
   deleteAccount: (password) => api.delete('/auth/me', { data: { password } }),

@@ -9,6 +9,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { useEffect } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useLang } from '../services/i18n';
 
 // Leaflet's default marker images don't resolve under Vite's bundler, so point
 // them at the CDN copies explicitly. Done once at module load.
@@ -42,6 +43,8 @@ function Recenter({ position }) {
 const toLatLng = (c) => (Array.isArray(c) && c.length === 2 ? [c[1], c[0]] : null);
 
 export default function LiveTripMap({ driver, pickup }) {
+  const lang0 = useLang();
+  const L = (en, hi) => (lang0 === 'hi' ? hi : en);
   const driverLatLng = toLatLng(driver);
   const pickupLatLng = toLatLng(pickup);
   const center = driverLatLng || pickupLatLng;
@@ -49,7 +52,7 @@ export default function LiveTripMap({ driver, pickup }) {
   if (!center) {
     return (
       <div className="bg-gray-100 rounded-md p-4 text-sm text-gray-500 text-center">
-        Waiting for the driver's location…
+        {L("Waiting for the driver's location…", 'ड्राइवर की लोकेशन का इंतज़ार…')}
       </div>
     );
   }
@@ -63,12 +66,12 @@ export default function LiveTripMap({ driver, pickup }) {
         />
         {pickupLatLng && (
           <Marker position={pickupLatLng} icon={pickupIcon}>
-            <Popup>Pickup</Popup>
+            <Popup>{L('Pickup', 'पिकअप')}</Popup>
           </Marker>
         )}
         {driverLatLng && (
           <Marker position={driverLatLng} icon={driverIcon}>
-            <Popup>Driver</Popup>
+            <Popup>{L('Driver', 'ड्राइवर')}</Popup>
           </Marker>
         )}
         <Recenter position={driverLatLng} />

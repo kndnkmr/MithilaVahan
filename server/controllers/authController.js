@@ -31,6 +31,7 @@ function publicUser(u) {
     emergencyContactPhone: u.emergencyContactPhone,
     referralCode: u.referralCode,
     referralCount: u.referralCount,
+    lang: u.lang || '',
   };
 }
 
@@ -148,6 +149,14 @@ async function getMe(req, res) {
   res.json({ user: publicUser(req.user) });
 }
 
+// PUT /api/auth/language  { lang: 'en' | 'hi' }  (saved on the account so it follows the person to any phone)
+async function setLanguage(req, res) {
+  const lang = req.body && req.body.lang;
+  if (!['en', 'hi'].includes(lang)) return res.status(400).json({ message: 'Language must be en or hi' });
+  req.user.lang = lang;
+  await req.user.save();
+  res.json({ lang });
+}
 // PUT /api/auth/emergency-contact  (rider sets their safety contact)
 async function setEmergencyContact(req, res) {
   const { name, phone } = req.body;
@@ -286,4 +295,4 @@ async function deleteAccount(req, res) {
   res.json({ message: `Your account has been deleted. Your details are removed after ${del.RETENTION_DAYS} days.` });
 }
 
-module.exports = { deleteAccount, register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword, changePassword };
+module.exports = { deleteAccount, register, login, getMe, setEmergencyContact, publicUser, forgotPassword, resetPassword, changePassword, setLanguage };

@@ -11,10 +11,13 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { isPushSupported, pushPermission, subscribeToPush } from '../services/push';
+import { useLang } from '../services/i18n';
 
 const DISMISS_KEY = 'mv_push_dismissed';
 
 export default function EnablePush() {
+  const lang0 = useLang();
+  const L = (en, hi) => (lang0 === 'hi' ? hi : en);
   const { user } = useAuth();
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,19 +37,19 @@ export default function EnablePush() {
     try {
       const res = await subscribeToPush();
       if (res.ok) {
-        toast.success('Notifications on — you\u2019ll get trip updates on your phone');
+        toast.success(L('Notifications on. You will get trip updates on your phone.', 'नोटिफ़िकेशन चालू। आपको फ़ोन पर ट्रिप अपडेट मिलेंगे।'));
         setShow(false);
       } else if (res.reason === 'denied') {
-        toast('Notifications blocked. You can re-enable them in browser settings.');
+        toast(L('Notifications blocked. You can allow them again in browser settings.', 'नोटिफ़िकेशन ब्लॉक हैं। ब्राउज़र सेटिंग में फिर से अनुमति दें।'));
         setShow(false);
       } else if (res.reason === 'not-configured' || res.reason === 'no-service-worker') {
         // Push not available in this environment (e.g. dev, or no VAPID keys) — hide quietly.
         setShow(false);
       } else {
-        toast.error('Could not enable notifications');
+        toast.error(L('Could not turn on notifications', 'नोटिफ़िकेशन चालू नहीं हो सके'));
       }
     } catch (_) {
-      toast.error('Could not enable notifications');
+      toast.error(L('Could not turn on notifications', 'नोटिफ़िकेशन चालू नहीं हो सके'));
     } finally {
       setBusy(false);
     }
@@ -61,7 +64,7 @@ export default function EnablePush() {
     <div className="bg-brand-50 border-b border-brand-100">
       <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-3 text-sm">
         <span className="text-brand-800">
-          🔔 Get trip updates on your phone — even when the app is closed.
+          🔔 {L('Get trip updates on your phone, even when the app is closed.', 'ऐप बंद होने पर भी फ़ोन पर ट्रिप अपडेट पाएँ।')}
         </span>
         <div className="flex items-center gap-2 shrink-0">
           <button
@@ -69,9 +72,9 @@ export default function EnablePush() {
             disabled={busy}
             className="bg-brand-600 text-white px-3 py-1 rounded-md text-xs font-medium disabled:opacity-60"
           >
-            {busy ? 'Enabling…' : 'Enable'}
+            {busy ? L('Turning on…', 'चालू हो रहा है…') : L('Turn on', 'चालू करें')}
           </button>
-          <button onClick={dismiss} className="text-gray-500 text-xs">Not now</button>
+          <button onClick={dismiss} className="text-gray-500 text-xs py-2">{L('Not now', 'अभी नहीं')}</button>
         </div>
       </div>
     </div>

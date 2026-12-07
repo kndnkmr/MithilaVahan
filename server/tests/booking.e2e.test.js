@@ -203,3 +203,13 @@ test('place suggestions endpoint answers from our list', async () => {
   const towns = await api('GET', '/places?q=sita&kind=town');
   assert.ok(towns.body.places.some((p) => p.name === 'Sitamarhi'));
 });
+
+test('the chosen language is saved on the account and comes back on login', async () => {
+  const login = await api('POST', '/auth/login', { body: { phone: '9811111111', password: 'secret123' } });
+  assert.equal(login.body.user.lang, '');
+  assert.equal((await api('PUT', '/auth/language', { token: login.body.token, body: { lang: 'xx' } })).status, 400);
+  assert.equal((await api('PUT', '/auth/language', { token: login.body.token, body: { lang: 'hi' } })).status, 200);
+  const again = await api('POST', '/auth/login', { body: { phone: '9811111111', password: 'secret123' } });
+  assert.equal(again.body.user.lang, 'hi');
+  assert.equal((await api('GET', '/auth/me', { token: again.body.token })).body.user.lang, 'hi');
+});

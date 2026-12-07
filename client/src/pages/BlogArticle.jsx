@@ -7,6 +7,7 @@ import ShareButton from '../components/ShareButton';
 import { useLang } from '../services/i18n';
 import { PHOTOS } from '../data/placePhotos';
 import { PhotoCredit } from '../components/PhotoCredit';
+import { BLOG_HI } from '../data/blogHi';
 
 export default function BlogArticle() {
   const { slug } = useParams();
@@ -28,10 +29,13 @@ export default function BlogArticle() {
     <article className="max-w-3xl mx-auto px-4 py-10">
       <SEO path={`/blog/${slug}`} />
       <Link to="/blog" className="text-brand-600 text-sm inline-block py-1.5">← {L('Back to blog', 'ब्लॉग पर वापस')}</Link>
-      <h1 className="text-3xl font-bold mt-3 leading-tight">{article.title}</h1>
+      <h1 className="text-3xl font-bold mt-3 leading-tight">{lang === 'hi' && BLOG_HI[slug] ? BLOG_HI[slug][0] : article.title}</h1>
+      {lang === 'hi' && BLOG_HI[slug] && (
+        <p className="mt-2 text-sm bg-paper-200/70 border border-ink-900/10 rounded-xl px-3 py-2 text-ink-900/75">{BLOG_HI[slug][1]} यह लेख अभी अंग्रेज़ी में है।</p>
+      )}
       <div className="text-sm text-gray-500 mt-2">
         {new Date(article.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
-        {' · '}{article.readTime} read
+        {' · '}{article.readTime} {L('read', 'पढ़ने का समय')}
       </div>
       <div className="mt-3"><ShareButton title={article.title} text={article.title} path={`/blog/${slug}`} from="blog" /></div>
 
@@ -67,7 +71,7 @@ export default function BlogArticle() {
           <div className="space-y-2">
             {related.map((r) => (
               <Link key={r.slug} to={`/blog/${r.slug}`} className="block py-1.5 text-brand-600 hover:underline text-sm">
-                {r.title}
+                {lang === 'hi' && BLOG_HI[r.slug] ? BLOG_HI[r.slug][0] : r.title}
               </Link>
             ))}
           </div>

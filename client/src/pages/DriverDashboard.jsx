@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { driverAPI, tripAPI, vehicleAPI, cityAPI, uploadAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useT } from '../services/i18n';
+import { useT, pickLang } from '../services/i18n';
 import { getSocket } from '../services/socket';
 import { watchCoordinates } from '../services/location';
 import TripCard from '../components/TripCard';
@@ -79,7 +79,7 @@ export default function DriverDashboard() {
       // Targeted nearest-driver ping — louder toast since it's meant for you.
       const onNearby = (trip) => {
         addToAvailable(trip);
-        toast('Trip request near you — accept fast!', { icon: '📍', duration: 6000 });
+        toast(pickLang("Trip request near you. Accept fast! / आपके पास ट्रिप रिक्वेस्ट। जल्दी स्वीकार करें!"), { icon: '📍', duration: 6000 });
       };
       const onUpdate = (updated) => {
         setMyTrips((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
@@ -125,7 +125,7 @@ export default function DriverDashboard() {
       if (res.data.isOnline) loadAll();
       else setAvailable([]); // going offline: clear the stale requests list
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed');
+      toast.error(err.response?.data?.message || pickLang("Failed / नहीं हो पाया"));
     } finally {
       setTogglingOnline(false);
     }
@@ -142,7 +142,7 @@ export default function DriverDashboard() {
         toast.success(L('noShow'));
         loadAll();
       } catch (err) {
-        toast.error(err.response?.data?.message || 'Failed');
+        toast.error(err.response?.data?.message || pickLang("Failed / नहीं हो पाया"));
       }
       return;
     }
@@ -155,17 +155,17 @@ export default function DriverDashboard() {
         // Jump to "My trips" so the driver immediately sees Start/Complete for it.
         setTab('active');
         setTimeout(() => contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-        toast.success('Trip accepted — head to the pickup point');
+        toast.success(pickLang("Trip accepted. Head to the pickup point. / ट्रिप स्वीकार हुई। पिकअप पर जाएँ।"));
       } else if (action === 'start') {
         await tripAPI.updateStatus(trip._id, { status: 'started' });
-        toast.success('Trip started — drive to the drop, then tap Complete');
+        toast.success(pickLang("Trip started. Drive to the drop, then tap Complete. / यात्रा शुरू। ड्रॉप तक जाएँ, फिर पूरा करें दबाएँ।"));
       } else if (action === 'confirm-payment') {
         await tripAPI.confirmPayment(trip._id);
-        toast.success('Payment confirmed');
+        toast.success(pickLang("Payment confirmed / भुगतान की पुष्टि हुई"));
       }
       loadAll();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Action failed');
+      toast.error(err.response?.data?.message || pickLang("Action failed / नहीं हो पाया"));
     }
   };
 
@@ -175,10 +175,10 @@ export default function DriverDashboard() {
     try {
       const finalFare = Number(values.finalFare) || undefined;
       await tripAPI.updateStatus(trip._id, { status: 'completed', finalFare });
-      toast.success('Trip completed — collect the fare, then confirm payment');
+      toast.success(pickLang("Trip completed. Collect the fare, then confirm payment. / यात्रा पूरी। किराया लें, फिर भुगतान की पुष्टि करें।"));
       loadAll();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed');
+      toast.error(err.response?.data?.message || pickLang("Failed / नहीं हो पाया"));
     }
   };
 
@@ -187,10 +187,10 @@ export default function DriverDashboard() {
     setCancelTrip(null);
     try {
       const r = await tripAPI.cancel(trip._id, { reason: values.reason || '' });
-      toast.success(r.data.message || 'Done');
+      toast.success(r.data.message || pickLang("Done / हो गया"));
       loadAll();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed');
+      toast.error(err.response?.data?.message || pickLang("Failed / नहीं हो पाया"));
     }
   };
 
@@ -212,7 +212,7 @@ export default function DriverDashboard() {
           <button
             onClick={toggleOnline}
             disabled={!approved || togglingOnline}
-            title={!approved ? 'Available once your account is approved' : online ? 'Tap to go offline' : 'Tap to go online'}
+            title={!approved ? pickLang("Available once your account is approved / अकाउंट मंज़ूर होने के बाद") : online ? pickLang("Tap to go offline / ऑफ़लाइन होने के लिए दबाएँ") : pickLang("Tap to go online / ऑनलाइन होने के लिए दबाएँ")}
             className={`shrink-0 pl-2 pr-4 py-2 rounded-full text-sm font-bold transition inline-flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed ${
               online ? 'bg-leaf-500 text-white shadow-[0_0_0_4px_rgba(47,158,99,.25)]' : 'bg-white/15 text-white hover:bg-white/25'
             }`}
@@ -276,7 +276,7 @@ export default function DriverDashboard() {
             <div className="card text-center px-6 py-10">
               <div className="mx-auto w-36 text-brand-500 mb-3"><VehicleArt type="car" /></div>
               <p className="font-display text-lg font-bold">{L('noOpenRequests')}</p>
-              <p className="text-ink-900/55 text-sm mt-1">New requests appear here instantly. / नई रिक्वेस्ट यहाँ तुरंत दिखेंगी।</p>
+              <p className="text-ink-900/55 text-sm mt-1">{pickLang("New requests appear here instantly. / नई रिक्वेस्ट यहाँ तुरंत दिखेंगी।")}</p>
             </div>
           ) : (
             available.map((t) => (
@@ -383,9 +383,9 @@ function ProfileTab({ user, updateUser, cities }) {
     try {
       const res = await uploadAPI.image(file);
       setDocs((d) => ({ ...d, [key]: res.data.url }));
-      toast.success('Uploaded');
+      toast.success(pickLang("Uploaded / अपलोड हो गया"));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Upload failed');
+      toast.error(err.response?.data?.message || pickLang("Upload failed / अपलोड नहीं हुआ"));
     } finally {
       setUploading('');
     }
@@ -393,7 +393,7 @@ function ProfileTab({ user, updateUser, cities }) {
 
   const save = async (e) => {
     e.preventDefault();
-    if (!city) return toast.error('Please select your city');
+    if (!city) return toast.error(pickLang("Please select your city / कृपया अपना शहर चुनें"));
     setSaving(true);
     try {
       const res = await driverAPI.submitDocuments({
@@ -412,25 +412,25 @@ function ProfileTab({ user, updateUser, cities }) {
         documents: res.data.documents,
       });
       clearDraft('driverProfile', user.id);
-      toast.success('Profile & documents saved');
+      toast.success(pickLang("Profile & documents saved / प्रोफ़ाइल और दस्तावेज़ सेव हुए"));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save');
+      toast.error(err.response?.data?.message || pickLang("Failed to save / सेव नहीं हुआ"));
     } finally {
       setSaving(false);
     }
   };
 
   const DOC_FIELDS = [
-    ['drivingLicense', L('drivingLicence'), 'Your DL card (front). / आपका ड्राइविंग लाइसेंस।'],
-    ['rcBook', L('rcBook'), 'Vehicle registration paper. / गाड़ी का RC (रजिस्ट्रेशन)।'],
-    ['insurance', L('insurance'), 'Valid insurance paper. / बीमा (इंश्योरेंस) कागज़।'],
+    ['drivingLicense', L('drivingLicence'), pickLang('Your DL card (front). / आपका ड्राइविंग लाइसेंस।')],
+    ['rcBook', L('rcBook'), pickLang('Vehicle registration paper. / गाड़ी का RC (रजिस्ट्रेशन)।')],
+    ['insurance', L('insurance'), pickLang('Valid insurance paper. / बीमा (इंश्योरेंस) कागज़।')],
   ];
 
   return (
     <form onSubmit={save} className="card p-4 space-y-4 max-w-md">
       <div>
         <div className="flex justify-between text-sm mb-1">
-          <span className="font-medium">Profile strength / प्रोफ़ाइल पूर्णता</span>
+          <span className="font-medium">{pickLang("Profile strength / प्रोफ़ाइल पूर्णता")}</span>
           <span className={strength === 100 ? 'text-green-600 font-semibold' : 'text-gray-500'}>{strength}%</span>
         </div>
         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -438,11 +438,11 @@ function ProfileTab({ user, updateUser, cities }) {
         </div>
         {strength < 100 && (
           <p className="text-xs text-gray-500 mt-1">
-            Missing / बाकी: {strengthItems.filter(([, ok]) => !ok).map(([n]) => n).join(', ')}
+            {pickLang('Missing / बाकी')}: {strengthItems.filter(([, ok]) => !ok).map(([n]) => n).join(', ')}
           </p>
         )}
         {restored && !unchanged && (
-          <p className="text-xs text-amber-600 mt-1">Your unsaved changes were restored. Tap Save to keep them. / आपके बिना सहेजे बदलाव वापस आ गए हैं। सहेजने के लिए Save दबाएँ।</p>
+          <p className="text-xs text-amber-600 mt-1">{pickLang("Your unsaved changes were restored. Tap Save to keep them. / आपके बिना सहेजे बदलाव वापस आ गए हैं। सहेजने के लिए Save दबाएँ।")}</p>
         )}
       </div>
       <div>
@@ -453,7 +453,7 @@ function ProfileTab({ user, updateUser, cities }) {
           <option value="">{L('selectYourCity')}</option>
           {cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
         </select>
-        <p className="text-xs text-gray-500 mb-3">Where you drive. / आप कहाँ चलाते हैं।</p>
+        <p className="text-xs text-gray-500 mb-3">{pickLang("Where you drive. / आप कहाँ चलाते हैं।")}</p>
         <label className="block text-sm font-medium mb-1">{L('whatsappNumber')}</label>
         <input
           type="tel" inputMode="numeric" maxLength={10}
@@ -462,7 +462,7 @@ function ProfileTab({ user, updateUser, cities }) {
           placeholder="98765 43210"
           className="input"
         />
-        <p className="text-xs text-gray-500 mt-1">Riders reach you here on WhatsApp. / यात्री यहाँ WhatsApp पर संपर्क करेंगे।</p>
+        <p className="text-xs text-gray-500 mt-1">{pickLang("Riders reach you here on WhatsApp. / यात्री यहाँ WhatsApp पर संपर्क करेंगे।")}</p>
 
         <label className="block text-sm font-medium mb-1 mt-3">{L('emailOptional')}</label>
         <input
@@ -533,9 +533,9 @@ function PaymentTab({ user, updateUser }) {
     try {
       const res = await uploadAPI.image(file);
       setQrImage(res.data.url);
-      toast.success('QR uploaded');
+      toast.success(pickLang("QR uploaded / QR अपलोड हुआ"));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Upload failed');
+      toast.error(err.response?.data?.message || pickLang("Upload failed / अपलोड नहीं हुआ"));
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -548,9 +548,9 @@ function PaymentTab({ user, updateUser }) {
     try {
       const res = await driverAPI.submitDocuments({ upiNumber, upiId, qrImage });
       updateUser({ upiNumber: res.data.upiNumber, upiId: res.data.upiId, qrImage: res.data.qrImage });
-      toast.success('Payment details saved');
+      toast.success(pickLang("Payment details saved / भुगतान जानकारी सेव हुई"));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save');
+      toast.error(err.response?.data?.message || pickLang("Failed to save / सेव नहीं हुआ"));
     } finally {
       setSaving(false);
     }
@@ -570,8 +570,7 @@ function PaymentTab({ user, updateUser }) {
           value={upiNumber} onChange={(e) => setUpiNumber(e.target.value)}
           placeholder="98765 43210" className="input" />
         <p className="text-xs text-gray-500 mt-1">
-          The mobile number where you receive UPI payments (PhonePe/GPay/Paytm).
-          <span className="block">आप जिस मोबाइल नंबर पर UPI पैसे लेते हैं।</span>
+          {pickLang("The mobile number where you receive UPI payments (PhonePe/GPay/Paytm). / आप जिस मोबाइल नंबर पर UPI पैसे लेते हैं।")}
         </p>
       </div>
 
@@ -580,7 +579,7 @@ function PaymentTab({ user, updateUser }) {
         <input value={upiId} onChange={(e) => setUpiId(e.target.value)}
           placeholder="yourname@okhdfcbank" className="input" />
         <p className="text-xs text-gray-500 mt-1">
-          Only if you know it — otherwise the UPI number above is enough. / नहीं पता तो छोड़ दें।
+          {pickLang("Only if you know it — otherwise the UPI number above is enough. / नहीं पता तो छोड़ दें।")}
         </p>
       </div>
       <div>
@@ -629,7 +628,7 @@ function VehicleRow({ v, onEdit }) {
           <div className="text-sm text-gray-500">{v.registrationNumber} · {v.city}</div>
           {photoBroken && (
             <div className="text-xs text-amber-600 mt-0.5">
-              Photo didn’t load — edit this vehicle and re-upload it. / फोटो लोड नहीं हुई — दोबारा अपलोड करें।
+              {pickLang("Photo didn’t load — edit this vehicle and re-upload it. / फोटो लोड नहीं हुई — दोबारा अपलोड करें।")}
             </div>
           )}
         </div>
@@ -697,9 +696,9 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
         const res = await uploadAPI.image(file);
         setPhotos((prev) => [...prev, res.data.url]);
       }
-      toast.success('Photo added');
+      toast.success(pickLang("Photo added / फ़ोटो जुड़ गई"));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Upload failed');
+      toast.error(err.response?.data?.message || pickLang("Upload failed / अपलोड नहीं हुआ"));
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -722,21 +721,21 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
       if (editingId) {
         // Editing an existing vehicle — re-submits it for approval on the backend.
         await vehicleAPI.update(editingId, payload);
-        toast.success('Vehicle updated — pending re-approval');
+        toast.success(pickLang("Vehicle updated. Waiting for approval again. / गाड़ी अपडेट हुई। फिर से मंज़ूरी का इंतज़ार।"));
         setEditingId(null);
         setForm(blankForm);
         setPhotos([]);
         onChange();
       } else {
         const res = await vehicleAPI.create(payload);
-        toast.success('Vehicle added — pending approval');
+        toast.success(pickLang("Vehicle added. Waiting for approval. / गाड़ी जुड़ गई। मंज़ूरी का इंतज़ार।"));
         if (res.data?.vehicle && onAdded) onAdded(res.data.vehicle);
         setForm(blankForm);
         setPhotos([]);
         onChange();
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || (editingId ? 'Failed to update' : 'Failed to add'));
+      toast.error(err.response?.data?.message || (editingId ? pickLang("Failed to update / अपडेट नहीं हुआ") : pickLang("Failed to add / नहीं जुड़ी")));
     } finally {
       setSaving(false);
     }
@@ -764,11 +763,7 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
 
         {/* Plain-language intro so first-time drivers know what this is */}
         <div className="bg-brand-50 border border-brand-100 rounded-lg p-3 text-sm text-brand-800">
-          Add your vehicle so riders can find and book it. Fill the details below — most are on
-          your vehicle papers (RC book). Not sure about a rate? Leave it and set it later.
-          <span className="block text-brand-700 mt-1">
-            अपनी गाड़ी जोड़ें ताकि यात्री उसे बुक कर सकें। नीचे दी गई जानकारी भरें — ज़्यादातर आपके RC बुक पर है।
-          </span>
+          {pickLang("Add your vehicle so riders can find and book it. Fill the details below; most are on your vehicle papers (RC book). Not sure about a rate? Leave it and set it later. / अपनी गाड़ी जोड़ें ताकि यात्री उसे बुक कर सकें। नीचे दी गई जानकारी भरें, ज़्यादातर आपके RC बुक पर है। दर पता नहीं? अभी छोड़ दें, बाद में भरें।")}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -777,7 +772,7 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
             <select aria-label={L('vehicleType')} value={form.type} onChange={set('type')} className="input capitalize">
               {VEHICLE_TYPES.map((vtype) => <option key={vtype} value={vtype}>{vtype}</option>)}
             </select>
-            <p className="text-xs text-gray-500 mt-1">What kind of vehicle is it? / गाड़ी किस प्रकार की है?</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("What kind of vehicle is it? / गाड़ी किस प्रकार की है?")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('city')}</label>
@@ -785,19 +780,19 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
               <option value="">{L('selectCityShort')}</option>
               {cities.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
             </select>
-            <p className="text-xs text-gray-500 mt-1">Where you drive most. / आप कहाँ चलाते हैं।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("Where you drive most. / आप कहाँ चलाते हैं।")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('vehicleModel')}</label>
             <input value={form.model} onChange={set('model')} placeholder="Maruti Swift"
               className="input" required />
-            <p className="text-xs text-gray-500 mt-1">The vehicle’s name/model. / गाड़ी का नाम।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("The vehicle’s name/model. / गाड़ी का नाम।")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('registrationNo')}</label>
             <input value={form.registrationNumber} onChange={set('registrationNumber')} placeholder="BR06 AB 1234"
               className="input" required />
-            <p className="text-xs text-gray-500 mt-1">Number plate — on your RC book. / नंबर प्लेट (RC बुक पर)।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("Number plate — on your RC book. / नंबर प्लेट (RC बुक पर)।")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">
@@ -805,25 +800,25 @@ function VehiclesTab({ vehicles, cities, onChange, onAdded, defaultCity }) {
             </label>
             <input type="number" min={1} value={form.capacity} onChange={set('capacity')}
               className="input" />
-            <p className="text-xs text-gray-500 mt-1">How many passengers can sit. / कितने यात्री बैठ सकते हैं।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("How many passengers can sit. / कितने यात्री बैठ सकते हैं।")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('baseFareField')}</label>
             <input type="number" min={0} value={form.baseFare} onChange={set('baseFare')}
               className="input" />
-            <p className="text-xs text-gray-500 mt-1">Minimum/pickup charge. / न्यूनतम शुल्क।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("Minimum/pickup charge. / न्यूनतम शुल्क।")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('perKmField')}</label>
             <input type="number" min={0} value={form.perKmRate} onChange={set('perKmRate')}
               className="input" />
-            <p className="text-xs text-gray-500 mt-1">Rate for each km. / प्रति किलोमीटर दर।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("Rate for each km. / प्रति किलोमीटर दर।")}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{L('perDayField')}</label>
             <input type="number" min={0} value={form.perDayRate} onChange={set('perDayRate')}
               className="input" />
-            <p className="text-xs text-gray-500 mt-1">Full-day hire rate. / पूरे दिन का किराया।</p>
+            <p className="text-xs text-gray-500 mt-1">{pickLang("Full-day hire rate. / पूरे दिन का किराया।")}</p>
           </div>
         </div>
 

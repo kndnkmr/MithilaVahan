@@ -5,7 +5,7 @@ import { cityAPI, tripAPI, vehicleAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { getCoordinates } from '../services/location';
 import { haversineKm } from '../services/maps';
-import { useT, useLang } from '../services/i18n';
+import { useT, useLang, pickLang } from '../services/i18n';
 import { trackEvent } from '../components/Analytics';
 import useAutoDraft from '../services/useAutoDraft';
 import { loadDraft, clearDraft, DRAFT_TTL } from '../services/drafts';
@@ -41,6 +41,7 @@ export default function RiderBook() {
   const navigate = useNavigate();
   const t = useT();
   const lang = useLang();
+  const L = (en, hi) => (lang === 'hi' ? hi : en);
   const [searchParams] = useSearchParams();
   // Prefill from query params set when tapping cards/routes on Home.
   const preType = VEHICLE_TYPES.includes(searchParams.get('type')) ? searchParams.get('type') : 'car';
@@ -145,7 +146,7 @@ export default function RiderBook() {
           } else {
             // The linked vehicle is no longer listed/approved — let the rider
             // know instead of silently showing a blank selection.
-            toast('That vehicle is no longer available — you can still book by type.', { icon: 'ℹ️' });
+            toast(L('That vehicle is no longer available. You can still book by type.', 'वह गाड़ी अब उपलब्ध नहीं है। आप प्रकार चुनकर बुक कर सकते हैं।'), { icon: 'ℹ️' });
           }
         })
         .catch(() => {});
@@ -183,9 +184,9 @@ export default function RiderBook() {
     setLocating(false);
     if (c) {
       setPickupCoords(c);
-      toast.success('Location captured — nearest drivers will be notified first');
+      toast.success(L('Location captured. The nearest drivers will be told first.', 'लोकेशन मिल गई। सबसे पास के ड्राइवरों को पहले बताया जाएगा।'));
     } else {
-      toast.error('Could not get location. Your request still goes to all city drivers.');
+      toast.error(L('Could not get location. Your request still goes to all city drivers.', 'लोकेशन नहीं मिली। आपकी रिक्वेस्ट फिर भी शहर के सभी ड्राइवरों को जाएगी।'));
     }
   };
 
@@ -287,17 +288,17 @@ export default function RiderBook() {
       });
       toast.success(
         form.mode === 'outstation'
-          ? 'Outstation trip requested! Finding a driver…'
+          ? L('Outstation trip requested! Finding a driver…', 'बाहर की यात्रा की रिक्वेस्ट हो गई! ड्राइवर ढूँढ रहे हैं…')
           : form.mode === 'airport'
-          ? 'Airport transfer requested! Finding a driver…'
-          : 'Trip requested! Finding a driver…'
+          ? L('Airport transfer requested! Finding a driver…', 'एयरपोर्ट ट्रांसफ़र की रिक्वेस्ट हो गई! ड्राइवर ढूँढ रहे हैं…')
+          : L('Trip requested! Finding a driver…', 'रिक्वेस्ट हो गई! ड्राइवर ढूँढ रहे हैं…')
       );
       clearDraft('book', user?.id);
       clearDraft('book', null);
       trackEvent('booking_requested', { mode: form.mode, vehicle_type: form.vehicleType, city: form.city });
       navigate('/trips');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not request trip');
+      toast.error(err.response?.data?.message || L('Could not request trip', 'रिक्वेस्ट नहीं हो पाई'));
     } finally {
       setLoading(false);
     }
@@ -436,8 +437,8 @@ export default function RiderBook() {
               </select>
               <p className="text-xs text-ink-900/60 mt-1">
                 {form.airportDirection === 'drop'
-                  ? 'We’ll drop you at this airport. / हम आपको इस एयरपोर्ट पर छोड़ेंगे।'
-                  : 'We’ll pick you up from this airport. / हम आपको इस एयरपोर्ट से लेंगे।'}
+                  ? pickLang('We’ll drop you at this airport. / हम आपको इस एयरपोर्ट पर छोड़ेंगे।')
+                  : pickLang('We’ll pick you up from this airport. / हम आपको इस एयरपोर्ट से लेंगे।')}
               </p>
             </div>
           </div>
@@ -462,7 +463,7 @@ export default function RiderBook() {
           </div>
           <PlaceInput value={form.pickup} onChange={(v) => setForm((f) => ({ ...f, pickup: v }))}
             onPick={(s) => setPickupCoords(s && s.lat != null ? [s.lng, s.lat] : null)}
-            city={form.city} placeholder="e.g. Tower Chowk, Darbhanga" ariaLabel={t('pickup')} required />
+            city={form.city} placeholder={L('e.g. Tower Chowk, Darbhanga', 'जैसे: टावर चौक, दरभंगा')} ariaLabel={t('pickup')} required />
           {pickupCoords && (
             <p className="text-xs text-ink-900/60 mt-1">
               📍 {t('locationSet')}
@@ -480,7 +481,7 @@ export default function RiderBook() {
                   onClick={async () => {
                     const c = await getCoordinates();
                     if (c) { setDropCoords(c); toast.success(t('locationSet')); }
-                    else toast.error('Could not get location');
+                    else toast.error(L('Could not get location', 'लोकेशन नहीं मिली'));
                   }}
                   className="text-xs text-brand-600 font-medium py-2 -my-2 pl-3">
                   {dropCoords ? `📍 ${t('dropSet')}` : `📍 ${t('useMyLocation')}`}
@@ -488,7 +489,7 @@ export default function RiderBook() {
               </div>
               <PlaceInput value={form.drop} onChange={(v) => setForm((f) => ({ ...f, drop: v }))}
                 onPick={(s) => setDropCoords(s && s.lat != null ? [s.lng, s.lat] : null)}
-                city={form.city} placeholder="e.g. Darbhanga Junction" ariaLabel={t('drOp')} />
+                city={form.city} placeholder={L('e.g. Darbhanga Junction', 'जैसे: दरभंगा जंक्शन')} ariaLabel={t('drOp')} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-ink-900 mb-1.5">{t('approxDistanceKm')} <span className="text-gray-500 font-normal">({t('optional')})</span></label>
@@ -496,8 +497,8 @@ export default function RiderBook() {
                 placeholder="e.g. 6" className="input" />
               <p className="text-xs text-ink-900/60 mt-1">
                 {pickupCoords && dropCoords
-                  ? 'Auto-estimated from your locations — you can adjust. Final fare confirmed by driver.'
-                  : 'Add distance (or Maps links above) to see an instant fare estimate.'}
+                  ? L('Worked out from your two places. You can change it. The driver confirms the final fare.', 'आपकी दोनों जगहों से निकाली गई। आप बदल सकते हैं। अंतिम किराया ड्राइवर तय करता है।')
+                  : L('Pick both places from the suggestions, or type the distance, to see an instant fare estimate.', 'तुरंत किराया अनुमान के लिए दोनों जगहें सुझाव से चुनें, या दूरी लिखें।')}
               </p>
             </div>
           </>
@@ -529,8 +530,7 @@ export default function RiderBook() {
                 ))}
               </div>
               <p className="text-xs text-gray-500 mt-2">
-                Tap a package to add it to your notes, or set full days below. The driver confirms
-                the final fare. / पैकेज चुनें या नीचे दिन तय करें।
+                {L('Tap a package to add it to your notes, or set full days below. The driver confirms the final fare.', 'पैकेज चुनें या नीचे दिन तय करें। अंतिम किराया ड्राइवर तय करता है।')}
               </p>
             </div>
             <div>
@@ -545,17 +545,17 @@ export default function RiderBook() {
         {form.mode === 'outstation' && (
           <>
             <div>
-              <label className="block text-sm font-semibold text-ink-900 mb-1.5">Destination (where to?)</label>
+              <label className="block text-sm font-semibold text-ink-900 mb-1.5">{L('Destination (where to?)', 'कहाँ जाना है?')}</label>
               <PlaceInput value={form.destination} onChange={(v) => setForm((f) => ({ ...f, destination: v }))}
-                city={form.city} kind="town" placeholder="e.g. Patna, Kathmandu, Sitamarhi" ariaLabel="Destination" required />
+                city={form.city} kind="town" placeholder={L('e.g. Patna, Kathmandu, Sitamarhi', 'जैसे: पटना, काठमांडू, सीतामढ़ी')} ariaLabel={L('Destination', 'गंतव्य')} required />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink-900 mb-1.5">Trip type</label>
+              <label className="block text-sm font-semibold text-ink-900 mb-1.5">{L('Trip type', 'यात्रा का प्रकार')}</label>
               <div className="flex rounded-xl border border-ink-900/15 overflow-hidden">
                 {[
-                  ['one-way', 'One way'],
-                  ['round-trip', 'Round trip'],
+                  ['one-way', L('One way', 'वन-वे')],
+                  ['round-trip', L('Round trip', 'राउंड ट्रिप')],
                 ].map(([val, label]) => (
                   <button
                     key={val}
@@ -571,18 +571,18 @@ export default function RiderBook() {
               </div>
               {form.tripType === 'round-trip' && (
                 <p className="text-xs text-ink-900/60 mt-1">
-                  Driver waits at the destination and brings you back.
+                  {L('Driver waits at the destination and brings you back.', 'ड्राइवर गंतव्य पर रुकेगा और आपको वापस लाएगा।')}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink-900 mb-1.5">Approx. distance (km, optional)</label>
+              <label className="block text-sm font-semibold text-ink-900 mb-1.5">{L('Approx. distance (km, optional)', 'लगभग दूरी (किमी, वैकल्पिक)')}</label>
               <input type="number" min={0} value={form.distanceKm} onChange={set('distanceKm')}
                 placeholder="e.g. 130"
                 className="input" />
               <p className="text-xs text-ink-900/60 mt-1">
-                Add distance for an instant estimate — the driver confirms the final fare.
+                {L('Filled in for known towns. Add or change it for an instant estimate. The driver confirms the final fare.', 'जानी-पहचानी जगहों के लिए अपने-आप भरती है। तुरंत अनुमान के लिए दूरी लिखें या बदलें। अंतिम किराया ड्राइवर तय करता है।')}
               </p>
             </div>
           </>
@@ -622,7 +622,7 @@ export default function RiderBook() {
               <input type="datetime-local" value={form.scheduledAt} onChange={set('scheduledAt')}
                 min={defaultSchedule().slice(0, 16)} className="input" />
               <p className="text-xs text-ink-900/60 mt-1">
-                Book ahead for flights, trains & outstation trips. / फ्लाइट, ट्रेन व आउटस्टेशन के लिए पहले से बुक करें।
+                {pickLang("Book ahead for flights, trains & outstation trips. / फ्लाइट, ट्रेन व आउटस्टेशन के लिए पहले से बुक करें।")}
               </p>
             </>
           )}
@@ -653,7 +653,7 @@ export default function RiderBook() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-ink-900/60 mt-1">Final fare is confirmed by the driver.</p>
+            <p className="text-xs text-ink-900/60 mt-1">{L('Final fare is confirmed by the driver.', 'अंतिम किराया ड्राइवर तय करता है।')}</p>
           </div>
         )}
 

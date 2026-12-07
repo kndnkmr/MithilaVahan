@@ -65,7 +65,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       if (refreshing || !hadController) return;
       refreshing = true;
       try {
-        toast.loading('Updating to the latest version…', { duration: 1500 });
+        toast.loading(localStorage.getItem('mv_lang') === 'hi' ? 'नया संस्करण लोड हो रहा है…' : 'Updating to the latest version…', { duration: 1500 });
       } catch (e) { /* toast not critical */ }
       setTimeout(() => window.location.reload(), 1200);
     });

@@ -81,7 +81,7 @@ export default function RoutesHub() {
                 {AIRPORT_ROUTES.map(([place, km]) => (
                   <tr key={place} className="border-t hover:bg-brand-50/40">
                     <td className="px-4 py-3 font-medium text-gray-800">
-                      ✈️ {place} ⇄ Darbhanga Airport
+                      ✈️ {L(place, { 'Darbhanga city': 'दरभंगा शहर', 'Janakpur (Nepal)': 'जनकपुर (नेपाल)' }[place] || place)} ⇄ {L('Darbhanga Airport', 'दरभंगा एयरपोर्ट')}
                     </td>
                     <td className="px-4 py-3 text-gray-600">{km} km</td>
                     <td className="px-4 py-3 text-gray-800 font-medium">{fromFare(km)}</td>
@@ -103,7 +103,7 @@ export default function RoutesHub() {
           if (routes.length === 0) return null;
           return (
             <section key={cat}>
-              <h2 className="text-xl font-bold mb-3">{cat}</h2>
+              <h2 className="text-xl font-bold mb-3">{L(cat, { 'Nearby': 'आसपास', 'Pilgrimage & Tourism': 'तीर्थ और पर्यटन', 'Major Cities': 'बड़े शहर', 'Nepal': 'नेपाल' }[cat] || cat)}</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border rounded-lg overflow-hidden bg-white">
                   <thead className="bg-gray-50 text-gray-600">

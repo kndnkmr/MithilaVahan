@@ -13,7 +13,7 @@ import HeroBookingWidget from '../components/HeroBookingWidget';
 import Icon from '../ui/Icon';
 import VehicleArt from '../ui/VehicleArt';
 import { Section, SectionHead } from '../ui/Section';
-import { HOME_FAQS } from '../data/faqs';
+import { HOME_FAQS, HOME_FAQS_HI } from '../data/faqs';
 import { DESTINATIONS } from '../data/destinations';
 
 // Vehicle cards: type, labels, a one-line "best for", and a tint for the illustration panel.
@@ -71,6 +71,8 @@ export default function Home() {
     navigate(path); // guests can fill the form; login happens when they submit
   };
 
+  const CLASS_HI = { Hatchback: 'हैचबैक', Sedan: 'सेडान', SUV: 'SUV', Auto: 'ऑटो', 'Tempo / Van': 'टेम्पो / वैन', Bus: 'बस', Truck: 'ट्रक', Bike: 'बाइक' };
+  const clsLabel = (c) => (lang === 'hi' && CLASS_HI[c] ? CLASS_HI[c] : c);
   const routes = ROUTE_NAMES.map((n) => DESTINATIONS.find((d) => d.name === n)).filter(Boolean);
   const rates = fareGuide && fareGuide.length > 0
     ? fareGuide.map((r) => [r.label, `₹${r.perKm}/km`, `₹${(r.perDay || 0).toLocaleString('en-IN')}`])
@@ -334,7 +336,7 @@ export default function Home() {
             <div className="mt-6 grid grid-cols-2 gap-3">
               {rates.slice(0, 4).map(([cls, perKm, day]) => (
                 <div key={cls} className="rounded-xl bg-white/[0.07] border border-white/10 p-3.5 backdrop-blur">
-                  <div className="text-sm text-brand-100/70">{cls}</div>
+                  <div className="text-sm text-brand-100/70">{clsLabel(cls)}</div>
                   <div className="font-display text-2xl font-extrabold text-brand-300 leading-tight">{perKm}</div>
                   <div className="text-xs text-brand-100/60">{L('Full day', 'पूरा दिन')} {day}</div>
                 </div>
@@ -385,15 +387,10 @@ export default function Home() {
           <h2 className="font-display text-3xl font-extrabold mt-1.5">{L('Travelling in and around Darbhanga', 'दरभंगा और आसपास की यात्रा')}</h2>
           <div className="text-ink-900/70 space-y-3 mt-4 leading-relaxed">
             <p>
-              Darbhanga, the cultural heart of Mithilanchal, is known for Mithila (Madhubani)
-              painting, Dhrupad music and the heritage of the Darbhanga Raj. Whether you're visiting
-              the Raj Qila, Shyama Temple, or heading out to Madhubani for art, MithilaVahan makes it
-              easy to get a car, tempo or bus with a trusted local driver.
+              {L("Darbhanga, the cultural heart of Mithilanchal, is known for Mithila (Madhubani) painting, Dhrupad music and the heritage of the Darbhanga Raj. Whether you're visiting the Raj Qila, Shyama Temple, or heading out to Madhubani for art, MithilaVahan makes it easy to get a car, tempo or bus with a trusted local driver.", 'मिथिलांचल का सांस्कृतिक दिल दरभंगा मिथिला (मधुबनी) पेंटिंग, ध्रुपद संगीत और दरभंगा राज की विरासत के लिए जाना जाता है। राज किला, श्यामा मंदिर जाना हो या कला के लिए मधुबनी, MithilaVahan से भरोसेमंद स्थानीय ड्राइवर के साथ कार, टेम्पो या बस लेना आसान है।')}
             </p>
             <p>
-              Need to reach Patna for work, the airport for a flight, or a wedding a few towns over?
-              Book an outstation trip one-way or round-trip. Moving goods? Hire a tempo or truck by
-              the day. It's local transport, run by locals — for Mithilanchal.
+              {L("Need to reach Patna for work, the airport for a flight, or a wedding a few towns over? Book an outstation trip one-way or round-trip. Moving goods? Hire a tempo or truck by the day. It's local transport, run by locals, for Mithilanchal.", 'काम के लिए पटना, फ़्लाइट के लिए एयरपोर्ट, या पास के शहर में शादी? वन-वे या राउंड-ट्रिप बुक करें। सामान ले जाना है? दिन भर के लिए टेम्पो या ट्रक लें। स्थानीय लोगों द्वारा, मिथिलांचल के लिए स्थानीय परिवहन।')}
             </p>
           </div>
         </div>
@@ -409,7 +406,7 @@ export default function Home() {
             <p className="text-sm text-ink-900/60">{L('Still stuck?', 'अब भी सवाल है?')} <Link to="/contact" className="text-brand-700 font-semibold hover:underline inline-block py-1.5">{L('Talk to us', 'हमसे बात करें')}</Link></p>
           </div>
           <div className="space-y-3">
-            {HOME_FAQS.map(([q, a], i) => {
+            {(lang === 'hi' ? HOME_FAQS_HI : HOME_FAQS).map(([q, a], i) => {
               const open = openFaq === i;
               return (
                 <div key={i} className={`card overflow-hidden transition ${open ? 'border-brand-300 shadow-lift' : ''}`}>

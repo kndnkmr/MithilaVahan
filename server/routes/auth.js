@@ -1,6 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { register, login, getMe, setEmergencyContact, forgotPassword, resetPassword, changePassword, deleteAccount } = require('../controllers/authController');
+const { setLanguage, register, login, getMe, setEmergencyContact, forgotPassword, resetPassword, changePassword, deleteAccount } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();
@@ -31,5 +31,6 @@ router.put('/change-password', protect, authLimiter, changePassword);
 router.get('/me', protect, getMe);
 router.delete('/me', protect, authLimiter, deleteAccount);
 router.put('/emergency-contact', protect, setEmergencyContact);
+router.put('/language', protect, setLanguage);
 
 module.exports = router;

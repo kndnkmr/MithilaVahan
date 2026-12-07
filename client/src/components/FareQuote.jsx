@@ -64,7 +64,7 @@ export default function FareQuote() {
             onClick={() => setDistanceKm(String(km))}
             className="chip !py-1.5 !text-[13px]"
           >
-            {name} ({km}km)
+            {lang === 'hi' ? ({ 'Muzaffarpur → DBR Airport': 'मुज़फ़्फ़रपुर → DBR एयरपोर्ट', 'DBR Airport (city)': 'DBR एयरपोर्ट (शहर से)' }[name] || name) : name} ({km}km)
           </button>
         ))}
       </div>

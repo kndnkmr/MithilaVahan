@@ -58,3 +58,9 @@ test('every destination has Hindi text', async () => {
   const { DEST_HI } = await import('../src/data/destinationsHi.js');
   for (const d of DESTINATIONS) assert.ok(DEST_HI[d.name] && DEST_HI[d.name].desc && DEST_HI[d.name].long, d.name);
 });
+
+test('every blog article has a Hindi title and summary', async () => {
+  const { BLOG_HI } = await import('../src/data/blogHi.js');
+  const { ARTICLES } = await import('../src/data/blogData.js');
+  for (const a of ARTICLES) assert.ok(BLOG_HI[a.slug] && BLOG_HI[a.slug][0] && BLOG_HI[a.slug][1], a.slug);
+});

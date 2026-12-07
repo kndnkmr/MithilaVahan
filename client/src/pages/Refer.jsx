@@ -19,9 +19,9 @@ export default function Refer() {
   const copy = async (text, label) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(`${label} copied`);
+      toast.success(`${label} ${L('copied', 'कॉपी हो गया')}`);
     } catch {
-      toast.error('Could not copy');
+      toast.error(L('Could not copy', 'कॉपी नहीं हुआ'));
     }
   };
 

@@ -21,7 +21,11 @@ export function setLang(lang) {
   emit();
 }
 export function getLang() {
-  return localStorage.getItem(KEY) || 'en';
+  try { return localStorage.getItem(KEY) || 'en'; } catch { return 'en'; }
+}
+// Has this browser picked a language yet? (The first visit asks.)
+export function hasChosenLang() {
+  try { return !!localStorage.getItem(KEY); } catch { return true; }
 }
 function subscribe(cb) {
   listeners.add(cb);
@@ -306,4 +310,12 @@ export function useLang() {
 export function useBi() {
   const lang = useLang();
   return (v) => (v && typeof v === 'object' ? v[lang] || v.en || '' : v ?? '');
+}
+// For text written as "English / हिंदी": return the half for the current language.
+// (Some older screens were written with both languages side by side.)
+export function pickLang(text) {
+  const s = String(text ?? '');
+  const i = s.search(/ \/ (?=[^/]*[\u0900-\u097F])/);
+  if (i < 0) return s;
+  return getLang() === 'hi' ? s.slice(i + 3).trim() : s.slice(0, i).trim();
 }

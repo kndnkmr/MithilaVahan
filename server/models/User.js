@@ -73,6 +73,8 @@ const userSchema = new mongoose.Schema(
     referredBy: { type: String, default: '' }, // referral code of whoever referred them
     referralCount: { type: Number, default: 0 },
 
+    // Preferred language for the app (and later messages). '' = not chosen yet.
+    lang: { type: String, enum: ['', 'en', 'hi'], default: '' },
     // Driver: visits to the public profile (see utils/profileViews.js)
     profileViews: {
       month: { type: String, default: '' },

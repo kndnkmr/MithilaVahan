@@ -31,7 +31,7 @@ export default function DestinationDetail() {
   if (!dest) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center text-gray-500">
-        Destination not found. <Link to="/destinations" className="text-brand-600">See all destinations</Link>
+        {L('Destination not found.', 'जगह नहीं मिली।')} <Link to="/destinations" className="text-brand-600">{L('See all destinations', 'सभी जगहें देखें')}</Link>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function DestinationDetail() {
       <SEO path={`/destinations/${slug}`} />
       <PageHero
         align="left"
-        eyebrow={dest.category}
+        eyebrow={L(dest.category, { 'Nearby': 'आसपास', 'Pilgrimage & Tourism': 'तीर्थ और पर्यटन', 'Major Cities': 'बड़े शहर', 'Nepal': 'नेपाल' }[dest.category] || dest.category)}
         title={L(`Darbhanga to ${dest.name} taxi`, `दरभंगा से ${dest.name} टैक्सी`)}
         sub={L(`Approx ${dest.km} km · ${dest.time} · with a driver`, `लगभग ${dest.km} किमी · ${dest.time} · ड्राइवर के साथ`)}
       >

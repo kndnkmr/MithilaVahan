@@ -43,9 +43,7 @@ export default function Contact() {
         <div className="card p-5">
           <h2 className="font-semibold mb-2">{L('During a trip', 'यात्रा के दौरान')}</h2>
           <p className="text-sm text-gray-600">
-            You can call or WhatsApp your driver directly from the trip screen. In an emergency,
-            use the <b>SOS</b> button on an active trip — it alerts our team and your emergency
-            contact with your live location.
+            {L('You can call or WhatsApp your driver directly from the trip screen. In an emergency, use the SOS button on an active trip. It alerts our team and your emergency contact with your live location.', 'ट्रिप स्क्रीन से ड्राइवर को सीधे कॉल या WhatsApp कर सकते हैं। आपात स्थिति में चल रही ट्रिप पर SOS दबाएँ। इससे हमारी टीम और आपके आपातकालीन संपर्क को आपकी लाइव लोकेशन जाती है।')}
           </p>
         </div>
 
@@ -54,15 +52,13 @@ export default function Contact() {
           <div className="card p-5">
             <h2 className="font-semibold mb-2">{L('Where we operate', 'हम कहाँ सेवा देते हैं')}</h2>
             <p className="text-sm text-gray-600">
-              Based in <b>Darbhanga</b>, serving <b>Muzaffarpur</b> and towns across Mithilanchal,
-              with outstation trips all over Bihar, Jharkhand and Nepal. More cities are being added.
+              {L('Based in Darbhanga, serving Muzaffarpur and towns across Mithilanchal, with outstation trips all over Bihar, Jharkhand and Nepal. More cities are being added.', 'दरभंगा से, मुज़फ़्फ़रपुर और पूरे मिथिलांचल के शहरों में सेवा, और बिहार, झारखंड व नेपाल तक बाहर की यात्राएँ। और शहर जुड़ रहे हैं।')}
             </p>
           </div>
           <div className="card p-5">
             <h2 className="font-semibold mb-2">{L('Hours', 'समय')}</h2>
             <p className="text-sm text-gray-600">
-              Bookings and rides run <b>24×7</b>. Support enquiries are answered through the day —
-              we’ll get back to you as quickly as we can.
+              {L('Bookings and rides run 24×7. Support enquiries are answered through the day, as quickly as we can.', 'बुकिंग और सवारी 24×7 चलती हैं। सहायता के सवालों का जवाब दिन भर, जितनी जल्दी हो सके, दिया जाता है।')}
             </p>
           </div>
         </div>

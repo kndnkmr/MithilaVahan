@@ -3,7 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authAPI, cityAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useT } from '../services/i18n';
+import { useT, useLang } from '../services/i18n';
 import { trackEvent } from '../components/Analytics';
 import { safeNext } from '../services/nav';
 import AuthLayout from '../components/AuthLayout';
@@ -12,6 +12,8 @@ import PasswordToggleIcon from '../components/PasswordToggleIcon';
 const HOME_BY_ROLE = { rider: '/book', driver: '/driver', admin: '/admin' };
 
 export default function Register() {
+  const lang0 = useLang();
+  const L = (en, hi) => (lang0 === 'hi' ? hi : en);
   const [searchParams] = useSearchParams();
   const refFromUrl = searchParams.get('ref') || '';
   const [form, setForm] = useState({
@@ -37,13 +39,13 @@ export default function Register() {
     try {
       const res = await authAPI.register(form);
       login(res.data.token, res.data.user);
-      toast.success('Account created!');
+      toast.success(L('Account created!', 'अकाउंट बन गया!'));
       trackEvent('sign_up', { role: res.data.user.role });
       const next = safeNext(searchParams.get('next'));
       if (next) navigate(next);
       else navigate(HOME_BY_ROLE[res.data.user.role] || '/');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Registration failed');
+      toast.error(err.response?.data?.message || L('Registration failed', 'रजिस्ट्रेशन नहीं हो पाया'));
     } finally {
       setLoading(false);
     }
@@ -72,14 +74,14 @@ export default function Register() {
         <input value={form.name} onChange={set('name')} placeholder={t('name')} className="input" required />
         <input
           type="tel" inputMode="numeric" maxLength={10}
-          value={form.phone} onChange={set('phone')} placeholder="10-digit mobile" className="input" required
+          value={form.phone} onChange={set('phone')} placeholder={L('10-digit mobile', '10 अंकों का मोबाइल नंबर')} className="input" required
         />
         <input
           type="email" value={form.email} onChange={set('email')}
-          placeholder="Email (optional)" className="input"
+          placeholder={L('Email (optional)', 'ईमेल (वैकल्पिक)')} className="input"
         />
         <select aria-label={t("city")} value={form.city} onChange={set('city')} className="input" required>
-          <option value="">Select your city</option>
+          <option value="">{L('Select your city', 'अपना शहर चुनें')}</option>
           {cities.map((c) => (
             <option key={c._id} value={c.name}>{c.name}</option>
           ))}
@@ -87,12 +89,12 @@ export default function Register() {
         <div className="relative">
           <input
             type={showPassword ? 'text' : 'password'} value={form.password} onChange={set('password')}
-            placeholder="Password (min 6 chars)" className="input pr-11" required
+            placeholder={L('Password (min 6 characters)', 'पासवर्ड (कम से कम 6 अक्षर)')} className="input pr-11" required
           />
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? L('Hide password', 'पासवर्ड छिपाएँ') : L('Show password', 'पासवर्ड दिखाएँ')}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
           >
             <PasswordToggleIcon visible={showPassword} />
@@ -102,7 +104,7 @@ export default function Register() {
         {/* Referral code (prefilled from a ?ref= link, editable) */}
         <input
           value={form.referralCode} onChange={set('referralCode')}
-          placeholder="Referral code (optional)"
+          placeholder={L('Invite code (optional)', 'इनवाइट कोड (वैकल्पिक)')}
           className="input uppercase"
         />
         {refFromUrl && (

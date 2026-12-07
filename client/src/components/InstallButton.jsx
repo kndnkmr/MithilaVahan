@@ -7,12 +7,15 @@
 
 import toast from 'react-hot-toast';
 import { usePwa } from '../context/PwaContext';
+import { useLang } from '../services/i18n';
 
 function isIOS() {
   return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
 }
 
 export default function InstallButton() {
+  const lang0 = useLang();
+  const L = (en, hi) => (lang0 === 'hi' ? hi : en);
   const { canInstall, isInstalled, promptInstall } = usePwa();
 
   if (isInstalled) return null;
@@ -23,12 +26,12 @@ export default function InstallButton() {
       return;
     }
     if (isIOS()) {
-      toast('To install: tap the Share button, then "Add to Home Screen".', {
+      toast(L('To install: tap the Share button, then "Add to Home Screen".', 'इंस्टॉल करने के लिए: शेयर बटन दबाएँ, फिर "Add to Home Screen"।'), {
         duration: 6000, icon: '📲',
       });
       return;
     }
-    toast('Open this site in Chrome on your phone to install the app.', { duration: 5000 });
+    toast(L('Open this site in Chrome on your phone to install the app.', 'ऐप इंस्टॉल करने के लिए यह साइट फ़ोन के Chrome में खोलें।'), { duration: 5000 });
   };
 
   // Show when the browser has offered install, or on iOS (to surface the hint).
