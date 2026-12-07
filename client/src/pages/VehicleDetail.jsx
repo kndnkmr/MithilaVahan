@@ -8,6 +8,7 @@ import { useSeo } from '../services/seo';
 import { TYPE_IMAGE } from '../data/vehicleImages';
 import LoadingBlock from '../components/LoadingBlock';
 import VehicleArt from '../ui/VehicleArt';
+import ShareButton from '../components/ShareButton';
 
 const TYPE_EMOJI = { car: '🚗', auto: '🛺', tempo: '🚐', bus: '🚌', truck: '🚚', bike: '🏍️' };
 
@@ -96,6 +97,7 @@ export default function VehicleDetail() {
           <h1 className="font-display text-3xl font-extrabold capitalize">{vehicle.type} · {vehicle.model}</h1>
         </div>
         <div className="text-gray-500 mt-1">{vehicle.city} · {vehicle.capacity} {capUnit}</div>
+        <div className="mt-3"><ShareButton title={`${vehicle.type} · ${vehicle.model}`} text={`${vehicle.model} (${vehicle.type}) for rent with a driver in ${vehicle.city}, on MithilaVahan.`} path={`/vehicles/${vehicle._id}`} from="vehicle" /></div>
 
         {/* Owner */}
         <div className="card p-4 mt-4">

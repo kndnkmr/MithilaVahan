@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AccountMenu from './AccountMenu';
 import Logo from './Logo';
+import ShareButton from './ShareButton';
 import { useT, useLang, setLang } from '../services/i18n';
 
 const linkCls = ({ isActive }) =>
@@ -38,6 +39,7 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1 min-[375px]:gap-2 text-sm min-w-0">
+          <span className="hidden md:inline-flex"><ShareButton app variant="icon" from="header" /></span>
           {/* Language switch: one small button on phones, segmented pill from sm up */}
           <button
             onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}

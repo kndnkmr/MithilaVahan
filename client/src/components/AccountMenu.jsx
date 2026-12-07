@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
+import { usePwa } from '../context/PwaContext';
+import { shareApp } from '../services/share';
 
 // Links shown in the dropdown, by role.
 const LINKS_BY_ROLE = {
@@ -28,6 +30,7 @@ export default function AccountMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const lang = useLang();
+  const { canInstall, isInstalled, promptInstall } = usePwa();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -96,6 +99,20 @@ export default function AccountMenu() {
           >
             {lang === 'hi' ? 'अकाउंट सेटिंग' : 'Account settings'}
           </Link>
+          <button
+            onClick={() => { setOpen(false); shareApp(user, 'account-menu'); }}
+            className="block w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+          >
+            {lang === 'hi' ? 'MithilaVahan शेयर करें' : 'Share MithilaVahan'}
+          </button>
+          {!isInstalled && (
+            <button
+              onClick={() => { setOpen(false); if (canInstall) promptInstall(); else navigate('/install'); }}
+              className="block w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+            >
+              {lang === 'hi' ? 'ऐप इंस्टॉल करें' : 'Install the app'}
+            </button>
+          )}
           {/* Logout */}
           <button
             onClick={handleLogout}

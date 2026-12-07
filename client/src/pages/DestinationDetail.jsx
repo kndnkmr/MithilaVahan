@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { getDestination, DESTINATIONS } from '../data/destinations';
 import SEO from '../components/SEO';
 import PageHero from '../ui/PageHero';
+import ShareButton from '../components/ShareButton';
 
 // Indicative per-km by class — kept in sync with /fares (Fares.jsx RATES).
 const CLASSES = [
@@ -58,6 +59,7 @@ export default function DestinationDetail() {
       >
         <div className="mt-5 flex flex-wrap gap-3">
           <button onClick={book} className="btn-primary !px-6 !py-3">Book this trip</button>
+          <ShareButton variant="light" title={`Darbhanga to ${dest.name} taxi`} text={`Darbhanga to ${dest.name} taxi with a driver: ${dest.km} km, ${dest.time}. MithilaVahan, no commission.`} path={`/destinations/${slug}`} from="destination" className="!py-3 !px-5" />
           <Link to="/destinations" className="inline-flex items-center rounded-xl border border-white/30 px-5 py-3 font-medium text-white/90 hover:bg-white/10 transition">All destinations</Link>
         </div>
       </PageHero>

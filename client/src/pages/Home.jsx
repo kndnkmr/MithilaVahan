@@ -5,6 +5,7 @@ import { useT, useLang } from '../services/i18n';
 import { settingsAPI } from '../services/api';
 import { usePwa } from '../context/PwaContext';
 import { trackEvent } from '../components/Analytics';
+import { shareApp } from '../services/share';
 import SEO from '../components/SEO';
 import Testimonials from '../components/Testimonials';
 import FareQuote from '../components/FareQuote';
@@ -51,20 +52,7 @@ export default function Home() {
   const { canInstall, isInstalled, promptInstall } = usePwa();
   const [openFaq, setOpenFaq] = useState(0);
 
-  // Share via the phone's share sheet if available; else go to /install (WhatsApp, copy link, QR).
-  const handleShare = async () => {
-    trackEvent('share_click', { from: 'home' });
-    const shareData = {
-      title: 'MithilaVahan',
-      text: 'Book cars, autos, tempos & trucks with a driver across Darbhanga & Muzaffarpur — MithilaVahan.',
-      url: 'https://www.mithilavahan.in',
-    };
-    if (navigator.share) {
-      try { await navigator.share(shareData); } catch { /* user cancelled */ }
-      return;
-    }
-    navigate('/install');
-  };
+  const handleShare = () => shareApp(user, 'home');
 
   const [fareGuide, setFareGuide] = useState(null);
   useEffect(() => {

@@ -9,6 +9,7 @@ import { vehicleImage } from '../data/vehicleImages';
 import SEO from '../components/SEO';
 import VerifiedBadge from '../components/VerifiedBadge';
 import LoadingBlock from '../components/LoadingBlock';
+import ShareButton from '../components/ShareButton';
 
 function Stars({ value }) {
   const full = Math.round(value || 0);
@@ -51,26 +52,27 @@ export default function DriverProfile() {
       />
 
       {/* Header */}
-      <section className="bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-        <div className="max-w-3xl mx-auto px-4 py-10 flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-2xl font-bold">
-            {driver.name?.[0] || '🚗'}
+      <section className="relative overflow-hidden bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 text-white">
+        <div className="absolute inset-0 pattern-gold opacity-[0.07]" aria-hidden="true" />
+        <div className="relative max-w-3xl mx-auto px-4 py-10 flex flex-wrap items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-2xl font-display font-extrabold shadow-soft">
+            {driver.name?.[0] || 'D'}
           </div>
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-3xl font-extrabold flex items-center gap-2 flex-wrap">
               {driver.name}
-              {driver.verified && (
-                <VerifiedBadge tone="onDark" />
-              )}
+              {driver.verified && <VerifiedBadge tone="onDark" />}
             </h1>
-            <div className="text-brand-50 text-sm mt-1">
+            <div className="text-brand-100/80 text-sm mt-1">
               {driver.ratingCount > 0 ? (
                 <><Stars value={driver.ratingAvg} /> {driver.ratingAvg} ({driver.ratingCount}) · </>
               ) : null}
               {driver.tripsCompleted} trips{driver.city ? ` · ${driver.city}` : ''}
             </div>
           </div>
+          <ShareButton variant="light" title={`${driver.name} on MithilaVahan`} text={`Book ${driver.name}, a verified MithilaVahan driver${driver.city ? ` in ${driver.city}` : ''}.`} path={`/d/${id}`} from="driver-profile" />
         </div>
+        <div className="border-strip" aria-hidden="true" />
       </section>
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">

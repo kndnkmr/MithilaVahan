@@ -1,5 +1,7 @@
 // Mobile bottom navigation bar: app-style, with a highlighted active tab. Hidden on md+ screens.
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import MoreSheet from './MoreSheet';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../services/i18n';
 import Icon from '../ui/Icon';
@@ -9,6 +11,7 @@ export default function BottomNav() {
   const { pathname } = useLocation();
   const lang = useLang();
   const L = (en, hi) => (lang === 'hi' ? hi : en);
+  const [moreOpen, setMoreOpen] = useState(false);
   const isDriver = user?.role === 'driver';
   const isAdmin = user?.role === 'admin';
 
@@ -16,7 +19,7 @@ export default function BottomNav() {
   const tabs = isAdmin
     ? [['/', 'home', L('Home', 'होम')], ['/admin', 'wrench', 'Admin']]
     : isDriver
-    ? [['/', 'home', L('Home', 'होम')], ['/driver', 'list', L('Dashboard', 'डैशबोर्ड')], ['/trips', 'route', L('Trips', 'ट्रिप')], ['/refer', 'gift', L('Refer', 'रेफ़र')]]
+    ? [['/', 'home', L('Home', 'होम')], ['/driver', 'list', L('Dashboard', 'डैशबोर्ड')], ['/trips', 'route', L('Trips', 'ट्रिप')]]
     : [['/', 'home', L('Home', 'होम')], ['/vehicles', 'search', L('Vehicles', 'वाहन')], ['/book', 'plus', L('Book', 'बुक'), true], ['/trips', 'receipt', L('Trips', 'ट्रिप')]];
 
   return (
@@ -46,6 +49,16 @@ export default function BottomNav() {
           </Link>
         );
       })}
+      <button
+        type="button"
+        onClick={() => setMoreOpen(true)}
+        aria-haspopup="dialog"
+        className="flex-1 flex flex-col items-center py-2 text-[11px] font-medium text-ink-900/50 transition"
+      >
+        <span className="grid place-items-center w-11 h-7 rounded-full"><Icon name="menu" className="w-5 h-5" /></span>
+        <span className="mt-0.5">{L('More', 'और')}</span>
+      </button>
+      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
     </nav>
   );
 }

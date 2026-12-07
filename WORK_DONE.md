@@ -304,3 +304,8 @@ Full end-to-end verification against the **live** app passed:
 - Full trip lifecycle: request → (offline gate) → accept → start → complete → claim-paid →
   confirm-payment → rate; second rating correctly blocked ✓
 - Cloudinary upload returns a hosted URL and the image is publicly reachable ✓
+
+## Share and More menu
+- Share everywhere: header icon, footer, account menu, blog, destination, vehicle and driver pages, Account "Invite friends". Links carry `utm_source=share`, plus `?ref=CODE` when logged in (`client/src/services/share.js`).
+- Mobile bottom bar has a "More" tab (sheet with all pages, Share, Install app, WhatsApp help, language, login/account).
+- Account page has a notifications on/off switch.

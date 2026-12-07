@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import ShareButton from './ShareButton';
 
 const COLS = [
   {
@@ -53,6 +54,10 @@ export default function Footer() {
             <a href="mailto:support@mithilavahan.in" className="text-sm text-brand-100/60 hover:text-white mt-1 inline-block py-2">
               support@mithilavahan.in
             </a>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <ShareButton app variant="light" from="footer" />
+              <Link to="/install" className="inline-flex items-center rounded-full border border-white/25 text-white/90 hover:bg-white/10 px-3.5 py-2 text-sm font-semibold transition">Install app</Link>
+            </div>
           </div>
 
           {COLS.map((col) => (

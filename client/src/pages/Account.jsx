@@ -1,5 +1,5 @@
 // Account settings: password link and self-service account deletion (90-day retention).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authAPI } from '../services/api';
@@ -8,6 +8,46 @@ import { useLang } from '../services/i18n';
 import { ConfirmModal } from '../components/Modal';
 import SEO from '../components/SEO';
 import Icon from '../ui/Icon';
+import { isPushSupported, pushPermission, subscribeToPush, unsubscribeFromPush } from '../services/push';
+import ShareButton from '../components/ShareButton';
+
+// Phone notifications (trip updates). On or off for this device.
+function Notifications({ L }) {
+  const [state, setState] = useState('checking'); // checking | unsupported | blocked | off | on
+  const [busy, setBusy] = useState(false);
+  const refresh = async () => {
+    if (!isPushSupported()) return setState('unsupported');
+    if (pushPermission() === 'denied') return setState('blocked');
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && (await reg.pushManager.getSubscription());
+    setState(pushPermission() === 'granted' && sub ? 'on' : 'off');
+  };
+  useEffect(() => { refresh(); }, []);
+  const turnOn = async () => {
+    setBusy(true);
+    try {
+      const r = await subscribeToPush();
+      if (!r.ok) toast.error(r.reason === 'denied' ? L('Notifications are blocked. Allow them in your browser settings.', 'नोटिफ़िकेशन ब्लॉक हैं। ब्राउज़र सेटिंग में अनुमति दें।') : L('Could not turn on notifications here.', 'यहाँ नोटिफ़िकेशन चालू नहीं हो सके।'));
+    } finally { setBusy(false); refresh(); }
+  };
+  const turnOff = async () => { setBusy(true); try { await unsubscribeFromPush(); } finally { setBusy(false); refresh(); } };
+  const text = {
+    checking: '', unsupported: L('This browser does not support notifications. On iPhone, add the app to your Home Screen first.', 'यह ब्राउज़र नोटिफ़िकेशन सपोर्ट नहीं करता। iPhone पर पहले ऐप को Home Screen में जोड़ें।'),
+    blocked: L('Blocked in your browser settings. Allow notifications for this site, then come back.', 'ब्राउज़र सेटिंग में ब्लॉक हैं। इस साइट के लिए अनुमति दें, फिर वापस आएँ।'),
+    off: L('Get a ping when a driver accepts, arrives or finishes your trip.', 'ड्राइवर के स्वीकार करने, पहुँचने या ट्रिप पूरी होने पर सूचना पाएँ।'),
+    on: L('On for this device.', 'इस डिवाइस पर चालू है।'),
+  }[state];
+  return (
+    <div className="card p-5 mb-5 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <div className="font-display text-lg font-bold">{L('Notifications', 'नोटिफ़िकेशन')}</div>
+        <div className="text-sm text-ink-900/55">{text}</div>
+      </div>
+      {state === 'off' && <button onClick={turnOn} disabled={busy} className="btn-primary !py-2 !px-4 text-sm shrink-0">{L('Turn on', 'चालू करें')}</button>}
+      {state === 'on' && <button onClick={turnOff} disabled={busy} className="btn-outline !py-2 !px-4 text-sm shrink-0">{L('Turn off', 'बंद करें')}</button>}
+    </div>
+  );
+}
 
 export default function Account() {
   const { user, logout } = useAuth();
@@ -47,6 +87,16 @@ export default function Account() {
           <div className="text-sm text-ink-900/55">{L('Change it any time. This signs out your other devices.', 'कभी भी बदलें। इससे आपके दूसरे डिवाइस साइन-आउट हो जाते हैं।')}</div>
         </div>
         <Link to="/account/password" className="btn-outline !py-2 !px-4 text-sm shrink-0">{L('Change', 'बदलें')}</Link>
+      </div>
+
+      <Notifications L={L} />
+
+      <div className="card p-5 mb-5 flex items-center justify-between gap-3">
+        <div>
+          <div className="font-display text-lg font-bold">{L('Invite friends', 'दोस्तों को बुलाएँ')}</div>
+          <div className="text-sm text-ink-900/55">{L('Share MithilaVahan. Sign-ups through your link are counted under Refer & earn.', 'MithilaVahan शेयर करें। आपके लिंक से जुड़ने वाले Refer & earn में गिने जाते हैं।')}</div>
+        </div>
+        <ShareButton app from="account" />
       </div>
 
       {canDelete && (

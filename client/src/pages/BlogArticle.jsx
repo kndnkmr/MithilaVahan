@@ -3,6 +3,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { getArticle, ARTICLES } from '../data/blogData';
 import SEO from '../components/SEO';
+import ShareButton from '../components/ShareButton';
 
 export default function BlogArticle() {
   const { slug } = useParams();
@@ -27,6 +28,7 @@ export default function BlogArticle() {
         {new Date(article.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
         {' · '}{article.readTime} read
       </div>
+      <div className="mt-3"><ShareButton title={article.title} text={article.title} path={`/blog/${slug}`} from="blog" /></div>
 
       {article.image && (
         <img src={article.image} alt={article.title}
